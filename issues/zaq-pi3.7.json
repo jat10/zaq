@@ -37,11 +37,15 @@
     {
       "text": "Upstream source/history blocker tracked separately as zaq-9j8.19, owner ../zaq-feat-delivery-execution at 2144608e7. Confirmed delivery currently discards durable source metadata. No PR5 source patch is made in PR6; continue independent retrieval/protocol/presentation implementation while retaining this full history/download acceptance gate.",
       "timestamp": "2026-11-28T11:23:29Z"
+    },
+    {
+      "text": "User Mattermost incident investigated read-only; selected documents succeeded but 0/11 files delivered. New PR5-owned blocker zaq-9j8.21 proves required max_file_size is omitted at real adapter preparation. See issue for DB facts, control reproduction and ownership. No production edits or uploads.",
+      "timestamp": "2026-11-29T11:26:03Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-pi3.7] Restack when authorized and verify PR6 against PR5 delivery",
   "type": "task",
-  "updated_at": "2026-11-29T11:26:02Z"
+  "updated_at": "2026-11-29T11:26:03Z"
 }
