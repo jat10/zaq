@@ -25,11 +25,15 @@
     {
       "text": "Red proof with exact existing PR6 pins: new six-test real bridge/pinned-adapter suite failed configured preparation and 10+1 delivery before implementation. After carrying plan requirements and capability-driven max_file_size mapping/required declaration, all six pass including 5,000,000-byte exact boundary and failed publication confirming zero attachments. Existing broader focused run: 205/225 passed; failures expose inherited synthetic capability, missing connector fixture limit, and obsolete pinned-Mattermost unsupported assertion. Explicit human approval requested via async tool for these existing-test updates; none changed yet. PR2 follow-up zaq-h2i.3.20 tracks configuration owner verification. Initial mix q found one alias suggestion, corrected; final rerun pending.",
       "timestamp": "2026-11-29T13:02:17Z"
+    },
+    {
+      "text": "Implementation evidence: Preparation.prepare_step puts plan.requirements into existing callback connection.transport_requirements; AdapterOptions.build/3 passes positive max_attachment_bytes as max_file_size only when declared configurable_max_file_size=:native; FileDelivery snapshot marks that declared limit required. No provider branch, default, global app config, new SDK API, planner, FileSettings validator or PR2 persistence/UI edits. Exact pinned Jido/adapter source matches inspected sibling repositories. mix q PASS; 59 isolated checks PASS (55 tests, 4 properties), seed 957969; six real adapter tests all PASS. git diff --check PASS. New suite uses only a loopback HTTP stub, actual bridge/resolver/planner/preparation/executor/pinned adapter/upload/publication/Result confirmation. Broader focused run 205/225 before gated fixture changes; precommit running and currently failing widespread legacy connector setup plus old capability expectations. No test behavior changed: only new test cases/property added. Existing-test update approval requested and remains pending. Numerical coverage phase not started: PR5 implementation/review gates and required test approvals remain incomplete. No browser E2E needed for this backend transport regression; no real provider attempt performed. Issue remains in_progress, no landing authorization.",
+      "timestamp": "2026-11-29T13:07:10Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T13:02:17Z"
+  "updated_at": "2026-11-29T13:07:10Z"
 }
