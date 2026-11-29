@@ -2,6 +2,7 @@
   "assignee": "Jad",
   "blocked_by": [],
   "blocks": [],
+  "closed_at": "2026-11-29T14:40:22Z",
   "created": "2026-11-29T14:32:17Z",
   "description": "Prepare 16:9 English script, storyboard, verified capability notes and capture material. No video generation. Action reuse: not applicable; no product operation changes.",
   "id": "zaq-6xv",
@@ -17,8 +18,8 @@
     }
   ],
   "priority": 2,
-  "status": "in_progress",
+  "status": "closed",
   "title": "Prepare partner-support video materials",
   "type": "task",
-  "updated_at": "2026-11-29T14:40:10Z"
+  "updated_at": "2026-11-29T14:40:22Z"
 }
