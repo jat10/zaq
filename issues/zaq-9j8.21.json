@@ -21,11 +21,15 @@
     {
       "text": "Plan and Action reuse assessment: extend Preparation.prepare_step to carry plan.requirements in its existing selected-connection callback context; extend FileDelivery option translation using declared adapter capabilities and existing Jido max_file_size/max_files_per_post/max_upload_request_size vocabulary. Reuse TransportRequirements.resolve and FileSettings.effective_limits validation, Attachments planner, Executor and Result confirmation; no new Action/SDK API/send path. Existing upload callbacks are local transport boundaries, no separate composable operation or tool exposure. PR4 remains unchanged. First add actual pinned-adapter regressions with external loopback HTTP only, then implement mapping/required declaration, document, mix q and isolated tests, final mix precommit. PR5 currently has pre-contract Jido pins; move exact existing PR6 revisions into PR5 without modifying PR6. Shared FileSettings already enforces required limits; no PR2 production fix established yet. Context Mode execution/search and Serena Elixir overview verified; automatic capture hooks unavailable, no user configuration changes.",
       "timestamp": "2026-11-29T12:56:26Z"
+    },
+    {
+      "text": "Red proof with exact existing PR6 pins: new six-test real bridge/pinned-adapter suite failed configured preparation and 10+1 delivery before implementation. After carrying plan requirements and capability-driven max_file_size mapping/required declaration, all six pass including 5,000,000-byte exact boundary and failed publication confirming zero attachments. Existing broader focused run: 205/225 passed; failures expose inherited synthetic capability, missing connector fixture limit, and obsolete pinned-Mattermost unsupported assertion. Explicit human approval requested via async tool for these existing-test updates; none changed yet. PR2 follow-up zaq-h2i.3.20 tracks configuration owner verification. Initial mix q found one alias suggestion, corrected; final rerun pending.",
+      "timestamp": "2026-11-29T13:02:17Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T12:56:26Z"
+  "updated_at": "2026-11-29T13:02:17Z"
 }
