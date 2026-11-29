@@ -6,9 +6,15 @@
   "description": "Run existing feat/whatsapp-main worktree with isolated capture database and capture actual QR pairing UI. No account linking or outbound messages. Update video assets and storyboard. Reuse existing pairing UI; no product code changes.",
   "id": "zaq-z50",
   "labels": [],
+  "comments": [
+    {
+      "text": "Captured real WhatsApp QR onboarding screen from feat/whatsapp-main 69dcd5c23 using isolated zaq_video_capture_whatsapp DB. No account linked; connector count zero. Browser closed and capture server stopped to end provisional session. Scene 5, all preview images, evidence, script, handoff, manifest and ZIP refreshed. Existing .serena/project.yml change preserved; no product code edits.",
+      "timestamp": "2026-11-29T15:03:05Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "Capture WhatsApp QR setup for partner video",
   "type": "task",
-  "updated_at": "2026-11-29T15:01:21Z"
+  "updated_at": "2026-11-29T15:03:05Z"
 }
