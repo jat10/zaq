@@ -33,11 +33,15 @@
     {
       "text": "Human approval received in current conversation for three existing-test updates: synthetic FileDeliveryAdapter explicitly declares configurable_max_file_size unsupported to retain its optional-size scenario; ChannelDeliveryFixtures receives a valid selected size; TransportCompatibilityTest checks real pinned Mattermost preparation while keeping Telegram unsupported. No assertion weakening approved. Current precommit interrupted to apply approved changes and rerun on final tree. Preserve existing configurable=true metadata semantics for optional limits; only required flag follows native configurable_max_file_size, while option forwarding remains capability gated.",
       "timestamp": "2026-11-29T13:08:43Z"
+    },
+    {
+      "text": "Human explicitly approved additional DeliveryContractTest migration: pinned Mattermost must expose declared file metadata and fail missing-required configuration; preserve Telegram/Discord absent-metadata expectations. Applying this final approved test change before re-running the final gate.",
+      "timestamp": "2026-11-29T13:12:41Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T13:08:43Z"
+  "updated_at": "2026-11-29T13:12:41Z"
 }
