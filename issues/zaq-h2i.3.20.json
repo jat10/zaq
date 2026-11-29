@@ -25,11 +25,15 @@
     {
       "text": "Final completed precommit: exit 2, 438 required-size validation failures across 47 test files; final inventory /tmp/zaq-9j8-21-legacy-fixtures.md. Overall 12242/12686 passed, 444 failures (435 tests and 9 properties). Targeted 247 checks pass. Review/migrate legacy connector configuration at PR2 owner; preserve required-limit contract and do not inject global or arbitrary defaults.",
       "timestamp": "2026-11-29T13:26:06Z"
+    },
+    {
+      "text": "PR6 restacked onto pushed PR5 099d9708d with all WIP preserved; q and 309 focused checks pass, broad precommit reproduces all 438 required-size setup failures already observed in PR5. No PR2/PR5 implementation or assertion workaround added to PR6. Owner workspace ../zaq-feat-channel-file-settings; validation/push remains blocked (zaq-pi3.19).",
+      "timestamp": "2026-11-29T14:21:48Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[PR2] Verify required adapter file-size metadata reaches configuration saves",
   "type": "task",
-  "updated_at": "2026-11-29T13:26:06Z"
+  "updated_at": "2026-11-29T14:21:48Z"
 }
