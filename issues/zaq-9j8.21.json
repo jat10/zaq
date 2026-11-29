@@ -45,11 +45,15 @@
     {
       "text": "Additional real-HTTP pin compatibility evidence: existing MessageDeliveryTest receives the pinned adapter neutral {:http_error, 403} instead of legacy {403, private_body}. ZAQ interpreter previously ignored this and would lose failed/rejected classification. Extended shared Jido neutral-HTTP interpretation using the existing status classifier (no provider branch or SDK API added), preserving legacy response handling and ambiguous outcomes. New property compares bounded neutral/legacy evidence; new actual adapter publication regression now also requires failed/rejected/400. Existing two tuple assertions await explicit approval, with all single-send/confirmation/provider-code assertions preserved.",
       "timestamp": "2026-11-29T13:17:16Z"
+    },
+    {
+      "text": "Human approved the two MessageDeliveryTest HTTP error-shape assertions in current conversation. Updated only those expected neutral tuples; retained all existing single-send, stored failed/rejected evidence, provider-code and confidentiality assertions. New real adapter rejection suite/property validation PASS (12 checks). Subsequent final q, expanded isolated tests and precommit pending on this complete tree.",
+      "timestamp": "2026-11-29T13:17:52Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T13:17:16Z"
+  "updated_at": "2026-11-29T13:17:52Z"
 }
