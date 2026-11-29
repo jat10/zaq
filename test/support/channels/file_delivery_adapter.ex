@@ -21,7 +21,11 @@ defmodule Zaq.Test.FileDeliveryAdapter do
 
   def capabilities do
     Adapter.capabilities()
-    |> Map.merge(%{uploaded_files: :native, edit_attachments: :native})
+    |> Map.merge(%{
+      uploaded_files: :native,
+      edit_attachments: :native,
+      configurable_max_file_size: :unsupported
+    })
   end
 
   def file_requirements(opts) do

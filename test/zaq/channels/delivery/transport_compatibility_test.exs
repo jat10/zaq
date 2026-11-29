@@ -37,10 +37,7 @@ defmodule Zaq.Channels.Delivery.TransportCompatibilityTest do
   end
 
   test "pinned chat packages cannot enter the file executor without declarations and primitives" do
-    for {provider, adapter} <- [
-          mattermost: Jido.Chat.Mattermost.Adapter,
-          telegram: Jido.Chat.Telegram.Adapter
-        ] do
+    for {provider, adapter} <- [telegram: Jido.Chat.Telegram.Adapter] do
       Code.ensure_loaded!(adapter)
       refute function_exported?(adapter, :file_requirements, 0)
       refute function_exported?(adapter, :prepare_upload, 3)
@@ -51,6 +48,42 @@ defmodule Zaq.Channels.Delivery.TransportCompatibilityTest do
       assert {:error, :capabilities_unavailable} =
                TransportRequirements.resolve(snapshot, connection)
     end
+  end
+
+  test "pinned Mattermost declares and prepares a single upload without provider I/O" do
+    adapter = Jido.Chat.Mattermost.Adapter
+    assert :ok = Adapter.validate_capabilities(adapter)
+    assert adapter.capabilities()[:configurable_max_file_size] == :native
+
+    assert {:ok, %{max_files_per_post: 10, max_file_size: :unresolved}} =
+             adapter.file_requirements([])
+
+    connection = %{
+      provider: :mattermost,
+      delivery_channel_id: "room",
+      settings: %{"file_delivery" => %{"max_attachment_bytes" => 100}},
+      transport_requirements: %{max_attachment_bytes: 100}
+    }
+
+    assert {:ok, snapshot} = JidoChatBridge.capability_snapshot(connection)
+
+    assert {:ok, %{max_attachment_bytes: 100}} =
+             TransportRequirements.resolve(snapshot, connection)
+
+    assert {:ok, prepared} =
+             JidoChatBridge.prepare_upload_request(
+               [
+                 %{
+                   content: <<0, 255>>,
+                   name: "binary.dat",
+                   mime_type: "application/octet-stream",
+                   size: 2
+                 }
+               ],
+               connection
+             )
+
+    assert prepared.size_bytes == byte_size(prepared.request.body)
   end
 
   test "the pinned SMTP stack submits the same encoded MIME with only SMTP dot framing" do

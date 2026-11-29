@@ -42,4 +42,30 @@ defmodule Zaq.Channels.JidoChatBridge.AdapterOptionsTest do
       assert AdapterOptions.build(:discord, %{}) == [url: nil, token: nil]
     end
   end
+
+  property "declared file-size options preserve positive resolved limits without consulting settings" do
+    check all(limit <- integer(1..1_000_000_000)) do
+      connection = %{
+        url: "https://fixture.invalid",
+        token: "fixture",
+        settings: %{"file_delivery" => %{"max_attachment_bytes" => 1}},
+        transport_requirements: %{max_attachment_bytes: limit}
+      }
+
+      assert AdapterOptions.build(:mattermost, connection, Jido.Chat.Mattermost.Adapter) ==
+               [max_file_size: limit, url: connection.url, token: connection.token]
+
+      assert AdapterOptions.build(:discord, connection, Jido.Chat.Discord.Adapter) ==
+               [url: connection.url, token: connection.token]
+    end
+  end
+
+  test "unresolved and inapplicable limits never become adapter options" do
+    for limit <- [:unresolved, :not_applicable, nil, 0, -1] do
+      connection = %{transport_requirements: %{max_attachment_bytes: limit}}
+
+      assert AdapterOptions.build(:mattermost, connection, Jido.Chat.Mattermost.Adapter) ==
+               [url: nil, token: nil]
+    end
+  end
 end

@@ -44,8 +44,16 @@ defmodule Zaq.Channels.DeliveryContractTest do
     assert outgoing.attachments == records
   end
 
-  test "selected Jido adapters declare support without inventing file requirements" do
-    for provider <- [:mattermost, :telegram, :discord] do
+  test "selected Jido adapters expose only declared file requirements" do
+    connection = %{id: 42, provider: :mattermost, settings: %{}}
+    assert {:ok, snapshot} = JidoChatBridge.capability_snapshot(connection)
+    assert snapshot.resolved.file == :native
+    assert snapshot.file_delivery.limits.max_attachment_bytes.required
+
+    assert {:error, {:invalid_configuration, %{"max_attachment_bytes" => _}}} =
+             TransportRequirements.resolve(snapshot, connection)
+
+    for provider <- [:telegram, :discord] do
       connection = %{id: 42, provider: provider, settings: %{}}
       assert {:ok, snapshot} = JidoChatBridge.capability_snapshot(connection)
       assert snapshot.resolved.file in [:native, :fallback]
