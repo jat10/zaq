@@ -11,11 +11,15 @@
     {
       "text": "PR5 evidence: FileSettings.validate correctly rejects unresolved max_attachment_bytes when FileDelivery declares required=true from configurable_max_file_size. No validator/planner changes needed in PR5. Pin activation also means ChannelConfig existing saves/new connectors now encounter the required declaration; verify PR2 text-only/legacy connector and editor behavior explicitly before landing. PR5 does not change PR2 persistence/UI owners.",
       "timestamp": "2026-11-29T13:02:15Z"
+    },
+    {
+      "text": "Final-gate observation: activating the real pinned required-size declaration makes many existing legacy Mattermost connector fixture inserts fail Required for file delivery. FileSettings itself behaves as declared. PR2 owner must verify intended handling for text-only/legacy saves and update approved fixture scenarios; do not weaken assertions or add global/default size to mask this. PR5 real-bridge text fallback still works for actual oversized files; missing-required resolution fails configuration before acquisition. Gate approval is pending for existing-test updates.",
+      "timestamp": "2026-11-29T13:06:18Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[PR2] Verify required adapter file-size metadata reaches configuration saves",
   "type": "task",
-  "updated_at": "2026-11-29T13:02:15Z"
+  "updated_at": "2026-11-29T13:06:18Z"
 }
