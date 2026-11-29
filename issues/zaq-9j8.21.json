@@ -60,11 +60,15 @@
     {
       "text": "Remaining validation ownership is separated: zaq-h2i.3.20 blocks this issue for required-size legacy connector/config compatibility; Office converter failures tracked zaq-n2e (baseline/environment attribution not established); SMTP file capability label mismatch tracked zaq-h2i.3.21 (existing-test approval still required there). These sources/expectations are untouched in PR5. Action reuse for neutral HTTP compatibility: extend existing DeliveryResult.delivery_observation and share its existing status classifier; no new composable operation, Action, retry, provider conditional or SDK API.",
       "timestamp": "2026-11-29T13:23:05Z"
+    },
+    {
+      "text": "FINAL: implementation and requested real-bridge regressions are in PR5 working tree, uncommitted. mix q PASS; 247 focused checks PASS (230 tests, 17 properties), seed 697381; git diff --check PASS. Final mix precommit completed in 338.6s, exit 2: 12242/12686 passed, 444 failures (435 tests, 9 properties), 1 skipped/167 excluded by existing configuration. 438 are required-size config failures across 47 files (zaq-h2i.3.20 blocks landing). Remaining six: three Office conversion failures zaq-n2e; two PR2 SMTP metadata/label assertions zaq-h2i.3.21; one HTTP status-edit fixture returning sent-post for status-post, correctly rejected by pinned adapter (zaq-9j8.22, existing-fixture approval needed). These expectations/source owners were not changed. Report /tmp/zaq-9j8-21-report.md; complete gate log /tmp/zaq-9j8-21-precommit-complete.log; final PR2 inventory /tmp/zaq-9j8-21-legacy-fixtures.md. Issue remains in_progress and NOT ready to land; no final approval requested. PR4 planner/FileSettings/PR2 persistence unchanged, PR6 untouched by this work, no rebase/commit/push. After PR5 lands, authorized PR6 rebase and real Mattermost retry remain zaq-pi3.7.",
+      "timestamp": "2026-11-29T13:26:37Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T13:26:35Z"
+  "updated_at": "2026-11-29T13:26:37Z"
 }
