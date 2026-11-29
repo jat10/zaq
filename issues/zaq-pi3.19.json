@@ -11,11 +11,15 @@
     {
       "text": "Fetched origin successfully using command-scoped HTTPS/gh credentials after SSH public-key failure; no remote/user config change. Frozen pushed PR5 tip 099d9708d2d0e3b778e489baac93799ebff4af7f; expected PR6 remote lease 5cf1a690557f5946b7460c89dd64ba4474491bf5. Recovery branch backup/pr6-before-restack-20261129T141108Z; stash d48a7ef7ee20e98dd37f61385df9fc6aad41c38f retained plus refs/pr6-restack/20261129T141108Z/wip; full file backup/checkpoint /var/folders/hj/209gt2z12d1c2cf48t_2dc080000gn/T/pr6-restack-5hn1hxdh and /tmp/pr6-restack-current.json. Rebased one PR6 commit onto PR5; resulting HEAD 307367b07cdd4b2a250dc8e7be65d214da39ec2d; range-diff identical. Stash restore conflict only transport_compatibility_test.exs title/list: preserve Telegram-specific PR6 title, same Telegram assertions, full PR5 Mattermost contract test. Channels docs auto-merged both sections. All 33 paths preserved: 31 byte-identical, docs/test merged; mix files identical to original WIP but now absorbed in PR5. Original index was empty and is restored empty. git diff --check PASS. No feature WIP committed; validation pending; push only if all checks pass.",
       "timestamp": "2026-11-29T14:12:09Z"
+    },
+    {
+      "text": "Validation so far on restored PR6 working tree: mix q PASS; 309 focused checks PASS (287 tests, 22 properties), seed 258650, covering PR5 delivery/Jido/requirements/Engine confirmation and PR6 selection/aliases/flow/history/AttachDocuments/outgoing/source download/web/widget/BO. git diff --check PASS; original 31-byte-identical/two-merged preservation inventory unchanged after formatting. PR5 transport/planner owner files byte-identical to fetched base. Final mix precommit launched through Context Mode with 900s deadline and logs in recovery directory checkpoint. No push until final gate passes; do not change parent-owned failures in PR6.",
+      "timestamp": "2026-11-29T14:13:42Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR6] Rebase onto pushed PR5 preserving uncommitted integration work",
   "type": "task",
-  "updated_at": "2026-11-29T14:12:09Z"
+  "updated_at": "2026-11-29T14:13:42Z"
 }
