@@ -13,11 +13,15 @@
     {
       "text": "Latest user attempt checked read-only: connector 9 saved settings at 2026-11-29 11:26:46 UTC: max_attachment_bytes=5000000, max_attachments_per_message=10, send_on_file_failure=true. Subsequent attempt 52101430-2eb5-4fba-ae12-5fb3241ce534 at 11:27:57 UTC (answer d01c457c-af48-478b-bc6f-f10445fa2c77) still has preparation_failed for groups 10+1, uploads unattempted, one confirmed message and zero attachments. This rules out failure to save the user override and matches the independently reproduced dropped max_file_size option. UI requirement must follow capability requirements: maximum file size needs a resolved positive limit for this adapter; max-files count already has adapter default 10; unrelated encoded/aggregate limits must not be made mandatory without a declared requirement. Preserve original private-cause uncertainty: persisted report only records preparation_failed.",
       "timestamp": "2026-11-29T11:30:58Z"
+    },
+    {
+      "text": "Extended contract proof: /tmp/pr6_mattermost_contract_trace_test.exs exercises actual Bridge.capability_snapshot_for_connection -\u003e TransportRequirements.resolve -\u003e Attachments.build_plan -\u003e Preparation.acquire_group -\u003e Preparation.prepare_step -\u003e JidoChatBridge -\u003e real pinned Mattermost adapter, with saved-limit values 5000000 bytes / 10 files / continue and 11 controlled inline Records. All three diagnostic tests pass: resolver and Plan retain exact requirements; groups are 10+1; acquisition succeeds for both; actual adapter option keys are only url/token; both preparations return cause {:missing_configuration, :max_file_size} normalized to preparation_failed. Direct adapter control with max_file_size: 5000000 prepares correctly with exact body size. Empty settings also resolve successfully with :unresolved, proving missing-required validation drift. No provider I/O or sends. Pinned deps and ../jido_chat_mattermost adapter.ex/send_options.ex are byte-identical. Fix should preserve the existing plan and pass once-resolved selected-connection limits through existing preparation/bridge boundaries to the adapter option max_file_size; do not recompute from global config, invent defaults, or hardcode provider-specific planning. Also reconcile required-limit declarations and early configuration validation. No new Mattermost upload primitive is needed for this failure; unpublished partial-upload-facts remains an independent follow-up. Log /tmp/pr6-mattermost-contract-trace.log. Historical attempt private cause still unavailable, but both persisted failure groups and saved settings match the reproduced contract break.",
+      "timestamp": "2026-11-29T11:34:38Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T11:30:58Z"
+  "updated_at": "2026-11-29T11:34:38Z"
 }
