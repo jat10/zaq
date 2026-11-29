@@ -7,9 +7,15 @@
   "id": "zaq-h2i.3.20",
   "labels": [],
   "parent": "zaq-h2i.3",
+  "comments": [
+    {
+      "text": "PR5 evidence: FileSettings.validate correctly rejects unresolved max_attachment_bytes when FileDelivery declares required=true from configurable_max_file_size. No validator/planner changes needed in PR5. Pin activation also means ChannelConfig existing saves/new connectors now encounter the required declaration; verify PR2 text-only/legacy connector and editor behavior explicitly before landing. PR5 does not change PR2 persistence/UI owners.",
+      "timestamp": "2026-11-29T13:02:15Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[PR2] Verify required adapter file-size metadata reaches configuration saves",
   "type": "task",
-  "updated_at": "2026-11-29T12:58:45Z"
+  "updated_at": "2026-11-29T13:02:15Z"
 }
