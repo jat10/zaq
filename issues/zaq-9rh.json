@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-29T14:54:48Z",
+  "description": "Configure existing Disk data source in isolated capture DB, add fictional files under priv/documents, verify actual Google Drive listing in ingestion, and refresh video assets. Reuse existing configuration UI and source listing; no new product operations.",
+  "id": "zaq-9rh",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Populate Disk and capture Drive files for partner video",
+  "type": "task",
+  "updated_at": "2026-11-29T14:54:48Z"
+}
