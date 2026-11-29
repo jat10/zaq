@@ -1,7 +1,9 @@
 {
   "assignee": "",
   "blocked_by": [],
-  "blocks": [],
+  "blocks": [
+    "zaq-9j8.21"
+  ],
   "created": "2026-11-29T12:58:45Z",
   "description": "PR5 zaq-9j8.21 supplies capability-driven required max_attachment_bytes metadata for adapters declaring configurable_max_file_size. Shared FileSettings.validate/effective_limits already own required effective validation; do not duplicate it in PR5 preparation or planner. Verify PR2 connector Save/editor provider and selected scopes consume that declaration and reject missing limit while preserving optional encoded/aggregate limits and adapter count default. Track any needed PR2-owned change here, independently of PR5; no PR2 code edits authorized in this task. Exact existing Jido pins move from PR6 into PR5 for real bridge regressions. PR6 stays untouched and needs authorized restack plus real Mattermost attempt after PR5 lands.",
   "id": "zaq-h2i.3.20",
@@ -25,5 +27,5 @@
   "status": "open",
   "title": "[PR2] Verify required adapter file-size metadata reaches configuration saves",
   "type": "task",
-  "updated_at": "2026-11-29T13:10:43Z"
+  "updated_at": "2026-11-29T13:23:03Z"
 }
