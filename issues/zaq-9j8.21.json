@@ -17,11 +17,15 @@
     {
       "text": "Extended contract proof: /tmp/pr6_mattermost_contract_trace_test.exs exercises actual Bridge.capability_snapshot_for_connection -\u003e TransportRequirements.resolve -\u003e Attachments.build_plan -\u003e Preparation.acquire_group -\u003e Preparation.prepare_step -\u003e JidoChatBridge -\u003e real pinned Mattermost adapter, with saved-limit values 5000000 bytes / 10 files / continue and 11 controlled inline Records. All three diagnostic tests pass: resolver and Plan retain exact requirements; groups are 10+1; acquisition succeeds for both; actual adapter option keys are only url/token; both preparations return cause {:missing_configuration, :max_file_size} normalized to preparation_failed. Direct adapter control with max_file_size: 5000000 prepares correctly with exact body size. Empty settings also resolve successfully with :unresolved, proving missing-required validation drift. No provider I/O or sends. Pinned deps and ../jido_chat_mattermost adapter.ex/send_options.ex are byte-identical. Fix should preserve the existing plan and pass once-resolved selected-connection limits through existing preparation/bridge boundaries to the adapter option max_file_size; do not recompute from global config, invent defaults, or hardcode provider-specific planning. Also reconcile required-limit declarations and early configuration validation. No new Mattermost upload primitive is needed for this failure; unpublished partial-upload-facts remains an independent follow-up. Log /tmp/pr6-mattermost-contract-trace.log. Historical attempt private cause still unavailable, but both persisted failure groups and saved settings match the reproduced contract break.",
       "timestamp": "2026-11-29T11:34:38Z"
+    },
+    {
+      "text": "Plan and Action reuse assessment: extend Preparation.prepare_step to carry plan.requirements in its existing selected-connection callback context; extend FileDelivery option translation using declared adapter capabilities and existing Jido max_file_size/max_files_per_post/max_upload_request_size vocabulary. Reuse TransportRequirements.resolve and FileSettings.effective_limits validation, Attachments planner, Executor and Result confirmation; no new Action/SDK API/send path. Existing upload callbacks are local transport boundaries, no separate composable operation or tool exposure. PR4 remains unchanged. First add actual pinned-adapter regressions with external loopback HTTP only, then implement mapping/required declaration, document, mix q and isolated tests, final mix precommit. PR5 currently has pre-contract Jido pins; move exact existing PR6 revisions into PR5 without modifying PR6. Shared FileSettings already enforces required limits; no PR2 production fix established yet. Context Mode execution/search and Serena Elixir overview verified; automatic capture hooks unavailable, no user configuration changes.",
+      "timestamp": "2026-11-29T12:56:26Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T12:54:51Z"
+  "updated_at": "2026-11-29T12:56:26Z"
 }
