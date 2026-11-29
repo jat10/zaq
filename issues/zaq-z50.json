@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-29T15:01:02Z",
+  "description": "Run existing feat/whatsapp-main worktree with isolated capture database and capture actual QR pairing UI. No account linking or outbound messages. Update video assets and storyboard. Reuse existing pairing UI; no product code changes.",
+  "id": "zaq-z50",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Capture WhatsApp QR setup for partner video",
+  "type": "task",
+  "updated_at": "2026-11-29T15:01:02Z"
+}
