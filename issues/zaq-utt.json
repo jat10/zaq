@@ -2,6 +2,7 @@
   "assignee": "Jad",
   "blocked_by": [],
   "blocks": [],
+  "closed_at": "2026-11-29T14:51:34Z",
   "created": "2026-11-29T14:48:25Z",
   "description": "User authorized mix db.copy from zaq_main into isolated capture DB. Capture real configured Drive UI, replace scene 3 reference and refresh package. No product code changes; Action reuse not applicable.",
   "id": "zaq-utt",
@@ -13,8 +14,8 @@
     }
   ],
   "priority": 2,
-  "status": "in_progress",
+  "status": "closed",
   "title": "Capture configured Google Drive for partner video scene 3",
   "type": "task",
-  "updated_at": "2026-11-29T14:51:29Z"
+  "updated_at": "2026-11-29T14:51:34Z"
 }
