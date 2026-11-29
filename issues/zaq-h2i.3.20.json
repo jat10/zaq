@@ -21,11 +21,15 @@
     {
       "text": "Approved PR5 fixture migrations restore all 228 affected delivery/bridge checks. Broader interrupted stale gate found required-configuration errors across 52 test files (preliminary inventory /tmp/zaq-9j8-21-legacy-fixtures.md, log /tmp/zaq-9j8-21-precommit.log). Many are direct legacy/text-only Mattermost config inserts beyond the three explicitly approved PR5 test changes. Review/migrate at PR2 ownership separately rather than weaken FileSettings or add arbitrary defaults. No PR2 production/UI/test sources changed in PR5.",
       "timestamp": "2026-11-29T13:10:43Z"
+    },
+    {
+      "text": "Final completed precommit: exit 2, 438 required-size validation failures across 47 test files; final inventory /tmp/zaq-9j8-21-legacy-fixtures.md. Overall 12242/12686 passed, 444 failures (435 tests and 9 properties). Targeted 247 checks pass. Review/migrate legacy connector configuration at PR2 owner; preserve required-limit contract and do not inject global or arbitrary defaults.",
+      "timestamp": "2026-11-29T13:26:06Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[PR2] Verify required adapter file-size metadata reaches configuration saves",
   "type": "task",
-  "updated_at": "2026-11-29T13:23:03Z"
+  "updated_at": "2026-11-29T13:26:06Z"
 }
