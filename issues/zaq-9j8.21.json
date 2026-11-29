@@ -37,11 +37,15 @@
     {
       "text": "Human explicitly approved additional DeliveryContractTest migration: pinned Mattermost must expose declared file metadata and fail missing-required configuration; preserve Telegram/Discord absent-metadata expectations. Applying this final approved test change before re-running the final gate.",
       "timestamp": "2026-11-29T13:12:41Z"
+    },
+    {
+      "text": "Final approved-tree issue validation PASS: mix q; 231 affected delivery/bridge/requirements/contract checks (216 tests, 15 properties), seed 511755. Approved fixture migrations and additional DeliveryContractTest assertions preserve Telegram/Discord absent-metadata checks and real Mattermost required-size rejection. No PR4 planner code changed. Final precommit restarted on the complete approved tree, logged /tmp/zaq-9j8-21-precommit-approved.log with exit status artifact and 900-second deadline to avoid MCP 300-second transport timeout. PR2-owned legacy connector/config test behavior still tracked separately in zaq-h2i.3.20.",
+      "timestamp": "2026-11-29T13:13:36Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T13:12:41Z"
+  "updated_at": "2026-11-29T13:13:36Z"
 }
