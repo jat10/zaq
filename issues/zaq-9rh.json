@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Jad",
   "blocked_by": [],
   "blocks": [],
   "created": "2026-11-29T14:54:48Z",
@@ -7,8 +7,8 @@
   "id": "zaq-9rh",
   "labels": [],
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "Populate Disk and capture Drive files for partner video",
   "type": "task",
-  "updated_at": "2026-11-29T14:54:48Z"
+  "updated_at": "2026-11-29T14:55:11Z"
 }
