@@ -6,9 +6,15 @@
   "description": "Create a standalone Remotion composition outside application repo from approved video materials; render and inspect 95-second 1080p draft with local narration, captions and illustrative conversation scenes. Action reuse assessment: not applicable, no ZAQ application operations change. Validate representative frames, media duration/audio, preserve filename blur. Deliver MP4 and editable source files.",
   "id": "zaq-8k4",
   "labels": [],
+  "comments": [
+    {
+      "text": "Rendered 95.019s H.264 1920x1080 30fps MP4 with AAC 48kHz audio; 16,857,689 bytes. All nine scene frames inspected; narration fits every scene and timeline continuity verified. FFmpeg full decode passed without errors. Editable source ZIP created outside repo. No ZAQ app changes; application tests not applicable. Higgsfield draft upload in progress.",
+      "timestamp": "2026-11-29T17:08:02Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "Render ZAQ partner-support video draft locally",
   "type": "task",
-  "updated_at": "2026-11-29T16:59:32Z"
+  "updated_at": "2026-11-29T17:08:02Z"
 }
