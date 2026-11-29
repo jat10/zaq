@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Jad",
   "blocked_by": [],
   "blocks": [],
   "created": "2026-11-29T14:32:17Z",
@@ -7,8 +7,8 @@
   "id": "zaq-6xv",
   "labels": [],
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "Prepare partner-support video materials",
   "type": "task",
-  "updated_at": "2026-11-29T14:32:17Z"
+  "updated_at": "2026-11-29T14:32:40Z"
 }
