@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-29T17:15:07Z",
+  "description": "Install isolated Kokoro ONNX runtime and model, synthesize existing script, fit narration and captions to 95-second scene timeline, render revised video and validate. No ZAQ application operation changes; Action reuse not applicable. No paid voice API or Higgsfield generation.",
+  "id": "zaq-ini",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Replace ZAQ draft narration with local Kokoro voice",
+  "type": "task",
+  "updated_at": "2026-11-29T17:15:07Z"
+}
