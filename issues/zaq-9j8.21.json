@@ -41,11 +41,15 @@
     {
       "text": "Final approved-tree issue validation PASS: mix q; 231 affected delivery/bridge/requirements/contract checks (216 tests, 15 properties), seed 511755. Approved fixture migrations and additional DeliveryContractTest assertions preserve Telegram/Discord absent-metadata checks and real Mattermost required-size rejection. No PR4 planner code changed. Final precommit restarted on the complete approved tree, logged /tmp/zaq-9j8-21-precommit-approved.log with exit status artifact and 900-second deadline to avoid MCP 300-second transport timeout. PR2-owned legacy connector/config test behavior still tracked separately in zaq-h2i.3.20.",
       "timestamp": "2026-11-29T13:13:36Z"
+    },
+    {
+      "text": "Additional real-HTTP pin compatibility evidence: existing MessageDeliveryTest receives the pinned adapter neutral {:http_error, 403} instead of legacy {403, private_body}. ZAQ interpreter previously ignored this and would lose failed/rejected classification. Extended shared Jido neutral-HTTP interpretation using the existing status classifier (no provider branch or SDK API added), preserving legacy response handling and ambiguous outcomes. New property compares bounded neutral/legacy evidence; new actual adapter publication regression now also requires failed/rejected/400. Existing two tuple assertions await explicit approval, with all single-send/confirmation/provider-code assertions preserved.",
+      "timestamp": "2026-11-29T13:17:16Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T13:13:36Z"
+  "updated_at": "2026-11-29T13:17:16Z"
 }
