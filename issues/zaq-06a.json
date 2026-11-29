@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-29T11:19:45Z",
+  "description": "Update the reviewed crawler-ingest pin to current upstream main. Action reuse: not applicable; dependency revision only.",
+  "id": "zaq-06a",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Update crawler-ingest revision",
+  "type": "task",
+  "updated_at": "2026-11-29T11:19:45Z"
+}
