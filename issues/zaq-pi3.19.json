@@ -15,11 +15,15 @@
     {
       "text": "Validation so far on restored PR6 working tree: mix q PASS; 309 focused checks PASS (287 tests, 22 properties), seed 258650, covering PR5 delivery/Jido/requirements/Engine confirmation and PR6 selection/aliases/flow/history/AttachDocuments/outgoing/source download/web/widget/BO. git diff --check PASS; original 31-byte-identical/two-merged preservation inventory unchanged after formatting. PR5 transport/planner owner files byte-identical to fetched base. Final mix precommit launched through Context Mode with 900s deadline and logs in recovery directory checkpoint. No push until final gate passes; do not change parent-owned failures in PR6.",
       "timestamp": "2026-11-29T14:13:42Z"
+    },
+    {
+      "text": "Final precommit currently reproduces inherited required-size connector setup failures plus Office conversion and SMTP label failures seen in prior PR5 validation. No push will occur while gate fails. Correct owning workspaces verified: PR2 /Users/jad/Desktop/Jad/workspace/zaq/forks/jat10/zaq-feat-channel-file-settings (zaq-h2i.3.20/.21), PR5 /Users/jad/Desktop/Jad/workspace/zaq/forks/jat10/zaq-feat-delivery-execution (099d9708d, status-edit fixture zaq-9j8.22); PR4 planner workspace /Users/jad/Desktop/Jad/workspace/zaq/forks/jat10/zaq-feat-delivery_plan remains untouched. These are reports, not PR6 source/test fixes.",
+      "timestamp": "2026-11-29T14:15:37Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR6] Rebase onto pushed PR5 preserving uncommitted integration work",
   "type": "task",
-  "updated_at": "2026-11-29T14:13:42Z"
+  "updated_at": "2026-11-29T14:15:37Z"
 }
