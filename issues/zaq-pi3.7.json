@@ -45,11 +45,15 @@
     {
       "text": "PR5 zaq-9j8.21 carries resolved plan requirements into preparation and the real Jido adapter max_file_size option; six real adapter/loopback HTTP regressions pass including missing required size, exact decimal 5 MB, oversize abort/continue, connector isolation, 10+1 grouping, failed publication with zero confirmations. Exact Jido and Mattermost pins currently used by PR6 were introduced in the PR5 working tree for reproducible tests. PR6 files were not edited, and no rebase/commit/push occurred. PR5 is not landable yet: existing-test approvals and configuration fixture/pinned capability expectations block broader validation. After PR5 lands, authorized PR6 rebase and repeated real Mattermost attempt remain required.",
       "timestamp": "2026-11-29T13:06:19Z"
+    },
+    {
+      "text": "Current user explicitly authorized PR6 rebase and conditional force-with-lease push. Narrow restack tracked zaq-pi3.19: HEAD now 307367b07cdd4b2a250dc8e7be65d214da39ec2d on pushed PR5 099d9708d2d0e3b778e489baac93799ebff4af7f, original PR6 patch unchanged. All uncommitted integration work restored and recovery stash retained. q and 309 focused checks pass. Final precommit failed with same 444 failure titles as PR5, so no push and no real-provider retry. Parent-owner issues reported in zaq-pi3.19 and /tmp/pr6-restack-report.json; no parent-owned assertions or code fixed in PR6.",
+      "timestamp": "2026-11-29T14:21:45Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-pi3.7] Restack when authorized and verify PR6 against PR5 delivery",
   "type": "task",
-  "updated_at": "2026-11-29T13:06:19Z"
+  "updated_at": "2026-11-29T14:21:45Z"
 }
