@@ -49,11 +49,15 @@
     {
       "text": "Human approved the two MessageDeliveryTest HTTP error-shape assertions in current conversation. Updated only those expected neutral tuples; retained all existing single-send, stored failed/rejected evidence, provider-code and confidentiality assertions. New real adapter rejection suite/property validation PASS (12 checks). Subsequent final q, expanded isolated tests and precommit pending on this complete tree.",
       "timestamp": "2026-11-29T13:17:52Z"
+    },
+    {
+      "text": "Stable complete-tree validation: mix q PASS, 247 focused checks PASS (230 tests, 17 properties), seed 697381. Includes actual pinned adapter neutral HTTP rejection through Channels and Engine, preserving single-send, confidentiality and stored failed/provider-code evidence. All approved old-contract assertions updated, none weakened. Final required precommit launched with 900s deadline; /tmp/zaq-9j8-21-precommit-complete.log and .exit. Full evidence/handoff /tmp/zaq-9j8-21-report.md. No further source changes planned while final gate runs.",
+      "timestamp": "2026-11-29T13:18:58Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T13:17:52Z"
+  "updated_at": "2026-11-29T13:18:58Z"
 }
