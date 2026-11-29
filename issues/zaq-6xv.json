@@ -6,9 +6,15 @@
   "description": "Prepare 16:9 English script, storyboard, verified capability notes and capture material. No video generation. Action reuse: not applicable; no product operation changes.",
   "id": "zaq-6xv",
   "labels": [],
+  "comments": [
+    {
+      "text": "User confirmed landscape website/YouTube, local UI with missing connected shots flagged, and WhatsApp is not on this branch. WhatsApp sequence is planned only; dependency presence is not feature availability. Preparing isolated E2E database _video_prep for generic screen captures.",
+      "timestamp": "2026-11-29T14:34:12Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "Prepare partner-support video materials",
   "type": "task",
-  "updated_at": "2026-11-29T14:32:40Z"
+  "updated_at": "2026-11-29T14:34:12Z"
 }
