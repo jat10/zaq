@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-29T14:10:35Z",
+  "description": "User explicitly authorizes fetching, preserving all PR6 uncommitted work, rebasing feat/attach-documents onto latest pushed feat/delivery-execution, resolving integration conflicts, mix q plus focused regressions then mix precommit, and force-with-lease push only after all validation passes. No unrelated commits of existing uncommitted feature work are authorized; restore it to working tree. Preserve PR5 transport mapping and PR6 selection/delivery. Do not weaken tests or fix PR4/PR5 owners in PR6; report correct workspaces. Existing zaq-pi3.7 tracks broader integration and remains dependency-blocked, so this narrowly authorized restack is tracked separately. Reuse assessment: no new operation; preserve existing selection, resolver, planner, preparation, adapter, reporting and UI implementation through Git restack. Capture recovery refs/stash/file hashes; verify range-diff, ancestry, all original dirty paths, validation and explicit expected remote lease.",
+  "id": "zaq-pi3.19",
+  "labels": [],
+  "parent": "zaq-pi3",
+  "priority": 1,
+  "status": "open",
+  "title": "[PR6] Rebase onto pushed PR5 preserving uncommitted integration work",
+  "type": "task",
+  "updated_at": "2026-11-29T14:10:35Z"
+}
