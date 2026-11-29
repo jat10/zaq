@@ -19,11 +19,15 @@
     {
       "text": "Final precommit currently reproduces inherited required-size connector setup failures plus Office conversion and SMTP label failures seen in prior PR5 validation. No push will occur while gate fails. Correct owning workspaces verified: PR2 /Users/jad/Desktop/Jad/workspace/zaq/forks/jat10/zaq-feat-channel-file-settings (zaq-h2i.3.20/.21), PR5 /Users/jad/Desktop/Jad/workspace/zaq/forks/jat10/zaq-feat-delivery-execution (099d9708d, status-edit fixture zaq-9j8.22); PR4 planner workspace /Users/jad/Desktop/Jad/workspace/zaq/forks/jat10/zaq-feat-delivery_plan remains untouched. These are reports, not PR6 source/test fixes.",
       "timestamp": "2026-11-29T14:15:37Z"
+    },
+    {
+      "text": "FINAL: feat/attach-documents rebased locally to 307367b07cdd4b2a250dc8e7be65d214da39ec2d on fetched/pushed PR5 099d9708d2d0e3b778e489baac93799ebff4af7f. Original one-commit patch range-diff is identical. All 33 original paths preserved (31 byte-identical, docs and compatibility test merged); original file modes and empty index restored, 12 untracked files retained, dependency pin edits absorbed identically by PR5. Full stash d48a7ef7ee20e98dd37f61385df9fc6aad41c38f and recovery branch/ref retained. Only conflict was stash restore of transport_compatibility_test.exs title/list; all PR5/PR6 assertions preserved. PR5 transport mapping, interpreter, planner, resolver and validator files exactly match base; no parent-owned fixes. mix q PASS; 309 focused checks PASS (287 tests, 22 properties), seed 258650; diff-check PASS. Final mix precommit FAIL exit 2 in 358.6s: 12304/12748 passed, 444 failures (435 tests, 9 properties), 1 skipped/167 excluded by existing config. Every failure title matches previous PR5 log; 438 missing-required-size config failures + 3 Office conversions + 2 SMTP metadata/label assertions + 1 wrong-identity edit fixture. Correct owners: ../zaq-feat-channel-file-settings (zaq-h2i.3.20/.21); ../zaq-feat-delivery-execution (zaq-9j8.22); Office investigation zaq-n2e. PR4 workspace ../zaq-feat-delivery_plan untouched. NO PUSH: user requires validation to pass first. Expected remote PR6 lease at fetch remains 5cf1a690557f5946b7460c89dd64ba4474491bf5. Report /tmp/pr6-restack-report.json; checkpoint /tmp/pr6-restack-current.json; complete gate log and backups under /var/folders/hj/209gt2z12d1c2cf48t_2dc080000gn/T/pr6-restack-5hn1hxdh. Restack complete locally; issue stays open for blocked validation/push.",
+      "timestamp": "2026-11-29T14:21:44Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR6] Rebase onto pushed PR5 preserving uncommitted integration work",
   "type": "task",
-  "updated_at": "2026-11-29T14:15:37Z"
+  "updated_at": "2026-11-29T14:21:44Z"
 }
