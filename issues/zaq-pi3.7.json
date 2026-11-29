@@ -41,11 +41,15 @@
     {
       "text": "User Mattermost incident investigated read-only; selected documents succeeded but 0/11 files delivered. New PR5-owned blocker zaq-9j8.21 proves required max_file_size is omitted at real adapter preparation. See issue for DB facts, control reproduction and ownership. No production edits or uploads.",
       "timestamp": "2026-11-29T11:26:03Z"
+    },
+    {
+      "text": "PR5 zaq-9j8.21 carries resolved plan requirements into preparation and the real Jido adapter max_file_size option; six real adapter/loopback HTTP regressions pass including missing required size, exact decimal 5 MB, oversize abort/continue, connector isolation, 10+1 grouping, failed publication with zero confirmations. Exact Jido and Mattermost pins currently used by PR6 were introduced in the PR5 working tree for reproducible tests. PR6 files were not edited, and no rebase/commit/push occurred. PR5 is not landable yet: existing-test approvals and configuration fixture/pinned capability expectations block broader validation. After PR5 lands, authorized PR6 rebase and repeated real Mattermost attempt remain required.",
+      "timestamp": "2026-11-29T13:06:19Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-pi3.7] Restack when authorized and verify PR6 against PR5 delivery",
   "type": "task",
-  "updated_at": "2026-11-29T11:26:03Z"
+  "updated_at": "2026-11-29T13:06:19Z"
 }
