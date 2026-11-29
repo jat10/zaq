@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-29T13:22:42Z",
+  "description": "Complete-tree zaq-9j8.21 precommit observes failures in ConvertDocumentToMarkdownTest default ignore mode on real Office downloads, OfficeMarkdownTest installed converters, and RecordSourceTest genuine extensionless DOCX export. Converter reports Could not find the body element for google_drive_docx_export.docx; full log /tmp/zaq-9j8-21-precommit-complete.log. Source/converter code is outside PR5 transport patch. Investigate fixtures/environment against baseline before attributing to a cause; preserve existing assertions. Related existing offline fixture work zaq-7kk and deterministic Python environment zaq-uzu. No fixes, skips or assertion changes performed in PR5.",
+  "id": "zaq-n2e",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "[validation] Repair Office conversion failures observed during PR5 precommit",
+  "type": "bug",
+  "updated_at": "2026-11-29T13:22:42Z"
+}
