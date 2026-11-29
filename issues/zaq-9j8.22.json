@@ -1,7 +1,9 @@
 {
   "assignee": "",
   "blocked_by": [],
-  "blocks": [],
+  "blocks": [
+    "zaq-9j8.21"
+  ],
   "created": "2026-11-29T13:26:02Z",
   "description": "Final zaq-9j8.21 precommit: JidoChatDeliveryTest ordinary string-provider status edit expects confirmed status-post, but http_server helper always overwrites response id with sent-post. The pinned adapter correctly rejects a response confirming a different post with :unconfirmed_delivery. Preserve the existing exact-target and no-POST assertions; obtain explicit approval before changing the existing HTTP fixture to return payload id for edits and sent-post for creates. No production or existing-test change applied for this observation. Log /tmp/zaq-9j8-21-precommit-complete.log.",
   "id": "zaq-9j8.22",
@@ -11,5 +13,5 @@
   "status": "open",
   "title": "[PR5 validation] Correct status-edit HTTP fixture confirmation identity",
   "type": "bug",
-  "updated_at": "2026-11-29T13:26:02Z"
+  "updated_at": "2026-11-29T13:26:35Z"
 }

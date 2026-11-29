@@ -1,6 +1,7 @@
 {
   "assignee": "Jad",
   "blocked_by": [
+    "zaq-9j8.22",
     "zaq-h2i.3.20"
   ],
   "blocks": [
@@ -65,5 +66,5 @@
   "status": "in_progress",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T13:23:05Z"
+  "updated_at": "2026-11-29T13:26:35Z"
 }
