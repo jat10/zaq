@@ -1469,18 +1469,17 @@ encoded-message and attachment-count limits. Required values apply only to usabl
 or `true`). A valid fixed value satisfies a requirement; an unresolved required
 configurable value needs input. Ecto validates effective types and numeric rules
 through FileSettings; BO hints and the resolver consume those same rules.
-Incomplete configuration can be saved while file delivery is unsupported. The locked Jido adapter
-APIs expose support statuses without structured file limits, so those limits remain
-unresolved and numeric overrides are unavailable. Adapter metadata discovery remains
-separate from snapshot normalization. Generic message editing never implies attachment
-editing support. Neither labels nor provider names determine these behaviors.
+Incomplete configuration can be saved while file delivery is unsupported.
+Adapters without structured file limits retain unresolved facts and unavailable
+numeric overrides. Adapter metadata discovery remains separate from snapshot
+normalization. Generic message editing never implies attachment editing support.
+Neither labels nor provider names determine these behaviors.
 
 The existing bridge `capability_snapshot/1` callback is the extension boundary.
 Concrete bridges translate available adapter vocabulary; they do not normalize,
 validate settings or build transport requirements. Current Jido/Web adapters
 without metadata keep unresolved facts and unavailable overrides. External adapter
-declaration/release work is tracked in `zaq-h2i.4`; this foundation requires no
-new pins or adapter callbacks. Later adapters can change declarations for these
+declaration/release work is tracked in `zaq-h2i.4`. Adapters can change declarations for these
 supported fields/rules without changing SMTP-specific BO or validation code.
 Configured/effective adapter values (including Mattermost `max_file_size`) must
 never be projected as independently known transport ceilings.
@@ -1608,6 +1607,13 @@ The optional communication bridge callbacks `prepare_upload_request/2` and
 provider I/O. Their prepared maps carry the exact `size_bytes` of the representation
 to submit. `Preparation.prepare_step/5` checks that size against the selected
 requirements, including every re-encoding after changed body/thread inputs.
+The callback connection carries `transport_requirements` from the plan. The Jido
+option builder translates resolved `max_attachment_bytes` to `max_file_size` only
+for adapters declaring `configurable_max_file_size: :native`. It does not read
+settings again or supply a default. That declaration also makes the size limit
+required in file metadata, so `FileSettings` rejects a missing positive effective
+limit during configuration validation, before acquisition. The adapter's declared
+file-count default remains effective; unrelated optional limits stay optional.
 Wire-level accuracy remains a bridge compatibility requirement. `release_step/2`
 drops the prepared payload and acquired bytes after their final consumer; upload
 publication uses provider references, while direct sends retain bytes through
@@ -1643,12 +1649,14 @@ missing required ceilings cannot authorize text fallback. Existing streamed text
 targets can be finalized when the selected adapter explicitly supports text edits.
 Compatibility tests exercise controlled
 external adapter operations while keeping the pinned SDK and internal delivery
-contracts real. The current Mattermost and Telegram packages lack structured
-requirements and prepared upload operations, so they remain unavailable for this
-file path. Swoosh 1.27.0 and gen_smtp 1.3.0 submit the encoded MIME unchanged apart
+contracts real. The pinned Mattermost adapter supplies structured requirements and
+prepared uploads. Loopback HTTP regressions exercise preparation, upload,
+publication and confirmed-only results, including a decimal 5 MB limit and groups
+of 10 plus 1 files. Telegram lacks these primitives and remains unavailable for
+this file path. Swoosh 1.27.0 and gen_smtp 1.3.0 submit the encoded MIME unchanged apart
 from SMTP dot framing; local submission tests also verify `retries: 0`.
-Mattermost publication, pinning and full provider verification belong to PR6
-(`zaq-h2i.4.3` → `zaq-pi3.7`), not PR5 readiness.
+Real Mattermost verification remains in PR6 (`zaq-pi3.7`): after PR5 lands, rebase
+PR6 when authorized and repeat the real provider attempt.
 
 `JidoChatBridge` now implements the executor's one-operation callbacks. It adds
 file metadata only when the selected adapter declares uploaded-file support and
@@ -1658,6 +1666,8 @@ without identity evidence never imply an uploaded prefix. Publication reuses the
 SDK's text formatting and confirmed receipt path. The SDK has no pure publication
 encoder, so its logical request size remains `:unresolved`: numeric encoded
 ceilings reject such requests. Prepared uploads always require exact sizes.
+Neutral SDK HTTP failures retain the existing bounded rejection classification;
+ambiguous statuses remain unconfirmed and private response bodies are not evidence.
 
 SMTP advertises direct attachment delivery with required selected-connector
 count and encoded-message limits. IMAP replies must first select their actual

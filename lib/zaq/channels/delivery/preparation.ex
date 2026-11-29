@@ -94,6 +94,8 @@ defmodule Zaq.Channels.Delivery.Preparation do
   @spec prepare_step(t(), term(), map(), module(), map()) ::
           {:ok, map(), t()} | {:error, Error.t(), t()}
   def prepare_step(%__MODULE__{closed?: false} = attempt, step_id, inputs, bridge, connection) do
+    connection = Map.put(connection, :transport_requirements, attempt.plan.requirements)
+
     with {:ok, step} <- Map.fetch(attempt.pending_steps, step_id),
          {:ok, attachments} <- step_attachments(inputs, step, attempt.plan),
          :ok <- validate_raw_step(step, attachments, attempt.plan.requirements),

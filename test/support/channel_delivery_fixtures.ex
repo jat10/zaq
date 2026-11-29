@@ -88,7 +88,8 @@ defmodule Zaq.ChannelDeliveryFixtures do
       provider: "mattermost",
       kind: "retrieval",
       url: "https://example.invalid",
-      token: "fixture-token"
+      token: "fixture-token",
+      settings: %{"file_delivery" => %{"max_attachment_bytes" => 5_000_000}}
     })
     |> Repo.insert!()
   end

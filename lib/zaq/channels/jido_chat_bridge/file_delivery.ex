@@ -37,7 +37,11 @@ defmodule Zaq.Channels.JidoChatBridge.FileDelivery do
             max_attachments_per_message:
               limit(Map.get(limits, :max_files_per_post, :unresolved), true, true),
             max_attachment_bytes:
-              limit(Map.get(limits, :max_file_size, :unresolved), true, false),
+              limit(
+                Map.get(limits, :max_file_size, :unresolved),
+                true,
+                capabilities[:configurable_max_file_size] == :native
+              ),
             max_upload_request_bytes:
               limit(Map.get(limits, :max_upload_request_size, :unresolved), true, false),
             max_attachment_bytes_per_message:
@@ -75,7 +79,7 @@ defmodule Zaq.Channels.JidoChatBridge.FileDelivery do
            adapter.prepare_upload(
              connection.delivery_channel_id,
              uploads,
-             AdapterOptions.build(connection.provider, connection)
+             AdapterOptions.build(connection.provider, connection, adapter)
            ) do
       {:ok, %{size_bytes: request.size_bytes, request: request}}
     end

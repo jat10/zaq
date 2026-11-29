@@ -5,6 +5,22 @@ defmodule Zaq.Channels.JidoChatBridge.DeliveryResultTest do
   alias Zaq.Channels.JidoChatBridge.DeliveryResult
 
   describe "delivery_observation/2" do
+    property "neutral HTTP failures retain the same bounded rejection evidence" do
+      check all(code <- integer(-1000..2000)) do
+        observation =
+          DeliveryResult.delivery_observation(
+            Jido.Chat.Mattermost.Adapter,
+            {:error, {:http_error, code}}
+          )
+
+        assert observation ==
+                 DeliveryResult.delivery_observation(
+                   Jido.Chat.Mattermost.Adapter,
+                   {:error, {code, "private"}}
+                 )
+      end
+    end
+
     test "only the Mattermost adapter's attested rejection statuses prove failure" do
       for code <- [400, 401, 403, 404, 405, 413, 415, 422, 429] do
         response = {:error, {code, %{"message" => "PRIVATE_PROVIDER_BODY"}}}
