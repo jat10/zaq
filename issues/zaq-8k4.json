@@ -2,6 +2,8 @@
   "assignee": "Jad",
   "blocked_by": [],
   "blocks": [],
+  "closed_at": "2026-11-29T17:10:06Z",
+  "close_reason": "Delivered validated 95-second 1080p narrated Remotion draft and editable source ZIP. Video upload to Higgsfield confirmed; no generation credits spent.",
   "created": "2026-11-29T16:59:23Z",
   "description": "Create a standalone Remotion composition outside application repo from approved video materials; render and inspect 95-second 1080p draft with local narration, captions and illustrative conversation scenes. Action reuse assessment: not applicable, no ZAQ application operations change. Validate representative frames, media duration/audio, preserve filename blur. Deliver MP4 and editable source files.",
   "id": "zaq-8k4",
@@ -13,8 +15,8 @@
     }
   ],
   "priority": 2,
-  "status": "in_progress",
+  "status": "closed",
   "title": "Render ZAQ partner-support video draft locally",
   "type": "task",
-  "updated_at": "2026-11-29T17:08:02Z"
+  "updated_at": "2026-11-29T17:10:06Z"
 }
