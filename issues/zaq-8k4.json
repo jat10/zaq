@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-29T16:59:23Z",
+  "description": "Create a standalone Remotion composition outside application repo from approved video materials; render and inspect 95-second 1080p draft with local narration, captions and illustrative conversation scenes. Action reuse assessment: not applicable, no ZAQ application operations change. Validate representative frames, media duration/audio, preserve filename blur. Deliver MP4 and editable source files.",
+  "id": "zaq-8k4",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Render ZAQ partner-support video draft locally",
+  "type": "task",
+  "updated_at": "2026-11-29T16:59:23Z"
+}
