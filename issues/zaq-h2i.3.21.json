@@ -7,9 +7,15 @@
   "id": "zaq-h2i.3.21",
   "labels": [],
   "parent": "zaq-h2i.3",
+  "comments": [
+    {
+      "text": "Final precommit also fails CommunicationBridgeTest typed SMTP metadata projection (line 345): envelope resolved.file is :native while unsupported includes :file, and test expects FileSettings.supported? false. Same PR2 SMTP capability contract owner; verify intended normalized semantics and obtain approval before changing tests. Together with ChannelCapabilitiesTest label mismatch this accounts for two final-gate failures. No relevant source/assertion edits made in PR5.",
+      "timestamp": "2026-11-29T13:26:04Z"
+    }
+  ],
   "priority": 2,
   "status": "open",
   "title": "[PR2 validation] Reconcile SMTP file capability label assertion",
   "type": "bug",
-  "updated_at": "2026-11-29T13:22:44Z"
+  "updated_at": "2026-11-29T13:26:04Z"
 }
