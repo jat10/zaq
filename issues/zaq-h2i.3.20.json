@@ -15,11 +15,15 @@
     {
       "text": "Final-gate observation: activating the real pinned required-size declaration makes many existing legacy Mattermost connector fixture inserts fail Required for file delivery. FileSettings itself behaves as declared. PR2 owner must verify intended handling for text-only/legacy saves and update approved fixture scenarios; do not weaken assertions or add global/default size to mask this. PR5 real-bridge text fallback still works for actual oversized files; missing-required resolution fails configuration before acquisition. Gate approval is pending for existing-test updates.",
       "timestamp": "2026-11-29T13:06:18Z"
+    },
+    {
+      "text": "Approved PR5 fixture migrations restore all 228 affected delivery/bridge checks. Broader interrupted stale gate found required-configuration errors across 52 test files (preliminary inventory /tmp/zaq-9j8-21-legacy-fixtures.md, log /tmp/zaq-9j8-21-precommit.log). Many are direct legacy/text-only Mattermost config inserts beyond the three explicitly approved PR5 test changes. Review/migrate at PR2 ownership separately rather than weaken FileSettings or add arbitrary defaults. No PR2 production/UI/test sources changed in PR5.",
+      "timestamp": "2026-11-29T13:10:43Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[PR2] Verify required adapter file-size metadata reaches configuration saves",
   "type": "task",
-  "updated_at": "2026-11-29T13:06:18Z"
+  "updated_at": "2026-11-29T13:10:43Z"
 }
