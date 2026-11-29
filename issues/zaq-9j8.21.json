@@ -9,9 +9,15 @@
   "id": "zaq-9j8.21",
   "labels": [],
   "parent": "zaq-9j8",
+  "comments": [
+    {
+      "text": "Latest user attempt checked read-only: connector 9 saved settings at 2026-11-29 11:26:46 UTC: max_attachment_bytes=5000000, max_attachments_per_message=10, send_on_file_failure=true. Subsequent attempt 52101430-2eb5-4fba-ae12-5fb3241ce534 at 11:27:57 UTC (answer d01c457c-af48-478b-bc6f-f10445fa2c77) still has preparation_failed for groups 10+1, uploads unattempted, one confirmed message and zero attachments. This rules out failure to save the user override and matches the independently reproduced dropped max_file_size option. UI requirement must follow capability requirements: maximum file size needs a resolved positive limit for this adapter; max-files count already has adapter default 10; unrelated encoded/aggregate limits must not be made mandatory without a declared requirement. Preserve original private-cause uncertainty: persisted report only records preparation_failed.",
+      "timestamp": "2026-11-29T11:30:58Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-9j8.21] Forward required file limits to adapter preparation",
   "type": "bug",
-  "updated_at": "2026-11-29T11:26:02Z"
+  "updated_at": "2026-11-29T11:30:58Z"
 }
