@@ -38,11 +38,15 @@
     {
       "text": "User explicitly authorized commit and push in the latest chat. Created 2144608e7 (fix(channels): resolve PR5 delivery review findings (zaq-9j8)), covering zaq-9j8.14-.18; pushed to origin/feat/delivery-execution in jat10/zaq. Pre-commit qf, Conventional Commit message and pre-push formatting hooks passed. SSH authentication was unavailable; existing gh HTTPS credential helper succeeded without remote or credential configuration changes. Remote head verified and worktree clean. Existing shared capability assertion, full-run browser failures, UX/E2E, review/coverage and final precommit gates remain recorded/open; no merge performed.",
       "timestamp": "2026-11-28T11:05:15Z"
+    },
+    {
+      "text": "User explicitly requested committing and pushing the current worktree on 2026-11-29. Created and pushed 099d9708d: fix(channels): align Mattermost attachment delivery contracts (zaq-9j8). Includes current pinned Jido Chat/Mattermost revisions, resolved upload-limit propagation, typed HTTP failure normalization, real adapter HTTP tests, fixture and guide updates. Focused affected suites passed 41 checks (5 properties, 36 tests). Normal pre-commit qf, Conventional Commit and pre-push formatting hooks passed. Pushed to jat10/zaq feat/delivery-execution using existing gh HTTPS credentials; remote head verified and working tree clean. No merge or closure of outstanding finalization gates.",
+      "timestamp": "2026-11-29T14:08:27Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-9j8.12] Complete PR5 review coverage and final validation",
   "type": "task",
-  "updated_at": "2026-11-28T11:05:15Z"
+  "updated_at": "2026-11-29T14:08:27Z"
 }
