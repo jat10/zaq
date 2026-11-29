@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Jad",
   "blocked_by": [],
   "blocks": [],
   "created": "2026-11-29T16:59:23Z",
@@ -7,8 +7,8 @@
   "id": "zaq-8k4",
   "labels": [],
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "Render ZAQ partner-support video draft locally",
   "type": "task",
-  "updated_at": "2026-11-29T16:59:23Z"
+  "updated_at": "2026-11-29T16:59:32Z"
 }
