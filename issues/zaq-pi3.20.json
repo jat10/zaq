@@ -7,9 +7,15 @@
   "id": "zaq-pi3.20",
   "labels": [],
   "parent": "zaq-pi3",
+  "comments": [
+    {
+      "text": "Deterministic reproduction /tmp/pr20-fixture-prerequisites-probe.exs runs both actual controller suites with a fresh nonexistent configured storage root and explicitly stopped widget infrastructure. Red: all 14 fail (same CI failure categories). Mechanical fixture repairs retain all test names/assertions: BO creates/removes its UUID-owned directory under configured volume; synchronous widget suite starts its own real HostAdapter infrastructure under ExUnit supervision before its real connector runtime. No production module, auth path, mocks, expected responses or test async modes changed. This preserves existing scenarios/intent and fits the testing handbook mechanical-repair exception, not a behavioral assertion update. WebKit annotation proves hosted runner never acquired due macOS arm64 capacity; retry requested via gh API after GitHub connector returned 403 (insufficient Actions write permission). Matrix success requirement unchanged.",
+      "timestamp": "2026-11-30T13:28:35Z"
+    }
+  ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR20] Isolate delivered-file controller test prerequisites and recover abandoned browser CI",
   "type": "bug",
-  "updated_at": "2026-11-30T13:26:22Z"
+  "updated_at": "2026-11-30T13:28:35Z"
 }
