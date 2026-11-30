@@ -59,11 +59,15 @@
     {
       "text": "On clean rebased PR6 e8f67bbcc: mix q PASS (1,879 files, strict Credo no issues; hooks/docs/compile/format pass). Focused suites PASS 314/314 (297 tests, 17 properties), seed 0, covering all 15 PR6 test files, shared delivery directory and inherited SMTP/status-edit suites. Log /tmp/pr6-latest-focused.log. git diff --check PASS, worktree clean; no changes introduced by formatting. Final mix precommit launched through Context Mode with 900-second deadline, log /tmp/pr6-latest-precommit.log. Exact expected remote lease remains dde16901117e0275175152f782c54ad89fd8ee55. User explicitly requested this rebase and push; retain prior disclosure of inherited local Office validation failures if those recur rather than change parent-owned behavior.",
       "timestamp": "2026-11-30T11:16:59Z"
+    },
+    {
+      "text": "Final PR6 validation complete: mix precommit format/strict Credo/compile PASS; tests 12,751/12,754 pass, all 393 properties and 48 doctests pass, 1 skipped, 167 excluded. Exactly three failures, all titles identical to latest PR5 parent local gate: known Office/DOCX conversions tracked by zaq-n2e; no inherited missing-limit, SMTP or status-edit failures and no PR6-specific failures. Exit 2 in 429.3 seconds, log /tmp/pr6-latest-precommit.log. mix q and 314 focused checks pass. Both rebased commits still range-diff identical; all 44 feature paths unchanged; tree clean; ancestry verified. Current explicit user rebase-and-push instruction authorizes publication after the existing disclosed local Office failures; do not assert merge readiness. Pushing only feat/attach-documents with exact dde16901117e0275175152f782c54ad89fd8ee55 lease, no parent-owned fixes, assertion changes or hook bypass.",
+      "timestamp": "2026-11-30T11:25:19Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR6] Rebase onto pushed PR5 preserving uncommitted integration work",
   "type": "task",
-  "updated_at": "2026-11-30T11:16:59Z"
+  "updated_at": "2026-11-30T11:25:19Z"
 }
