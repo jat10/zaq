@@ -47,11 +47,15 @@
     {
       "text": "Final affected-unit/property batch with browsers: 1,575/1,600 passed, all 21 properties pass, zero missing-limit failures. Of 25 failures, one is the excluded status-edit baseline; 24 browser cases could not launch because Context Mode removed its temporary working directory after detaching the long-running process (Playwright ENOENT mkdtemp under .ctx-mode-3cu3Nl). This is execution-environment setup, not a product/test assertion regression. Rerunning the 24 existing browser cases with a task-owned persistent TMPDIR=/tmp/zaq-9j8.23-browser-tmp and --only real_browser. No repository or test behavior changes for this environment correction. Full E2E is now in Storybook after completing all browser journey legs; its setup locator failures still use the cached pre-correction spec.",
       "timestamp": "2026-11-30T08:29:25Z"
+    },
+    {
+      "text": "Browser results: 21/24 native sandboxed browser cases pass; all 21 history cases pass across Chromium/Firefox/WebKit. Delivery visibility alone fails on all three engines at its existing assertion expecting {:error, {403, _}} while pinned production adapter returns {:error, {:http_error, 403}}. Running the unchanged visibility test with the original HEAD ChannelDeliveryFixtures module loaded in a temporary test process to confirm baseline; no source mutation or assertion change. Full npm test completed: 593 passed, 4 failed, 3 skipped, 600 total (21.2 minutes). Three failures used the cached old streamed-update setup locator; fresh history + streamed_updates E2E invocation now running for all engines. Fourth is unrelated Storybook person_header networkidle timeout; one isolated unchanged-case retry running with separate artifact output.",
+      "timestamp": "2026-11-30T08:32:29Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T08:29:25Z"
+  "updated_at": "2026-11-30T08:32:29Z"
 }
