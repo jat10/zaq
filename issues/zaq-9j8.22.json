@@ -25,11 +25,15 @@
     {
       "text": "Correction to previous progress note: the added positive SMTP test passed, but the new wrong-ID bridge probe failed. JidoChatBridge intentionally falls back from an unconfirmed edit to POST, so the unconditional HTTP stub confirmed a created different-post instead of returning an error. The note claiming both tests passed was premature. Investigating the existing fallback contract and refining only this newly added probe; production code and all existing tests/fixtures remain unchanged. This does not justify changing the exact-target success assertions.",
       "timestamp": "2026-11-30T09:54:21Z"
+    },
+    {
+      "text": "Further trace corrects the fallback interpretation: handle_send_with_adapter returns edit errors directly; it does not fall back after an unconfirmed edit. supports_message_updates? uses function_exported? without loading the adapter, so a cold isolated probe selected create before the adapter module was loaded. Explicitly loading the real Adapter in the NEW probe makes it exercise the intended edit path; both added contract tests now PASS (2/2). The test HTTP setup should ensure the real adapter is loaded when making isolated edit assertions; production cold-adapter discovery is a separate pre-existing concern, not part of the three CI repairs. Existing assertions and existing fixture remain untouched pending explicit approval.",
+      "timestamp": "2026-11-30T09:55:18Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[PR5 validation] Correct status-edit HTTP fixture confirmation identity",
   "type": "bug",
-  "updated_at": "2026-11-30T09:54:21Z"
+  "updated_at": "2026-11-30T09:55:18Z"
 }
