@@ -13,11 +13,15 @@
     {
       "text": "Reproduced unchanged after authorized PR6 restack onto pushed PR5 099d9708d: broad precommit still fails real status-edit fixture confirming sent-post for requested status-post. No fix or assertion change made in PR6; correct owner remains ../zaq-feat-delivery-execution. Blocks PR6 final validation/conditional push too; details zaq-pi3.19.",
       "timestamp": "2026-11-29T14:21:47Z"
+    },
+    {
+      "text": "User requested fixing all three current PR #19 CI failures after exact failures were listed. Reproduced at a82de6ef8 with the three affected files: 99/102 pass, exactly the reported 3 failures. Investigating existing HTTP fixture and production confirmation contract before edits; preserve exact status-post confirmation and no-POST assertions. Action reuse: local-only repair to existing test HTTP boundary; reuse OpenAIStub and original http_server helper, no production operation/Action/tool change. Existing validation logs remain in /tmp/zaq-pr19-three-before.log. SMTP expectations are owned by zaq-h2i.3.21; reviewing unsupported-envelope test premise and documented native SMTP file support before requesting any necessary expectation approval.",
+      "timestamp": "2026-11-30T09:51:09Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[PR5 validation] Correct status-edit HTTP fixture confirmation identity",
   "type": "bug",
-  "updated_at": "2026-11-30T09:51:08Z"
+  "updated_at": "2026-11-30T09:51:09Z"
 }
