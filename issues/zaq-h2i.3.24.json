@@ -11,11 +11,15 @@
     {
       "text": "Completed discovery: FileSettings.merge_form/2 drops explicitly blank submitted keys and preserves omitted ones; FileDeliverySettings.section is shared by ChannelsLive, NotificationSmtpLive and WebWidgetLive. Existing generic save uses guarded Engine Action; SMTP uses SaveEmailConnector; widget uses ManageWidgetConnector. Decision reuse blank-to-clear and existing persistence; local-only shared checkbox draft control with raw form params retained across normalization so a later whole-form Save still submits the explicit blank. No new Action/event/tool, no persistence on Clear or Cancel. Verify actual rendered form controls and persistence through ChannelsLive; existing component/SMTP/widget tests remain unchanged.",
       "timestamp": "2026-11-30T19:33:53Z"
+    },
+    {
+      "text": "Implemented shared explicit unchecked Clear stored override checkbox for fixed/inapplicable stored limits. It submits blank only when selected; raw draft params retain checked blank after normalization. Generic and SMTP callers supply raw params; widget already renders raw file drafts. Fixed transport text stays read-only; no silent clear on opening. Existing Storybook transport_limits variation now includes obsolete override for review. Actual ChannelsLive form regression verifies transition 4 MB configurable -\u003e 1 MB fixed, no persistence/runtime on Clear, Cancel retention, whole-form Save deletion, and reopen fixed value/no override. mix q PASS; isolated shared component + channel/SMTP/widget LiveViews 180 passed; /tmp/zaq-970-24-{q,focused}.log. Existing malformed-file test caught non-map raw params; component now ignores malformed presentation params while preserving validation. No existing test behavior changed. Human UX .3.4 must include explicit Clear control; E2E .3.5 and coverage/final validation remain pending.",
+      "timestamp": "2026-11-30T19:38:19Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-h2i.3] [PR #970] Allow clearing obsolete overrides for fixed file limits",
   "type": "bug",
-  "updated_at": "2026-11-30T19:33:53Z"
+  "updated_at": "2026-11-30T19:38:19Z"
 }
