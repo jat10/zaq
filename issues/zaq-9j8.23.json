@@ -27,11 +27,15 @@
     {
       "text": "Final diff audit: 7,061 existing assertion expressions preserved across final 47 modified existing Elixir test files. Production and pins unchanged. Browser verification: all four repaired history journeys pass in Firefox. The first full browser run caught a setup-only locator timeout: required validation changes the tab label to Advanced settings — Errors before the added limit field is filled. Changed only the newly added setup locator to accept that suffix; final affected journeys will be rerun after the full suite. JavaScript syntax and git diff --check pass. Latest mix q attempt hit ExDNA/Credo Task.Supervised.stream(5000) timeout under concurrent native/E2E load; earlier two q runs passed; will rerun the final gate with less competing work rather than change checker configuration.",
       "timestamp": "2026-11-30T08:18:21Z"
+    },
+    {
+      "text": "Inventory also found the same invalid native Mattermost connector in test/repro/admission_live_demo.exs. Repaired only its connector attributes with the shared fixture helper, preserving demo behavior and settings; did not launch the interactive demo or reset its database. Synthetic media-only adapters and deliberate legacy/invalid-limit fixtures remain unchanged.",
+      "timestamp": "2026-11-30T08:21:17Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T08:18:21Z"
+  "updated_at": "2026-11-30T08:21:17Z"
 }
