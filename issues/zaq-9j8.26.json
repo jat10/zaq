@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-30T08:33:59Z",
+  "description": "Discovered in zaq-9j8.23 full npm test validation on a6ab69389e3001cc596bb358a17fb2732c82463b plus test-only connector fixture changes. Storybook smoke for /storybook/components/design_system/person_header times out at test/e2e/storybook-specs/stories.spec.js:30, page.waitForLoadState(networkidle), 30000 ms. Full run: 593 passed / 4 failed / 3 skipped; three other failures used the old cached streamed-update setup and all 30 affected specs subsequently passed fresh on all engines. person_header timeout reproduces alone: STORYBOOK_ONLY=1 npx playwright test --project=storybook -g person_header --output=/tmp/zaq-9j8.23-storybook-retry-artifacts. Log /tmp/zaq-9j8.23-storybook-retry.log. Dev assets built normally; temporary BO-only dev server on 4000, branch-isolated dev DB, super-admin seeding disabled. No Storybook/component/source/assertion changes made in fixture repair. Investigate outstanding requests and server prerequisites to establish cause, without raising timeouts or weakening assertions. Preserve existing test behavior approval gate for expectation changes.",
+  "id": "zaq-9j8.26",
+  "labels": [],
+  "parent": "zaq-9j8",
+  "priority": 2,
+  "status": "open",
+  "title": "Investigate Storybook person_header network-idle timeout",
+  "type": "bug",
+  "updated_at": "2026-11-30T08:33:59Z"
+}
