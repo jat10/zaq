@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-30T08:33:56Z",
+  "description": "Discovered in zaq-9j8.23 validation at a6ab69389e3001cc596bb358a17fb2732c82463b. All three existing ChannelDeliveryVisibilityBrowserTest engines fail at test/zaq_web/channel_delivery_visibility_browser_test.exs:70: expected {:error, {403, _}}, actual {:error, {:http_error, 403}}. The pinned Mattermost adapter returns this error through the production delivery boundary. Confirmed baseline with the ORIGINAL HEAD test/support/channel_delivery_fixtures.ex module loaded into a temporary test-only process; same 3/3 failures without the fixture repair. Source tests and assertions remain unchanged. Logs /tmp/zaq-9j8.23-browser-retry.log and /tmp/zaq-9j8.23-visibility-baseline.log. Trace expected error contract through adapter and Channels owner, compare base branch and intended caller-visible semantics. Do not weaken existing assertions; obtain explicit approval before changing what the test verifies. Preserve real HTTP and visibility journey coverage. This is separate from missing required file-limit fixture setup and from the ordinary status-edit unconfirmed_delivery follow-up.",
+  "id": "zaq-9j8.25",
+  "labels": [],
+  "parent": "zaq-9j8",
+  "priority": 2,
+  "status": "open",
+  "title": "Investigate baseline delivery-visibility HTTP error contract mismatch",
+  "type": "bug",
+  "updated_at": "2026-11-30T08:33:56Z"
+}
