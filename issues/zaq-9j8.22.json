@@ -41,11 +41,15 @@
     {
       "text": "Approval recorded: after the final explicit request to approve the complete 104/104 validated patch (including exact channel_id expectation), the user replied commit and push. Treat this as approval to apply that proposed scope and explicit authorization to commit/push the repairs to the current PR branch. Preserve exact post-ID/no-POST checks and production code/validation/pins. Applying the reviewed candidate and running final repository validation before committing.",
       "timestamp": "2026-11-30T10:10:55Z"
+    },
+    {
+      "text": "Approved repair applied to repository: real HTTP fixture echoes payload post ID for PUT, retains sent-post for creates, and loads real adapter explicitly; existing success assertion requires exact channel_id/id/message; exact target and no-POST checks retained. Added mismatched-ID rejection regression with exact PUT payload and no POST. Actual repository three-file suite: 104/104 PASS (1 property, 103 tests). Existing status edit also passes alone at :52 (1/1), verifying no prior module-loading dependency. mix q PASS (strict Credo 1,861 files, no issues; formatting, hooks, docs and compile). Final mix precommit running with 900-second deadline, log /tmp/zaq-pr19-three-precommit.log. Changes remain test-only; E2E rerun not necessary for this batch because no product UI, server, browser journey or backend behavior changed. Earlier browser failure is tracked separately in zaq-9j8.28.",
+      "timestamp": "2026-11-30T10:13:31Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[PR5 validation] Correct status-edit HTTP fixture confirmation identity",
   "type": "bug",
-  "updated_at": "2026-11-30T10:10:55Z"
+  "updated_at": "2026-11-30T10:13:31Z"
 }
