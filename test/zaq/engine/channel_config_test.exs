@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.ChannelConfigTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Channels.{AgentRouting, Bridge, DiskBridge, RetrievalChannel}
   alias Zaq.ConnectorConfig.{FileSettings, WidgetSettings}
@@ -811,14 +812,16 @@ defmodule Zaq.Engine.ChannelConfigTest do
     # Write a plaintext token directly to simulate a legacy row
     {:ok, config} =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Legacy",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.com",
-        token: "legacy",
-        enabled: true
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Legacy",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.com",
+          token: "legacy",
+          enabled: true
+        })
+      )
       |> Repo.insert()
 
     Repo.query!("UPDATE channel_configs SET token = 'legacy' WHERE id = $1", [config.id])
@@ -1677,7 +1680,7 @@ defmodule Zaq.Engine.ChannelConfigTest do
     }
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(Map.merge(defaults, attrs))
+    |> ChannelConfig.changeset(with_mattermost_file_limit(Map.merge(defaults, attrs)))
     |> Repo.insert!()
   end
 

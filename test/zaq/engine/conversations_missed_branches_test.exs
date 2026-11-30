@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.ConversationsMissedBranchesTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   import Ecto.Query
 
   alias Zaq.Accounts.People
@@ -34,13 +35,15 @@ defmodule Zaq.Engine.ConversationsMissedBranchesTest do
 
   defp channel_config_fixture do
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "telemetry-test-#{System.unique_integer([:positive])}",
-      provider: "mattermost",
-      kind: "retrieval",
-      url: "https://example.invalid",
-      token: "test-token"
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "telemetry-test-#{System.unique_integer([:positive])}",
+        provider: "mattermost",
+        kind: "retrieval",
+        url: "https://example.invalid",
+        token: "test-token"
+      })
+    )
     |> Repo.insert!()
   end
 

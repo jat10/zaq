@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.HistoryIngressTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use Oban.Testing, repo: Zaq.Repo
   use ExUnitProperties
 
@@ -617,18 +618,20 @@ defmodule Zaq.Engine.HistoryIngressTest do
     end
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "History ingress #{System.unique_integer([:positive])}",
-      provider: provider,
-      kind: "retrieval",
-      url: "https://example.invalid",
-      token: "test-token",
-      settings:
-        if(provider == "email:imap",
-          do: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}},
-          else: %{}
-        )
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "History ingress #{System.unique_integer([:positive])}",
+        provider: provider,
+        kind: "retrieval",
+        url: "https://example.invalid",
+        token: "test-token",
+        settings:
+          if(provider == "email:imap",
+            do: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}},
+            else: %{}
+          )
+      })
+    )
     |> Repo.insert!()
   end
 

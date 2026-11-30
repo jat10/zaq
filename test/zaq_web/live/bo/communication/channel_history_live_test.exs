@@ -1,5 +1,6 @@
 defmodule ZaqWeb.Live.BO.Communication.ChannelHistoryLiveTest do
   use ZaqWeb.ConnCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Phoenix.LiveViewTest
   import Zaq.AccountsFixtures
@@ -167,13 +168,15 @@ defmodule ZaqWeb.Live.BO.Communication.ChannelHistoryLiveTest do
   test "super-admin sees actual stored nonmention and its scoped transcript", %{conn: conn} do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Live channel",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.invalid",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Live channel",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.invalid",
+          token: "test-token"
+        })
+      )
       |> Zaq.Repo.insert!()
 
     %RetrievalChannel{}
@@ -808,14 +811,16 @@ defmodule ZaqWeb.Live.BO.Communication.ChannelHistoryLiveTest do
 
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Missing root connector",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: endpoint,
-        token: "test-token",
-        settings: %{"jido_chat" => %{"bot_user_id" => "bot-1"}}
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Missing root connector",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: endpoint,
+          token: "test-token",
+          settings: %{"jido_chat" => %{"bot_user_id" => "bot-1"}}
+        })
+      )
       |> Zaq.Repo.insert!()
 
     {:ok, person} = People.create_person(%{full_name: "Thread participant"})
@@ -864,13 +869,15 @@ defmodule ZaqWeb.Live.BO.Communication.ChannelHistoryLiveTest do
   defp shared_history_fixture(url, room_id) do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Refresh fixture #{room_id}",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: url,
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Refresh fixture #{room_id}",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: url,
+          token: "test-token"
+        })
+      )
       |> Zaq.Repo.insert!()
 
     {:ok, person} = People.create_person(%{full_name: "Refresh member #{room_id}"})

@@ -1,5 +1,6 @@
 defmodule Zaq.Channels.JidoChatDeliveryTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   import ExUnit.CaptureLog
@@ -212,13 +213,17 @@ defmodule Zaq.Channels.JidoChatDeliveryTest do
 
   defp authentication_person(connection) do
     {:ok, config} =
-      ChannelConfig.upsert_by_provider("mattermost", %{
-        name: "Synthetic delivery",
-        kind: "retrieval",
-        enabled: true,
-        url: connection.url,
-        token: connection.token
-      })
+      ChannelConfig.upsert_by_provider(
+        "mattermost",
+        with_mattermost_file_limit(%{
+          name: "Synthetic delivery",
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: connection.url,
+          token: connection.token
+        })
+      )
 
     {:ok, person} =
       People.create_person(%{full_name: "Delivery", email: "delivery@example.test"})

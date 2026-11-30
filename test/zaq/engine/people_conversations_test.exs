@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.PeopleConversationsTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   alias Zaq.Accounts.{People, PeopleAuth, PeoplePermissions, PersonSession}
   alias Zaq.Engine.{ChannelConfig, Conversations, Events, PeopleConversations}
   alias Zaq.Engine.Conversations.Message
@@ -75,13 +76,15 @@ defmodule Zaq.Engine.PeopleConversationsTest do
        ctx do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "People channel history",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.invalid",
-        token: "fixture-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "People channel history",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.invalid",
+          token: "fixture-token"
+        })
+      )
       |> Repo.insert!()
 
     facts = %Facts{

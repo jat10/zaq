@@ -1,5 +1,6 @@
 defmodule Zaq.People.IdentityResolverTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   import Zaq.CommunicationFixtures
 
   alias Zaq.Accounts.People
@@ -261,14 +262,16 @@ defmodule Zaq.People.IdentityResolverTest do
 
       config =
         %ChannelConfig{}
-        |> ChannelConfig.changeset(%{
-          name: "Mattermost identity fixture",
-          provider: "mattermost",
-          kind: "retrieval",
-          url: "https://original.example.test",
-          token: "fixture-token",
-          enabled: true
-        })
+        |> ChannelConfig.changeset(
+          with_mattermost_file_limit(%{
+            name: "Mattermost identity fixture",
+            provider: "mattermost",
+            kind: "retrieval",
+            url: "https://original.example.test",
+            token: "fixture-token",
+            enabled: true
+          })
+        )
         |> Repo.insert!()
 
       {:ok, person} =
@@ -307,14 +310,16 @@ defmodule Zaq.People.IdentityResolverTest do
 
       config =
         %ChannelConfig{}
-        |> ChannelConfig.changeset(%{
-          name: "Unrelated connector",
-          provider: "mattermost",
-          kind: "retrieval",
-          url: "https://example.invalid",
-          token: "fixture-token",
-          enabled: false
-        })
+        |> ChannelConfig.changeset(
+          with_mattermost_file_limit(%{
+            name: "Unrelated connector",
+            provider: "mattermost",
+            kind: "retrieval",
+            url: "https://example.invalid",
+            token: "fixture-token",
+            enabled: false
+          })
+        )
         |> Repo.insert!()
 
       message =

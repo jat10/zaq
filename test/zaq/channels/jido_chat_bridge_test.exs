@@ -1,5 +1,6 @@
 defmodule Zaq.Channels.JidoChatBridgeTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   import ExUnit.CaptureLog
 
   alias Jido.Chat
@@ -5566,8 +5567,16 @@ defmodule Zaq.Channels.JidoChatBridgeTest do
       settings: %{}
     }
 
+    attrs = Map.merge(defaults, attrs)
+
+    attrs =
+      case JidoChatBridge.adapter_for(attrs.provider) do
+        {:ok, Jido.Chat.Mattermost.Adapter} -> with_mattermost_file_limit(attrs)
+        _ -> attrs
+      end
+
     %ChannelConfig{}
-    |> ChannelConfig.changeset(Map.merge(defaults, attrs))
+    |> ChannelConfig.changeset(attrs)
     |> Repo.insert!()
   end
 

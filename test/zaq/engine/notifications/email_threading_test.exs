@@ -10,6 +10,7 @@ defmodule Zaq.Engine.Notifications.EmailThreadingTest do
   tests observe the headers the recipient's mail client would actually see.
   """
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   @moduletag capture_log: true
 
@@ -521,14 +522,16 @@ defmodule Zaq.Engine.Notifications.EmailThreadingTest do
   describe "non-email channels" do
     test "a chat notification gets no anchor, no receipt fields, no email metadata" do
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "MM-#{System.unique_integer([:positive])}",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://mm.test",
-        token: "t",
-        enabled: true
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "MM-#{System.unique_integer([:positive])}",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://mm.test",
+          token: "t",
+          enabled: true
+        })
+      )
       |> Repo.insert!()
 
       {:ok, person} = People.create_person(%{full_name: "Chat Person"})

@@ -1,5 +1,6 @@
 defmodule Zaq.Agent.Tools.People.UpdatePersonTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   import Zaq.CommunicationFixtures, only: [connector_fixture: 1]
 
   alias Jido.Action.Runtime
@@ -34,13 +35,17 @@ defmodule Zaq.Agent.Tools.People.UpdatePersonTest do
       })
 
     {:ok, _mattermost} =
-      ChannelConfig.upsert_by_provider("mattermost", %{
-        name: "Mattermost",
-        kind: "retrieval",
-        url: "https://mattermost.example.com",
-        token: "mattermost-token",
-        enabled: true
-      })
+      ChannelConfig.upsert_by_provider(
+        "mattermost",
+        with_mattermost_file_limit(%{
+          provider: "mattermost",
+          name: "Mattermost",
+          kind: "retrieval",
+          url: "https://mattermost.example.com",
+          token: "mattermost-token",
+          enabled: true
+        })
+      )
 
     :ok
   end

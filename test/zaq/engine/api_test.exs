@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.ApiTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Agent.ConfiguredAgent
   alias Zaq.Engine.Api
@@ -1151,7 +1152,7 @@ defmodule Zaq.Engine.ApiTest do
 
     {:ok, config} =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(attrs)
+      |> ChannelConfig.changeset(with_mattermost_file_limit(attrs))
       |> Repo.insert()
 
     config

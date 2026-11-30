@@ -10,6 +10,15 @@ defmodule Zaq.ChannelDeliveryFixtures do
   alias Zaq.Engine.Messages.Incoming
   alias Zaq.Repo
 
+  @doc "Adds a fixture file limit to Mattermost attributes without replacing explicit file settings."
+  def with_mattermost_file_limit(%{provider: "mattermost", kind: "retrieval"} = attrs) do
+    settings = Map.get(attrs, :settings, %{})
+    file_settings = %{"max_attachment_bytes" => 5_000_000}
+    Map.put(attrs, :settings, Map.put_new(settings, "file_delivery", file_settings))
+  end
+
+  def with_mattermost_file_limit(attrs), do: attrs
+
   def stored_channel_answer(opts \\ []) do
     person =
       Keyword.get_lazy(opts, :person, fn ->
@@ -83,14 +92,15 @@ defmodule Zaq.ChannelDeliveryFixtures do
 
   defp connector do
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "Delivery evidence",
-      provider: "mattermost",
-      kind: "retrieval",
-      url: "https://example.invalid",
-      token: "fixture-token",
-      settings: %{"file_delivery" => %{"max_attachment_bytes" => 5_000_000}}
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "Delivery evidence",
+        provider: "mattermost",
+        kind: "retrieval",
+        url: "https://example.invalid",
+        token: "fixture-token"
+      })
+    )
     |> Repo.insert!()
   end
 end

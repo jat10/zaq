@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.Workflows.Actions.ArchiveChannelConnectorTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   import Zaq.AccountsFixtures
@@ -27,15 +28,17 @@ defmodule Zaq.Engine.Workflows.Actions.ArchiveChannelConnectorTest do
 
   defp insert_retrieval_config do
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "archive-action-#{System.unique_integer([:positive])}",
-      provider: "mattermost",
-      kind: "retrieval",
-      url: "http://localhost",
-      token: "test-token",
-      enabled: true,
-      settings: %{}
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "archive-action-#{System.unique_integer([:positive])}",
+        provider: "mattermost",
+        kind: "retrieval",
+        url: "http://localhost",
+        token: "test-token",
+        enabled: true,
+        settings: %{}
+      })
+    )
     |> Repo.insert!()
   end
 

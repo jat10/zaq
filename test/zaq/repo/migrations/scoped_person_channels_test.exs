@@ -9,6 +9,7 @@ unless Code.ensure_loaded?(Zaq.Repo.Migrations.CreatePersonIdentities),
 
 defmodule Zaq.Repo.Migrations.ScopedPersonChannelsTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Accounts.People
   alias Zaq.Accounts.PersonIdentities
@@ -110,13 +111,15 @@ defmodule Zaq.Repo.Migrations.ScopedPersonChannelsTest do
   } do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Server",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://original.example.com",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Server",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://original.example.com",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     {:ok, channel} =
