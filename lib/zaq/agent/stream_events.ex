@@ -41,6 +41,7 @@ defmodule Zaq.Agent.StreamEvents do
   alias Zaq.Agent.Status
   alias Zaq.Agent.Tools.DataSource.AttachDocuments
   alias Zaq.Agent.TraceEvidence
+  alias Zaq.Channels.Materializers.DataSourceDocument
   alias Zaq.ConnectorConfig.LiveUpdates
   alias Zaq.Contracts.ToolStep
   alias Zaq.Engine.Messages.Incoming
@@ -529,6 +530,7 @@ defmodule Zaq.Agent.StreamEvents do
           selected
       end
     end)
+    |> Enum.map(&DataSourceDocument.with_source_metadata/1)
   end
 
   defp selected_attachments(_tool_calls, _state), do: []

@@ -1718,6 +1718,28 @@ Confirmed messages retain ordinary transcript presentation and actions; a partia
 answer adds the existing status affordance without creating a pending duplicate.
 Opening or refreshing details rereads authorized canonical and pending rows.
 
+## Delivered source retrieval
+
+`Zaq.Channels.DeliveredAttachments` composes current canonical message access,
+source authorization and existing materialization. The confidential Channels
+`:read_delivered_attachment` Event accepts delivered conversation/message/index
+identity, with actor or widget scope supplied by the authenticated transport.
+Clients cannot choose provider credentials, source paths or permission bypass.
+The ZAQ widget file controller uses the confidential
+`:download_widget_attachment` Event. WebBridge obtains and rechecks a fresh
+request-owned session through the existing widget Runtime, then reuses fixed web
+command ingress. The widget package only presents descriptors and consumes the
+ZAQ-supplied URL. Materialized filename/MIME metadata takes precedence over source
+metadata in the HTTP response.
+See [WebBridge delivered file access](web-bridge.md#delivered-file-access) for BO
+and widget contracts and pending delivery/release gates.
+
+The published Mattermost/SDK revisions in `mix.exs` provide file requirements,
+pure upload preparation, upload, publication and attachment-preserving edits.
+HTTP contract fixtures cover these operations and incomplete-upload rejection.
+Structured partial-upload facts and configured-server acceptance remain gated by
+the adapter owner task `zaq-h2i.4.3`; these fixtures do not establish server readiness.
+
 ## Channel Config
 
 Configuration persistence is owned by [`Zaq.Engine.ChannelConfig`](engine.md#connector-configuration-persistence).

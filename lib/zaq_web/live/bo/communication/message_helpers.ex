@@ -12,6 +12,7 @@ defmodule ZaqWeb.Live.BO.Communication.MessageHelpers do
   - Modal state management helpers
   """
 
+  alias Zaq.Channels.Web.Attachments
   alias Zaq.Contracts.ToolStep
   alias Zaq.Engine.Messages.Measurements
   alias Zaq.Engine.Telemetry.FeedbackReasons
@@ -19,10 +20,8 @@ defmodule ZaqWeb.Live.BO.Communication.MessageHelpers do
   @attachment_fields ~w[id kind name mime_type size attributes]
 
   def attachments_from_message(message) when is_map(message) do
-    metadata = get_any(message, [:metadata, "metadata"]) || %{}
-
-    metadata
-    |> get_any(["attachments", :attachments])
+    message
+    |> message_attachments()
     |> case do
       attachments when is_list(attachments) ->
         attachments
@@ -35,6 +34,41 @@ defmodule ZaqWeb.Live.BO.Communication.MessageHelpers do
   end
 
   def attachments_from_message(_message), do: []
+
+  defp message_attachments(message) do
+    canonical = get_any(message, [:attachments, "attachments"])
+    metadata = get_any(message, [:metadata, "metadata"]) || %{}
+
+    if is_list(canonical) and canonical != [],
+      do: canonical,
+      else: get_any(metadata, ["attachments", :attachments])
+  end
+
+  @doc "Projects display metadata and BO download targets from stored message identity."
+  def downloadable_attachments(message, conversation_id \\ nil) do
+    conversation_id = conversation_id || get_any(message, [:conversation_id, "conversation_id"])
+    message_id = get_any(message, [:id, "id"])
+
+    message
+    |> message_attachments()
+    |> Attachments.project(message_id)
+    |> Enum.map(fn descriptor ->
+      display = Map.take(descriptor, ~w(name mime_type size downloadable))
+
+      if is_binary(conversation_id) and descriptor["downloadable"] do
+        path =
+          Enum.map_join(
+            [conversation_id, message_id, to_string(descriptor["attachment_index"])],
+            "/",
+            &URI.encode_www_form/1
+          )
+
+        Map.put(display, "download_url", "/bo/delivered-files/" <> path)
+      else
+        display
+      end
+    end)
+  end
 
   def positive_rater_attrs(current_user) do
     if current_user,

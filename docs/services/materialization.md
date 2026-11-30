@@ -26,6 +26,15 @@ config dependencies without storing them in the transported context.
 
 ## Flow
 
+Browser downloads do not redeem stored handles. Selected data-source Records may
+retain a durable `attributes.materialization_source` descriptor containing a
+version, type and closed provider/config/file identity, derived from verified
+Record provenance. This is an internal lookup hint, not authorization or a browser
+payload. After current message authorization, Channels refreshes that source
+through `DataSourceBridge.get_file/3`, verifies its signed identity and redeems its
+fresh handle with the resolved actor. See [delivered file access](web-bridge.md#delivered-file-access)
+for transport authentication and release gates.
+
 1. A source adapter returns an unmaterialized `%Zaq.Contracts.Record{}` with
    `content: nil` and `materialization_handle`.
 2. JSON/tool serialization preserves the signed handle.

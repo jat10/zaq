@@ -43,6 +43,15 @@ defmodule Storybook.Chat.AssistantBubble do
   def variations do
     [
       %Variation{
+        id: :delivered_attachment,
+        description: "Delivered file with a session-authorized download",
+        attributes: %{
+          content: "The requested document is attached.",
+          timestamp: ~N[2026-11-28 10:30:05],
+          attachments: [%{"name" => "report.pdf", "mime_type" => "application/pdf", "size" => 4096, "download_url" => "/bo/delivered-files/story-conversation/story-message/0"}]
+        }
+      },
+      %Variation{
         id: :delivery_failed,
         description: "Generated answer retained inline after a definite delivery failure; no retry controls",
         attributes: %{

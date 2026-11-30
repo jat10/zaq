@@ -582,16 +582,7 @@ defmodule Zaq.Engine.Conversations do
   end
 
   defp restore_channel_history(person, scope, id, page) when is_list(page) do
-    with %Conversation{status: "active", external_thread_id: nil} = conversation <-
-           get_person_conversation(id, person.id, []),
-         :ok <- channel_conversation_scope(conversation, scope),
-         %Transcript{} = transcript <-
-           Repo.get_by(scope_nullable_field(Transcript, :external_thread_id, nil),
-             provider: conversation.channel_type,
-             channel_config_id: conversation.channel_config_id,
-             external_channel_id: conversation.external_channel_id,
-             strategy: "direct"
-           ),
+    with {:ok, conversation, transcript} <- channel_history_scope(person, scope, id),
          {:ok, messages} <-
            list_canonical_messages(
              person,
@@ -607,6 +598,52 @@ defmodule Zaq.Engine.Conversations do
   end
 
   defp restore_channel_history(_person, _scope, _id, _page), do: {:error, :invalid_cursor}
+
+  defp channel_history_scope(person, scope, id) do
+    with %Conversation{status: "active", external_thread_id: nil} = conversation <-
+           get_person_conversation(id, person.id, []),
+         :ok <- channel_conversation_scope(conversation, scope),
+         %Transcript{} = transcript <-
+           Repo.get_by(scope_nullable_field(Transcript, :external_thread_id, nil),
+             provider: conversation.channel_type,
+             channel_config_id: conversation.channel_config_id,
+             external_channel_id: conversation.external_channel_id,
+             strategy: "direct"
+           ) do
+      {:ok, conversation, transcript}
+    else
+      _ -> {:error, :conversation_not_found}
+    end
+  end
+
+  @doc "Reads one stored attachment after private connector scope and canonical history authorization."
+  def get_channel_attachment(person, scope, conversation_id, message_id, index) do
+    with :ok <- IdentityResolver.authorize_channel_sender(person, scope),
+         {:ok, _conversation, transcript} <- channel_history_scope(person, scope, conversation_id),
+         {:ok, message} <- TranscriptHistory.get_message(person, transcript.id, message_id) do
+      attachment_at(message.attachments, index)
+    end
+  end
+
+  @doc "Reads one stored attachment through the existing current BO conversation policy."
+  def get_display_attachment(user, conversation_id, message_id, index) do
+    with {:ok, conversation} <- resolve_display_conversation(conversation_id, user),
+         %Message{} = message <- get_conversation_message(conversation, message_id) do
+      attachment_at(message.attachments, index)
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp attachment_at(attachments, index)
+       when is_list(attachments) and is_integer(index) and index in 0..127 do
+    case Enum.at(attachments, index) do
+      %{} = descriptor -> {:ok, Zaq.Contracts.Record.attachment_metadata(descriptor)}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp attachment_at(_attachments, _index), do: {:error, :not_found}
 
   defp channel_conversation_scope(conversation, scope) do
     provider = conversation.channel_type
