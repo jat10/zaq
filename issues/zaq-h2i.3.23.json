@@ -15,11 +15,15 @@
     {
       "text": "Implemented messaging-card Enable/Disable using existing confidential manage_live_update_settings snapshot/save_configuration events with trusted BO actor, unchanged policy, revision guard and success-only runtime sync. Native retrieval scope matches the affected file-settings contract; pre-existing data-source card path remains unchanged (no retrieval policy contract exists there). New real-click test rejects retained 4 MB override under 1 MB current ceiling, verifies visible error/disabled reload/no sync, then verifies valid enable and disable. mix q PASS; isolated ChannelsLive suite 83 passed. Logs /tmp/zaq-970-23-{q,channels}.log. Initial new-test run used incorrect message capitalization; corrected new assertion to actual shared message; existing tests untouched. Self-review: only card orchestration/shared success projection plus regression changed. Implementation validated; keep issue open pending merge and existing UX/E2E/coverage/final-validation gates; no commit/push/thread resolution.",
       "timestamp": "2026-11-30T19:33:49Z"
+    },
+    {
+      "text": "Final validation for .23-.27: per-issue mix q passes and isolated suites pass; combined final regressions 321 passed (3 properties, 318 tests), /tmp/zaq-970-combined.log. Existing channel + streamed-update Playwright journeys passed 15/15 across Firefox/WebKit/Chromium, /tmp/zaq-970-e2e-focused.log; no browser specs/assertions changed. Full npm test did not complete: Firefox embedding-model selector timed out at confirm_unlock_embedding; tracked separately as zaq-j9e with trace/screenshot preserved, /tmp/zaq-970-embedding-selector-failure. Root cause/baseline status unconfirmed; full-suite log /tmp/zaq-970-e2e.log has 180 pass markers, one failure/one skip before runner ended without final summary. Context Mode host RPC timed out at 300s; final runner no longer alive. Shared Clear-control browser inspection passed (keyboard blank submission, no JS errors/overflow), screenshot /tmp/zaq-970-fixed-override.png. Final diff --check PASS. Review patch /tmp/zaq-970-review-fixes.patch SHA256 c9e8dc485931fef30f3e965e7f7f2bfc970fd3d90540167f9a999224d58d041e. Human UX .3.4, consolidated new-feature E2E .3.5, approved-review coverage and final precommit .3.13 remain outstanding; final gates were not bypassed. No commit/push/thread resolution. Issue implementation is ready for review; keep open until normal merge closeout.",
+      "timestamp": "2026-11-30T20:14:51Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-h2i.3] [PR #970] Guard connector card enablement with file settings validation",
   "type": "bug",
-  "updated_at": "2026-11-30T19:33:49Z"
+  "updated_at": "2026-11-30T20:14:51Z"
 }
