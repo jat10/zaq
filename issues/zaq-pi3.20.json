@@ -15,11 +15,15 @@
     {
       "text": "Green: exact absent-volume/missing-widget replay passes all 14 tests with assertions unchanged. Expanded real lifecycle/source/controller suites pass 99 checks (95 tests, 4 properties), seed 190734; mix q and diff-check pass. Final mix precommit running with 900-second deadline; /tmp/pr20-fix-current.json captures log/result paths. WebKit job rerun accepted via CLI after connector 403; attempt 2 queued for hosted macos-15, previous Firefox/Chromium successes retained. Small change is confined to two PR6 test setups, no production or workflow edits.",
       "timestamp": "2026-11-30T13:30:16Z"
+    },
+    {
+      "text": "Current CI is materially different from obsolete 444-failure handoff: PR5 fixture repairs are already in current base f07fa311b; native CI on PR6 e8f67bbcc has exactly 14 PR6 fixture setup failures. Local final gate currently shows only the three known Office conversion failures (zaq-n2e), which passed in the clean Python CI environment. No local environment workaround or inherited source/test change is being added. E2E retry remains queued; both successful browser legs retained.",
+      "timestamp": "2026-11-30T13:33:00Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR20] Isolate delivered-file controller test prerequisites and recover abandoned browser CI",
   "type": "bug",
-  "updated_at": "2026-11-30T13:30:16Z"
+  "updated_at": "2026-11-30T13:33:00Z"
 }
