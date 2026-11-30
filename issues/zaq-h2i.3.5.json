@@ -27,11 +27,15 @@
     {
       "text": "Pending approved E2E scope from PR #16 review: fixed-to-required control recovery after rejected saves, effective proposed-policy declarations, selected SMTP dialog/file-control consistency, retry/typing/tab cache behavior and shared accessible errors/hint suppression. Existing smaller regression coverage added and passing. Authoring remains blocked on .3.4 final human UX approval; no feature E2E created.",
       "timestamp": "2026-11-27T16:26:35Z"
+    },
+    {
+      "text": "Keep authoring blocked by .3.4. Add approved .23-.27 corrections to pending consolidated scenarios: card Enable rejects retained over-ceiling file settings without runtime sync; fixed-limit explicit Clear is draft-only and Save removes override/Cancel retains; widget intentional settings deletion preserves file overrides; page capability facts reload after editor exit/rejected proposal; draft validation caches base URL presence while Save catches concurrent removal/current requirements. Existing specs remain unmodified; full existing npm test execution is in progress. Immediate LiveView regressions and combined 321 checks pass.",
+      "timestamp": "2026-11-30T20:11:40Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-h2i.3.5] Validate approved consolidated file settings browser journeys",
   "type": "task",
-  "updated_at": "2026-11-27T16:26:35Z"
+  "updated_at": "2026-11-30T20:11:40Z"
 }
