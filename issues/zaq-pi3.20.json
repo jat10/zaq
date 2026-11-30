@@ -27,11 +27,15 @@
     {
       "text": "Published d1dbe9844b0b6852b580251d8e067f7724260fcf to PR20 with explicit expected e8f67bbcc lease; all commit/message/push hooks pass, working tree clean. PR base remains feat/delivery-execution. Original 14 controller failures reproduced red then pass in absent-prerequisite probe and whole local suite. Whole local precommit: 12751/12754 pass, all 393 properties/48 doctests pass, only 3 known local converter failures (zaq-n2e), which passed original clean Python CI. New commit triggers fresh CI; prior WebKit-only retry was cancelled after being superseded so it does not compete for scarce macOS runners. No workflow/browser gate was weakened; hosted runner capacity remains an external check to verify.",
       "timestamp": "2026-11-30T13:39:53Z"
+    },
+    {
+      "text": "New head CI runs: Elixir CI https://github.com/jat10/zaq/actions/runs/46430616664 and E2E https://github.com/jat10/zaq/actions/runs/46430616363. Current Credo/Format/Build docs and gitleaks checks pass; test jobs continue. WebKit new-head job 141889078738 is queued for macos-15. PR body refreshed to remove obsolete 444-failure claims and accurately describe repaired 14 fixture failures, red/green proof, whole-suite result and macOS capacity constraint.",
+      "timestamp": "2026-11-30T13:42:34Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR20] Isolate delivered-file controller test prerequisites and recover abandoned browser CI",
   "type": "bug",
-  "updated_at": "2026-11-30T13:39:53Z"
+  "updated_at": "2026-11-30T13:42:34Z"
 }
