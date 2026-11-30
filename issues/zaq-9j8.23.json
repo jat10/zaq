@@ -39,11 +39,15 @@
     {
       "text": "Final full native PostgreSQL result at unchanged HEAD a6ab69389e3001cc596bb358a17fb2732c82463b plus test-only working changes: mix test --seed 0 =\u003e 12,684/12,690 passed (48/48 doctests, 386/386 properties, 12,250/12,256 tests), 1 skipped, 167 excluded; 6 tests failed; 634.2 seconds. All 438 original required max_attachment_bytes fixture failures eliminated; all 9 originally failing properties now reach their assertions and pass. Six failures exactly match unrelated baseline: ChannelCapabilities SMTP labels, CommunicationBridge SMTP file support, JidoChatDelivery status-edit unconfirmed_delivery, and three Office/DOCX conversion cases tracked by zaq-n2e. No production or assertion changes for these failures. Complete log /tmp/zaq-9j8.23-full-after.log. Running final quality retry and all affected isolated suites including existing real-browser history/delivery journeys next.",
       "timestamp": "2026-11-30T08:25:01Z"
+    },
+    {
+      "text": "Final mix q retry passed after full native completion: formatting, hooks.verify, strict Credo/ExDNA (no issues across 1,861 source files), docs and compile checks pass. The earlier ExDNA timeout was transient under concurrent load; no checker timeout or validation behavior was changed. Final isolated affected suites plus existing real-browser history and delivery-visibility journeys now run with --include real_browser --max-cases 4 --seed 0, 900-second process deadline; log /tmp/zaq-9j8.23-isolated-browser.log.",
+      "timestamp": "2026-11-30T08:26:06Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T08:25:01Z"
+  "updated_at": "2026-11-30T08:26:06Z"
 }
