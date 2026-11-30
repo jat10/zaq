@@ -15,11 +15,15 @@
     {
       "text": "Baseline full native PostgreSQL run (mix test --seed 0): 12,242/12,686 passed; 444 failures (435 tests, 9 properties). Exactly 438 missing-limit failures, matching CI cluster. Six baseline unrelated failures: two SMTP expectations and status-edit unconfirmed_delivery (excluded by issue), plus three Office/DOCX conversion failures already tracked in zaq-n2e. Log: /tmp/zaq-9j8.23-full-before.log. Context Mode RPC timed out after 300 seconds, but its child process completed in 410.4 seconds; result read from complete log. New focused helper/property/legacy compatibility tests and existing negative cases are being validated; affected suites now running with explicit 600-second process deadline and completion marker. First mix q passed. Saved-row investigation confirms unrelated updates on legacy missing-limit Mattermost rows reject via current persistence validation; created follow-up zaq-9j8.24 for explicit upgrade/remediation policy (no runtime limit or migration added here). All existing assertions preserved. Repair of streamed-update browser setup fills the actual required Maximum file size (MB) field with 5; history seed uses the same 5,000,000-byte helper.",
       "timestamp": "2026-11-30T08:08:58Z"
+    },
+    {
+      "text": "Self-review: AST audit compared assertions in all 47 modified existing Elixir test files against HEAD after removing fixture-builder calls: all 7,043 assertion expressions preserved. Existing browser assertions also unchanged; only required valid form input was added. All modified paths remain under test/; production code and mix.lock unchanged. Affected-suite validation exposed a helper boundary mistake: Mattermost data_source records must not receive communication file settings. Narrowed helper to provider=mattermost AND kind=retrieval and added a data_source preservation case; ongoing first affected run predates that correction. Next native run will verify corrected final helper. Legacy-row test setup uses normal encrypted insert before explicitly simulating old missing-limit state; no secret-handling change.",
+      "timestamp": "2026-11-30T08:10:15Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T08:08:58Z"
+  "updated_at": "2026-11-30T08:10:15Z"
 }
