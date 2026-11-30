@@ -9,7 +9,7 @@
   "parent": "zaq-9j8",
   "priority": 2,
   "status": "open",
-  "title": "Investigate baseline delivery-visibility HTTP error contract mismatch",
+  "title": "[zaq-9j8.25] Investigate baseline delivery-visibility HTTP error contract mismatch",
   "type": "bug",
-  "updated_at": "2026-11-30T08:33:56Z"
+  "updated_at": "2026-11-30T08:34:26Z"
 }
