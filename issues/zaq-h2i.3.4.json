@@ -52,11 +52,15 @@
     {
       "text": "PR #970 approved review fixes .23-.27 are implemented and issue-validated in the working tree. UX scope now includes explicit Clear stored override checkbox on fixed file limits: unchecked initially, keyboard Space toggles, blank submitted only when selected, draft-only until overall Save, Cancel preserves storage. Current shared Storybook browser inspection: /tmp/zaq-970-fixed-override.png and /tmp/zaq-970-browser-inspection.json (no JS errors/overflow). Also review scoped capability facts after Cancel/rejected Save and current base-URL Save rejection with retained drafts. This evidence is not final human UX approval; keep gate open.",
       "timestamp": "2026-11-30T20:11:39Z"
+    },
+    {
+      "text": "Follow-up .23/.24 corrections are ready for pending UX review: Disable remains usable under invalid file settings/capability failure; Clear -\u003e uncheck restores the original stored override across all shared editors. Actual widget browser/server serialization and rejected-Save/reopen inspected: /tmp/zaq-970-followup-widget-unchecked.png and /tmp/zaq-970-followup-browser-inspection.json; no JS errors/overflow. This is inspection evidence, not human UX approval; keep gate open.",
+      "timestamp": "2026-11-30T21:22:44Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-h2i.3.4] Obtain human UX approval for consolidated file settings",
   "type": "task",
-  "updated_at": "2026-11-30T20:11:39Z"
+  "updated_at": "2026-11-30T21:22:44Z"
 }
