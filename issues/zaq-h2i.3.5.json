@@ -31,11 +31,15 @@
     {
       "text": "Keep authoring blocked by .3.4. Add approved .23-.27 corrections to pending consolidated scenarios: card Enable rejects retained over-ceiling file settings without runtime sync; fixed-limit explicit Clear is draft-only and Save removes override/Cancel retains; widget intentional settings deletion preserves file overrides; page capability facts reload after editor exit/rejected proposal; draft validation caches base URL presence while Save catches concurrent removal/current requirements. Existing specs remain unmodified; full existing npm test execution is in progress. Immediate LiveView regressions and combined 321 checks pass.",
       "timestamp": "2026-11-30T20:11:40Z"
+    },
+    {
+      "text": "Keep consolidated new-feature E2E authoring blocked on .3.4. Pending scope includes invalid/unavailable-file Disable with normal runtime shutdown/error feedback; Clear -\u003e uncheck -\u003e unrelated change -\u003e Save must preserve original override and reject if still invalid, plus Clear/Save/removal and Clear/Cancel retention across widget/channel/SMTP (SMTP discards via reselect). Immediate lasting LiveView/component/Engine regressions pass; existing channel/streamed journeys pass 15/15 in three browsers. No new browser specs authored.",
+      "timestamp": "2026-11-30T21:22:46Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-h2i.3.5] Validate approved consolidated file settings browser journeys",
   "type": "task",
-  "updated_at": "2026-11-30T20:11:40Z"
+  "updated_at": "2026-11-30T21:22:46Z"
 }
