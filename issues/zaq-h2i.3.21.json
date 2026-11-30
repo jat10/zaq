@@ -35,11 +35,15 @@
     {
       "text": "Final shared validation: approved test-only repair passes all 104 affected cases and mix q. Final precommit full suite 12,689/12,692 passes (all 386 properties and 48 doctests); no SMTP or Mattermost status-edit failures, only 3 previously known local Office conversion failures. Log /tmp/zaq-pr19-three-precommit.log. No production changes. User explicitly authorized commit/push after approving complete patch; committing the three-file repair together with zaq-9j8.22.",
       "timestamp": "2026-11-30T10:22:08Z"
+    },
+    {
+      "text": "Approved SMTP expectation/metadata-fixture repair committed and pushed with zaq-9j8.22 in f07fa311b3b01e7549484d72e090b6f274bce7f1 to origin/feat/delivery-execution. Production code and pins unchanged; all 104 affected cases and mix q pass. Commit and push hooks pass; working tree clean. Detailed final validation is recorded above. Pending PR CI/merge finalization.",
+      "timestamp": "2026-11-30T10:23:09Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[PR2 validation] Reconcile SMTP file capability label assertion",
   "type": "bug",
-  "updated_at": "2026-11-30T10:22:08Z"
+  "updated_at": "2026-11-30T10:23:09Z"
 }
