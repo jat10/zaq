@@ -7,9 +7,15 @@
   "id": "zaq-9j8.28",
   "labels": [],
   "parent": "zaq-9j8",
+  "comments": [
+    {
+      "text": "Log trace locates the timeout in support/bo.js:34 waitForLiveViewConnected, called by loginToBackOffice at version_badge.spec.js:41. Failure occurs during login connection readiness, before the version-badge assertions; investigate that boundary rather than assuming badge behavior is broken.",
+      "timestamp": "2026-11-30T10:00:24Z"
+    }
+  ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-9j8.28] Investigate Firefox version badge journey timeout in PR 19",
   "type": "bug",
-  "updated_at": "2026-11-30T10:00:21Z"
+  "updated_at": "2026-11-30T10:00:24Z"
 }
