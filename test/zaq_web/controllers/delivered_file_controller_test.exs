@@ -17,10 +17,11 @@ defmodule ZaqWeb.DeliveredFileControllerTest do
     disk = DiskConfigFixture.get_or_create!()
     {:ok, opts} = VolumeConfig.opts_for_channel_config(disk)
     volume = opts |> Keyword.fetch!(:storage_config) |> Keyword.fetch!(:default_volume)
-    path = "delivered-controller-#{Ecto.UUID.generate()}.txt"
+    path = "delivered-controller-#{Ecto.UUID.generate()}/proof.txt"
     {:ok, full_path} = Storage.resolve_path(volume, path, opts)
+    File.mkdir_p!(Path.dirname(full_path))
     File.write!(full_path, "Exact download bytes")
-    on_exit(fn -> File.rm(full_path) end)
+    on_exit(fn -> File.rm_rf!(Path.dirname(full_path)) end)
     {:ok, entry} = EntryCatalog.ensure(volume, path, "file")
 
     {:ok, %{record: record}} =
