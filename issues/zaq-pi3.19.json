@@ -31,11 +31,15 @@
     {
       "text": "Restacked PR3-6 onto updated PR2 3436106ad (includes main crawler-ingest fix). New tips: PR3 e1dfaea62, PR4 467f358c2, PR5 a6ab69389, PR6 262dfa067. All range-diffs identical, ancestry verified, no conflicts; 31 PR6 WIP files restored byte-identically. Recovery refs backup/channel-restack-20261129T142352Z and stash cd882b3 retained; checkpoint /tmp/channel-restack-current.json. PR6-only mix q and 41 focused conversion/delivery checks passed; config suite still 15 failures. No full precommit run. User explicitly instructed stop local validation and push for GitHub validation. Atomic push with explicit expected-old-SHA leases succeeded for all four dedicated branches; remote tips verified. PR6 uncommitted integration work remains local and is not included in pushed branch.",
       "timestamp": "2026-11-29T14:26:07Z"
+    },
+    {
+      "text": "User now explicitly authorizes committing and pushing preserved PR6 work and creating a PR in jat10/zaq, with exact base feat/delivery-execution. This follows disclosure of failed broad validation and supersedes the earlier conditional no-push handoff for publication; do not claim merge readiness. Live branch is 262dfa067 on remote PR5 a6ab69389 after intervening stack rewrite; both match current remote. Tree differs from earlier validation only by inherited priv/python/crawler-ingest.revision update. All 31 pending paths belong to preserved PR6 WIP; no unexpected files. Fresh mix q PASS; focused and final gate refreshed for accurate PR disclosure. No production edits or parent-owner assertion changes are planned.",
+      "timestamp": "2026-11-30T07:56:03Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR6] Rebase onto pushed PR5 preserving uncommitted integration work",
   "type": "task",
-  "updated_at": "2026-11-29T14:26:07Z"
+  "updated_at": "2026-11-30T07:56:03Z"
 }
