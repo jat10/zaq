@@ -31,11 +31,15 @@
     {
       "text": "Approved SMTP repairs applied: expected supported labels now explicitly include File for SMTP and preserve IMAP labels. Unsupported metadata envelope removes native file support rather than contradicting unsupported:[:file], retaining original negative assertion. Added native SMTP metadata projection coverage. Actual affected suites PASS 104/104 and mix q PASS. No production source/capability/validation/pin changes. Final shared precommit running before authorized commit/push.",
       "timestamp": "2026-11-30T10:13:33Z"
+    },
+    {
+      "text": "Final shared validation: approved test-only repair passes all 104 affected cases and mix q. Final precommit full suite 12,689/12,692 passes (all 386 properties and 48 doctests); no SMTP or Mattermost status-edit failures, only 3 previously known local Office conversion failures. Log /tmp/zaq-pr19-three-precommit.log. No production changes. User explicitly authorized commit/push after approving complete patch; committing the three-file repair together with zaq-9j8.22.",
+      "timestamp": "2026-11-30T10:22:08Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[PR2 validation] Reconcile SMTP file capability label assertion",
   "type": "bug",
-  "updated_at": "2026-11-30T10:13:33Z"
+  "updated_at": "2026-11-30T10:22:08Z"
 }
