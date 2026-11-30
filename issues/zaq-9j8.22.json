@@ -45,11 +45,15 @@
     {
       "text": "Approved repair applied to repository: real HTTP fixture echoes payload post ID for PUT, retains sent-post for creates, and loads real adapter explicitly; existing success assertion requires exact channel_id/id/message; exact target and no-POST checks retained. Added mismatched-ID rejection regression with exact PUT payload and no POST. Actual repository three-file suite: 104/104 PASS (1 property, 103 tests). Existing status edit also passes alone at :52 (1/1), verifying no prior module-loading dependency. mix q PASS (strict Credo 1,861 files, no issues; formatting, hooks, docs and compile). Final mix precommit running with 900-second deadline, log /tmp/zaq-pr19-three-precommit.log. Changes remain test-only; E2E rerun not necessary for this batch because no product UI, server, browser journey or backend behavior changed. Earlier browser failure is tracked separately in zaq-9j8.28.",
       "timestamp": "2026-11-30T10:13:31Z"
+    },
+    {
+      "text": "Final validation observed: mix precommit formatting, strict Credo, and compile PASS; full stale suite 12,689/12,692 passed, all 386 properties and 48 doctests pass, 1 skipped, 167 excluded. Only 3 failures remain: the previously recorded local Office/DOCX conversion tests (zaq-n2e), absent from prior CI. No SMTP or status-edit failure remains. Exit 2; 463.4 seconds total; /tmp/zaq-pr19-three-precommit.log. Actual targeted suite 104/104 PASS and isolated status edit 1/1 PASS; mix q PASS. AST audit confirms only the two explicitly approved old assertion expressions changed; all other existing assertions retained. Proceeding with user-authorized commit/push, preserving hooks and validation settings.",
+      "timestamp": "2026-11-30T10:22:06Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[PR5 validation] Correct status-edit HTTP fixture confirmation identity",
   "type": "bug",
-  "updated_at": "2026-11-30T10:13:31Z"
+  "updated_at": "2026-11-30T10:22:06Z"
 }
