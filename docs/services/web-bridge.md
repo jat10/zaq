@@ -71,10 +71,57 @@ admission; no widget-specific conversation owner or execution record is introduc
 
 Command fields are required `request_id`, required `type`, optional `conversation_id`
 and `params` (map, default `%{}`). Types are `:conversation_init` / `"conversation.init"`
-and `:conversation_history` / `"conversation.history.request"`. Adapter wire
+and `:conversation_history` / `"conversation.history.request"`. Delivered-file reads
+use `:attachment_download` / `"attachment.download"`, require a conversation ID,
+and accept only `params.message_id` and integer `params.attachment_index` (0–127).
+The ZAQ file API constructs that fixed command after session verification. Adapter wire
 `widget.init` maps to the shared init type; there is no widget-only command struct.
 Executable action/module/function/MFA, actor, bypass and delivery keys are forbidden
 inside params, including nested values. Commands never enter the Agent pipeline.
+
+### Delivered file access
+
+`DeliveredAttachments.read/2` resolves the exact stored message attachment through
+Engine before refreshing its current source metadata and reading content. Widget
+scope comes from the verified adapter Context; BO identity comes from the current
+session user. Only a freshly resolved BO `super_admin` receives the existing
+explicit source bypass. Regular BO users are not inferred to be People by email.
+Both role API reads require confidential Events.
+
+BO downloads use `/bo/delivered-files/:conversation_id/:message_id/:attachment_index`
+inside the existing authenticated pipeline. Responses use attachment disposition,
+`private, no-store` and `nosniff`. Missing identity, inaccessible conversations,
+revoked source grants and unavailable files fail closed. URLs contain message
+identity, never source locators or bearer handles.
+
+`Web.Attachments.project/2` exposes only name, MIME type, size, message identity,
+attachment position and download availability. Existing BO attachment cards use
+these fields; legacy metadata without a durable source remains visible without a
+download target. Widget history uses the same safe projection.
+
+Widget downloads use the ZAQ-owned
+`/channels/widget-files/:widget_id/:conversation_id/:message_id/:attachment_index`
+route. The controller sends a confidential `:download_widget_attachment` Event to
+Channels. WebBridge authenticates a fresh request-owned session with the package's
+existing `Runtime.authenticate/3`, derives Context from its verified sender and
+connector, and calls the fixed command through `from_adapter/3`. It rechecks
+`Runtime.authorized?/1` after source retrieval. No LiveView Session is transported
+or deserialized, and the package has no file-serving endpoint.
+
+The widget receives an absolute `download_url` built only from
+`system.global.base_url` and stored message identity. It calls that supplied URL
+with the current identity token in `Authorization` and its bound page ID in
+`X-Widget-Page-Id`. Bearer-only CORS supports a separately hosted widget; downloads
+omit cookies and allow no credentialed CORS. URL possession grants no access.
+The client rejects invalid URLs and redirects and uses the response's download
+filename. Server filename and MIME type prefer the materialized representation.
+The existing package revision already supplies session verification; the prepared
+descriptor/client updates still require publication and an immutable host pin.
+Full web file execution is gated by PR5 source preservation (`zaq-9j8.19`), BO
+connection selection (`zaq-9j8.20`) and the compatible widget release. Historical
+descriptor retrieval does not establish completed delivery acceptance.
+
+### Initialization and restoration
 
 Initialization may include `params.stylesheet_url`: an optional absolute HTTP(S)
 URL of at most 2,048 bytes, without credentials, whitespace or control characters.

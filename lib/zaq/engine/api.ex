@@ -160,6 +160,15 @@ defmodule Zaq.Engine.Api do
     %{event | response: response}
   end
 
+  def handle_event(%Event{} = event, :read_delivered_attachment, _context) do
+    response =
+      if Keyword.get(event.opts, :confidential) == true,
+        do: delivered_attachment(event.request, event.actor),
+        else: {:error, :confidential_event_required}
+
+    %{event | response: response}
+  end
+
   def handle_event(%Event{} = event, :channel_conversations, _context) do
     response =
       case event.request do
@@ -1262,6 +1271,49 @@ defmodule Zaq.Engine.Api do
   def handle_event(%Event{} = event, action, _context) do
     %{event | response: {:error, {:unsupported_action, action}}}
   end
+
+  defp delivered_attachment(
+         %{consumer: :widget, scope: %{provider: "web_widget"} = scope} = request,
+         _actor
+       ) do
+    with {:ok, person} <- IdentityResolver.resolve_channel_sender(scope),
+         {:ok, descriptor} <-
+           Conversations.get_channel_attachment(
+             person,
+             scope,
+             request[:conversation_id],
+             request[:message_id],
+             request[:attachment_index]
+           ) do
+      {:ok,
+       %{
+         descriptor: descriptor,
+         source_context: %{actor: %{person: %{id: person.id}}, skip_permissions: false}
+       }}
+    end
+  end
+
+  defp delivered_attachment(%{consumer: :bo} = request, actor) do
+    with {:ok, user} <- BOActor.current_user(actor),
+         {:ok, descriptor} <-
+           Conversations.get_display_attachment(
+             user,
+             request[:conversation_id],
+             request[:message_id],
+             request[:attachment_index]
+           ) do
+      {:ok,
+       %{
+         descriptor: descriptor,
+         source_context: %{
+           actor: %{kind: :bo_user, subject: to_string(user.id), user_id: user.id},
+           skip_permissions: user.role.name == "super_admin"
+         }
+       }}
+    end
+  end
+
+  defp delivered_attachment(_request, _actor), do: {:error, :unauthorized}
 
   defp channel_conversation_request(%{operation: :initialize} = scope) do
     with {:ok, person} <- IdentityResolver.resolve_channel_sender(scope),

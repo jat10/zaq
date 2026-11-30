@@ -125,6 +125,17 @@ defmodule ZaqWeb.Components.ChatMessage do
         >
           {attachment_details(attachment)}
         </span>
+        <a
+          :if={attachment_value(attachment, "download_url")}
+          href={attachment_value(attachment, "download_url")}
+          class="zaq-text-body-sm"
+          download
+        >
+          Download
+        </a>
+        <span :if={attachment_value(attachment, "downloadable") == false} class="zaq-text-caption">
+          File unavailable
+        </span>
       </div>
     </div>
     """
@@ -138,6 +149,12 @@ defmodule ZaqWeb.Components.ChatMessage do
     |> Enum.reject(&is_nil/1)
     |> Enum.join(" · ")
   end
+
+  defp attachment_value(attachment, "download_url") when is_map(attachment),
+    do: Map.get(attachment, "download_url") || Map.get(attachment, :download_url)
+
+  defp attachment_value(attachment, "downloadable") when is_map(attachment),
+    do: Map.get(attachment, "downloadable", Map.get(attachment, :downloadable))
 
   defp attachment_value(attachment, key) when is_map(attachment) do
     Map.get(attachment, key) || Map.get(attachment, String.to_existing_atom(key))

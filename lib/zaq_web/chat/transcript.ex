@@ -74,6 +74,7 @@ defmodule ZaqWeb.Chat.Transcript do
               </ZaqWeb.Components.ChatMessage.user_bubble>
             <% else %>
               <ZaqWeb.Components.ChatMessage.assistant_bubble
+                attachments={Map.get(item, :attachments, [])}
                 content={item.body}
                 timestamp={item.timestamp}
                 msg_id={if Map.get(item, :live, false), do: item.id, else: nil}

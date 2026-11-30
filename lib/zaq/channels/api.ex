@@ -32,6 +32,7 @@ defmodule Zaq.Channels.Api do
     CommunicationBridge,
     ConnectorRuntime,
     DataSourceBridge,
+    DeliveredAttachments,
     WebBridge
   }
 
@@ -56,6 +57,31 @@ defmodule Zaq.Channels.Api do
   alias Zaq.NodeRouter
 
   @supported_update_intents [:status, :reasoning, :tool_call, :stream_delta]
+
+  @impl true
+  def handle_event(%Event{} = event, :download_widget_attachment, _context) do
+    response =
+      if Keyword.get(event.opts, :confidential) == true,
+        do: WebBridge.download_attachment(event.request),
+        else: {:error, :confidential_event_required}
+
+    %{event | response: response}
+  end
+
+  @impl true
+  def handle_event(%Event{} = event, :read_delivered_attachment, _context) do
+    response =
+      if Keyword.get(event.opts, :confidential) == true,
+        do:
+          DeliveredAttachments.read(
+            event.request,
+            %{actor: event.actor}
+            |> Map.merge(Map.new(Keyword.take(event.opts, [:config, :node_router])))
+          ),
+        else: {:error, :confidential_event_required}
+
+    %{event | response: response}
+  end
 
   @impl true
   def handle_event(%Event{} = event, :channel_installation, _context) do

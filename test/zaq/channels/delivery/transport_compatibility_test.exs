@@ -36,7 +36,7 @@ defmodule Zaq.Channels.Delivery.TransportCompatibilityTest do
     assert_receive {:adapter_edit, "channel", ^id, "updated", ^opts}
   end
 
-  test "pinned chat packages cannot enter the file executor without declarations and primitives" do
+  test "pinned Telegram package cannot enter the file executor without declarations and primitives" do
     for {provider, adapter} <- [telegram: Jido.Chat.Telegram.Adapter] do
       Code.ensure_loaded!(adapter)
       refute function_exported?(adapter, :file_requirements, 0)

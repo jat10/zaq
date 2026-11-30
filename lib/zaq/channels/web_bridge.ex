@@ -28,8 +28,10 @@ defmodule Zaq.Channels.WebBridge do
   @behaviour Zaq.Channels.Bridge
   @behaviour Zaq.Channels.CommunicationBridge
 
-  alias Zaq.Channels.{Bridge, CommunicationBridge}
+  alias WebWidget.Runtime, as: WidgetRuntime
+  alias Zaq.Channels.{Bridge, CommunicationBridge, DeliveredAttachments}
   alias Zaq.Channels.Delivery.Executor
+  alias Zaq.Channels.Web.Attachments, as: WebAttachments
   alias Zaq.Channels.Web.{Command, Context, Delivery, Response}
   alias Zaq.Channels.Web.Message, as: WebMessage
   alias Zaq.Channels.Web.SyncReply
@@ -356,6 +358,43 @@ defmodule Zaq.Channels.WebBridge do
   end
 
   def from_adapter(_, _, _), do: {:error, :unauthorized}
+
+  @doc "Reads an attachment through a fresh HTTP-owned widget session and the fixed web command."
+  def download_attachment(request) when is_map(request) do
+    with {id, ""} when id > 0 <- Integer.parse(request["widget_id"] || ""),
+         {:ok, %{provider: "web_widget", kind: "retrieval"} = config} <-
+           Bridge.fetch_channel_config_by_id(id),
+         {index, ""} when index in 0..127 <- Integer.parse(request["attachment_index"] || ""),
+         {:ok, command} <-
+           Command.new(%{
+             type: :attachment_download,
+             request_id: Ecto.UUID.generate(),
+             conversation_id: request["conversation_id"],
+             params: %{message_id: request["message_id"], attachment_index: index}
+           }) do
+      download_with_session(config, command, request["proof"], request["page_id"])
+    else
+      _ -> {:error, :file_unavailable}
+    end
+  end
+
+  def download_attachment(_request), do: {:error, :file_unavailable}
+
+  defp download_with_session(config, command, proof, page_id) do
+    with {:ok, session} <- WidgetRuntime.authenticate(to_string(config.id), proof, page_id),
+         true <- session.page_id == page_id and is_map(session.binding_claims),
+         {:ok, context} <-
+           Context.new(nil,
+             consumer: :widget,
+             channel_config_id: config.id,
+             sender_id: session.sender_id
+           ) do
+      result = from_adapter(config, command, context: context)
+      if WidgetRuntime.authorized?(session), do: result, else: {:error, :unauthorized}
+    else
+      _ -> {:error, :unauthorized}
+    end
+  end
 
   @impl Zaq.Channels.Bridge
   def start_runtime({:provider, _} = target), do: super(target)
@@ -820,6 +859,23 @@ defmodule Zaq.Channels.WebBridge do
   defp legacy_session_id(%{consumer: :bo, topic: "chat:" <> session_id}), do: session_id
   defp legacy_session_id(_delivery), do: nil
 
+  defp handle_command(%Command{type: :attachment_download} = command, context, sink_opts, actor) do
+    request = %{
+      consumer: context.consumer,
+      conversation_id: command.conversation_id,
+      message_id: metadata_value(command.params, :message_id),
+      attachment_index: metadata_value(command.params, :attachment_index)
+    }
+
+    request =
+      if context.consumer == :widget,
+        do: Map.put(request, :scope, widget_scope(context)),
+        else: request
+
+    trusted = Map.new(Keyword.take(sink_opts, [:config, :node_router])) |> Map.put(:actor, actor)
+    DeliveredAttachments.read(request, trusted)
+  end
+
   defp handle_command(command, %Context{consumer: :widget} = context, sink_opts, _actor) do
     operation = if command.type == :conversation_init, do: :initialize, else: :history
 
@@ -838,7 +894,7 @@ defmodule Zaq.Channels.WebBridge do
           :conversation_history,
           command.conversation_id,
           %{
-            messages: Enum.map(messages, &widget_history_message/1),
+            messages: widget_history_messages(messages, request, sink_opts),
             processing: widget_processing(request, context, sink_opts)
           },
           2
@@ -934,13 +990,52 @@ defmodule Zaq.Channels.WebBridge do
     end
   end
 
+  defp widget_history_messages(messages, request, sink_opts) do
+    router = Keyword.get(sink_opts, :node_router, NodeRouter)
+
+    event =
+      Event.new(%{}, :engine,
+        opts: [action: :system_config_get_global_base_url, confidential: true]
+      )
+
+    base_url =
+      case router.dispatch(event) do
+        %{response: value} when is_binary(value) -> value
+        _ -> nil
+      end
+
+    Enum.map(messages, fn message ->
+      case widget_history_message(message) do
+        %{attachments: attachments} = projected ->
+          %{
+            projected
+            | attachments:
+                WebAttachments.with_download_urls(
+                  attachments,
+                  base_url,
+                  request.channel_config_id,
+                  request.conversation_id
+                )
+          }
+
+        projected ->
+          projected
+      end
+    end)
+  end
+
   defp widget_history_message(%{timestamp: %{value: time}} = message) do
     message
     |> Map.put(:timestamp, time)
     |> widget_history_message()
   end
 
-  defp widget_history_message(%{role: "external"} = message), do: %{message | role: "user"}
+  defp widget_history_message(%{role: "external"} = message),
+    do: widget_history_message(%{message | role: "user"})
+
+  defp widget_history_message(%{attachments: attachments} = message),
+    do: %{message | attachments: WebAttachments.project(attachments, message.message_id)}
+
   defp widget_history_message(message), do: message
 
   defp widget_scope(context) do
