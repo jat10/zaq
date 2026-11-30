@@ -17,11 +17,15 @@
     {
       "text": "User requested fixing all three current PR #19 CI failures after exact failures were listed. Reproduced at a82de6ef8 with the three affected files: 99/102 pass, exactly the reported 3 failures. Investigating existing HTTP fixture and production confirmation contract before edits; preserve exact status-post confirmation and no-POST assertions. Action reuse: local-only repair to existing test HTTP boundary; reuse OpenAIStub and original http_server helper, no production operation/Action/tool change. Existing validation logs remain in /tmp/zaq-pr19-three-before.log. SMTP expectations are owned by zaq-h2i.3.21; reviewing unsupported-envelope test premise and documented native SMTP file support before requesting any necessary expectation approval.",
       "timestamp": "2026-11-30T09:51:09Z"
+    },
+    {
+      "text": "Prepared concrete proposed patch /tmp/zaq-pr19-three-proposed.patch (3 test files); explicit approval question remains pending for existing expectation/fixture repairs. Added only NEW regression coverage while waiting: real Mattermost status-edit rejects HTTP confirmation for a different post, retaining exact requested PUT path/payload and no-POST checks; positive typed SMTP metadata retains native file support. Both new contract tests pass against unchanged production and unchanged existing tests (mix test test/zaq/channels/communication_bridge_test.exs:348 test/zaq/channels/jido_chat_delivery_test.exs:71 --seed 0). Existing SMTP expectation, unsupported-envelope fixture and status-edit success HTTP fixture have not been edited pending approval.",
+      "timestamp": "2026-11-30T09:53:54Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[PR5 validation] Correct status-edit HTTP fixture confirmation identity",
   "type": "bug",
-  "updated_at": "2026-11-30T09:51:09Z"
+  "updated_at": "2026-11-30T09:53:54Z"
 }
