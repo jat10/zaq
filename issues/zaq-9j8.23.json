@@ -63,11 +63,15 @@
     {
       "text": "User explicitly authorized commit and push after reviewing the recorded failing tests. Committed the 53 test/fixture files as a82de6ef8: test(channels): repair Mattermost file limit fixtures (zaq-9j8.23). Commit hooks passed qf and git_ops.check_message; push hook format passed. Pushed successfully to origin/feat/delivery-execution, updating a6ab69389 to a82de6ef8. SSH public-key authentication was unavailable; used existing GitHub CLI credentials with a per-command HTTPS URL rewrite, leaving configured remotes unchanged. No hooks bypassed, force push, merge, or manual PR edit. Existing full validation failures and follow-ups remain as previously recorded; no new assertion or production changes. Issue remains in_progress pending broader validation/finalization.",
       "timestamp": "2026-11-30T09:29:07Z"
+    },
+    {
+      "text": "Post-push CI verification requested by user: PR #19 head a82de6ef8858e7f779c09fd2cff250771bfa7d56, native PostgreSQL job https://github.com/jat10/zaq/actions/runs/46390907154/job/141752817425 reports exactly 3 failing tests: ChannelCapabilitiesTest shared BO component SMTP labels (unexpected File label), CommunicationBridgeTest typed SMTP declarations (refute file support receives true), and JidoChatDeliveryTest ordinary string-provider status edit (unconfirmed_delivery). Result 12,687/12,690 passed, all 386 properties and 48 doctests pass, 1 skipped, 167 excluded. The three Office/DOCX failures observed locally are absent from this CI failure list. Chromium and WebKit E2E, ParadeDB, formatting, Credo and docs checks pass; Firefox E2E was still running when first inspected. All missing-limit fixture failures remain eliminated. Full CI log inspected and saved at /tmp/zaq-9j8.23-ci-after.log. No code/assertion changes made.",
+      "timestamp": "2026-11-30T09:45:45Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T09:29:07Z"
+  "updated_at": "2026-11-30T09:45:45Z"
 }
