@@ -954,7 +954,8 @@ defmodule ZaqWeb.Live.BO.Communication.ChatLive do
       feedback: infer_feedback_from_ratings(ratings),
       sources: normalize_sources(msg.sources || []),
       message_info: message_info,
-      tool_steps: MessageHelpers.tool_steps(msg)
+      tool_steps: MessageHelpers.tool_steps(msg),
+      attachments: MessageHelpers.downloadable_attachments(msg)
     }
   end
 
