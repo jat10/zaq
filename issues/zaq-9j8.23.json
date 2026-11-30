@@ -43,11 +43,15 @@
     {
       "text": "Final mix q retry passed after full native completion: formatting, hooks.verify, strict Credo/ExDNA (no issues across 1,861 source files), docs and compile checks pass. The earlier ExDNA timeout was transient under concurrent load; no checker timeout or validation behavior was changed. Final isolated affected suites plus existing real-browser history and delivery-visibility journeys now run with --include real_browser --max-cases 4 --seed 0, 900-second process deadline; log /tmp/zaq-9j8.23-isolated-browser.log.",
       "timestamp": "2026-11-30T08:26:06Z"
+    },
+    {
+      "text": "Final affected-unit/property batch with browsers: 1,575/1,600 passed, all 21 properties pass, zero missing-limit failures. Of 25 failures, one is the excluded status-edit baseline; 24 browser cases could not launch because Context Mode removed its temporary working directory after detaching the long-running process (Playwright ENOENT mkdtemp under .ctx-mode-3cu3Nl). This is execution-environment setup, not a product/test assertion regression. Rerunning the 24 existing browser cases with a task-owned persistent TMPDIR=/tmp/zaq-9j8.23-browser-tmp and --only real_browser. No repository or test behavior changes for this environment correction. Full E2E is now in Storybook after completing all browser journey legs; its setup locator failures still use the cached pre-correction spec.",
+      "timestamp": "2026-11-30T08:29:25Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T08:26:06Z"
+  "updated_at": "2026-11-30T08:29:25Z"
 }
