@@ -19,11 +19,15 @@
     {
       "text": "Current CI is materially different from obsolete 444-failure handoff: PR5 fixture repairs are already in current base f07fa311b; native CI on PR6 e8f67bbcc has exactly 14 PR6 fixture setup failures. Local final gate currently shows only the three known Office conversion failures (zaq-n2e), which passed in the clean Python CI environment. No local environment workaround or inherited source/test change is being added. E2E retry remains queued; both successful browser legs retained.",
       "timestamp": "2026-11-30T13:33:00Z"
+    },
+    {
+      "text": "Final local gate completed: mix precommit exit 2, 12751/12754 checks passed (all 48 doctests and 393 properties passed), only 3 known local Office converter failures remain (zaq-n2e); 394.7s. All 14 controller failures are resolved across the full suite. CI on the same source/parent had those three converters passing in its fresh pinned Python environment; no converter code or tests changed in PR6. q PASS; 99 focused checks PASS; deterministic missing-prerequisite red14/green14 PASS. Publishing the confined two-file fix under existing PR20 commit/push authorization with this limitation disclosed; no merge or assertion weakening.",
+      "timestamp": "2026-11-30T13:38:12Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR20] Isolate delivered-file controller test prerequisites and recover abandoned browser CI",
   "type": "bug",
-  "updated_at": "2026-11-30T13:33:00Z"
+  "updated_at": "2026-11-30T13:38:12Z"
 }
