@@ -327,7 +327,7 @@ defmodule Zaq.Channels.CommunicationBridgeTest do
       envelope = %{
         kind: :communication,
         required: [:text, :file],
-        resolved: raw.resolved,
+        resolved: Map.delete(raw.resolved, :file),
         unsupported: [:file],
         labels: %{file: "Files"}
       }
@@ -343,6 +343,24 @@ defmodule Zaq.Channels.CommunicationBridgeTest do
 
       assert normalized.file_delivery.limits.max_attachments_per_message.unit == :count
       refute FileSettings.supported?(normalized, :file)
+    end
+
+    test "preserves native SMTP file support while projecting typed metadata" do
+      assert {:ok, raw} = EmailBridge.capability_snapshot(%{provider: "email:smtp"})
+
+      envelope = %{
+        kind: :communication,
+        required: [:text, :file],
+        resolved: raw.resolved,
+        unsupported: [],
+        labels: %{file: "Files"}
+      }
+
+      assert {:ok, normalized} = CommunicationBridge.normalize_capability_snapshot(raw, envelope)
+      assert Map.drop(normalized, [:file_delivery]) == envelope
+      assert normalized.resolved.file == :native
+      assert FileSettings.supported?(normalized, :file)
+      assert normalized.file_delivery.transfer_mode == :send_with_attachments
     end
 
     test "uses the existing snapshot contract without additional file callbacks" do
