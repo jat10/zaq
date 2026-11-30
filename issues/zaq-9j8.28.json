@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-30T09:59:28Z",
+  "description": "Additional CI result completed while fixing the three native PostgreSQL failures: PR #19 head a82de6ef8858e7f779c09fd2cff250771bfa7d56, Firefox E2E job https://github.com/jat10/zaq/actions/runs/46390906981/job/141752816576 reports 161 passed / 1 failed. Failing case: specs/version_badge.spec.js:37, Version update badge: shows version and hides update badge when disabled. Error page.waitForFunction timeout 15000ms. Chromium and WebKit passed at the same head. User Journeys QA also reports failure for this E2E run. Inspect trace/artifacts and determine the actual wait condition before classifying cause; preserve assertions, timeout policy and existing-test approval gate. Keep separate from the current SMTP expectation and Mattermost edit-fixture repairs. CI log saved /tmp/zaq-pr19-firefox-ci.log.",
+  "id": "zaq-9j8.28",
+  "labels": [],
+  "parent": "zaq-9j8",
+  "priority": 2,
+  "status": "open",
+  "title": "Investigate Firefox version badge journey timeout in PR 19",
+  "type": "bug",
+  "updated_at": "2026-11-30T09:59:28Z"
+}
