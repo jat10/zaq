@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.ChannelHistoryMembershipTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Jido.Chat.Telegram.Adapter, as: TelegramAdapter
   alias Zaq.Accounts.People
@@ -25,13 +26,15 @@ defmodule Zaq.Engine.ChannelHistoryMembershipTest do
   setup do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Membership connector",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.invalid",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Membership connector",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.invalid",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     {:ok, alice} = People.create_person(%{"full_name" => "Alice"})

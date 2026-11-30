@@ -1,5 +1,6 @@
 defmodule ZaqWeb.Live.BO.Communication.ConversationDetailLiveTest do
   use ZaqWeb.ConnCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Phoenix.LiveViewTest
   import Zaq.AccountsFixtures
@@ -71,14 +72,16 @@ defmodule ZaqWeb.Live.BO.Communication.ConversationDetailLiveTest do
 
       config =
         %ChannelConfig{}
-        |> ChannelConfig.changeset(%{
-          name: "Mattermost history fixture",
-          provider: "mattermost",
-          kind: "retrieval",
-          url: "https://mattermost.example.invalid",
-          token: "fixture-token",
-          enabled: false
-        })
+        |> ChannelConfig.changeset(
+          with_mattermost_file_limit(%{
+            name: "Mattermost history fixture",
+            provider: "mattermost",
+            kind: "retrieval",
+            url: "https://mattermost.example.invalid",
+            token: "fixture-token",
+            enabled: false
+          })
+        )
         |> Zaq.Repo.insert!()
 
       conv

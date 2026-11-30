@@ -1,5 +1,6 @@
 defmodule Zaq.Agent.Tools.People.EnsurePersonTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   import Zaq.CommunicationFixtures
 
   alias Jido.Action.Runtime
@@ -17,13 +18,15 @@ defmodule Zaq.Agent.Tools.People.EnsurePersonTest do
     configs =
       for name <- ["Action bot one", "Action bot two"] do
         %ChannelConfig{}
-        |> ChannelConfig.changeset(%{
-          name: name,
-          provider: "mattermost",
-          kind: "retrieval",
-          url: "https://actions.example.com",
-          token: "fixture-token"
-        })
+        |> ChannelConfig.changeset(
+          with_mattermost_file_limit(%{
+            name: name,
+            provider: "mattermost",
+            kind: "retrieval",
+            url: "https://actions.example.com",
+            token: "fixture-token"
+          })
+        )
         |> Repo.insert!()
       end
 

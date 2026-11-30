@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.ScopedChannelRatingTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   alias Jido.Chat.ReactionEvent
@@ -52,13 +53,15 @@ defmodule Zaq.Engine.ScopedChannelRatingTest do
         {kind, thread} <- [{:direct, nil}, {:channel, nil}, {:channel, "root"}] do
       config =
         %ChannelConfig{}
-        |> ChannelConfig.changeset(%{
-          name: "Confirmed #{provider} #{kind} #{thread}",
-          provider: provider,
-          kind: "retrieval",
-          url: "https://example.invalid",
-          token: "token"
-        })
+        |> ChannelConfig.changeset(
+          with_mattermost_file_limit(%{
+            name: "Confirmed #{provider} #{kind} #{thread}",
+            provider: provider,
+            kind: "retrieval",
+            url: "https://example.invalid",
+            token: "token"
+          })
+        )
         |> Repo.insert!()
 
       {:ok, person} =
@@ -214,13 +217,15 @@ defmodule Zaq.Engine.ScopedChannelRatingTest do
     for provider <- bridge_providers() do
       config =
         %ChannelConfig{}
-        |> ChannelConfig.changeset(%{
-          name: provider,
-          provider: provider,
-          kind: "retrieval",
-          url: "https://example.invalid",
-          token: "token"
-        })
+        |> ChannelConfig.changeset(
+          with_mattermost_file_limit(%{
+            name: provider,
+            provider: provider,
+            kind: "retrieval",
+            url: "https://example.invalid",
+            token: "token"
+          })
+        )
         |> Repo.insert!()
 
       {:ok, person} = People.create_person(%{full_name: "Rater #{provider}"})

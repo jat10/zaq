@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.Conversations.ExecutionHistoryTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   alias Jido.AI.Context, as: AIContext
@@ -43,14 +44,16 @@ defmodule Zaq.Engine.Conversations.ExecutionHistoryTest do
   setup do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Execution history",
-        provider: "mattermost",
-        kind: "retrieval",
-        enabled: true,
-        url: "https://history.example.test",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Execution history",
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: "https://history.example.test",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     {:ok, alice} = People.create_person(%{full_name: "Alice"})

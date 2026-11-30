@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.IncomingMessageRoutingTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
   import Zaq.CommunicationFixtures, only: [connector_fixture: 1]
 
@@ -1132,7 +1133,7 @@ defmodule Zaq.Engine.IncomingMessageRoutingTest do
     }
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(Map.merge(defaults, attrs))
+    |> ChannelConfig.changeset(with_mattermost_file_limit(Map.merge(defaults, attrs)))
     |> Repo.insert!()
   end
 

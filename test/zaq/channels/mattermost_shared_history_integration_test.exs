@@ -1,5 +1,6 @@
 defmodule Zaq.Channels.MattermostSharedHistoryIntegrationTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Zaq.SystemConfigFixtures
 
@@ -141,15 +142,17 @@ defmodule Zaq.Channels.MattermostSharedHistoryIntegrationTest do
 
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Shared Mattermost",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: String.trim_trailing(endpoint, "/v1"),
-        token: "test-token",
-        enabled: true,
-        settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot"}}
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Shared Mattermost",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: String.trim_trailing(endpoint, "/v1"),
+          token: "test-token",
+          enabled: true,
+          settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot"}}
+        })
+      )
       |> Repo.insert!()
 
     {:ok, person} = People.create_person(%{full_name: "Alice"})

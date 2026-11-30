@@ -3,6 +3,7 @@ defmodule Zaq.Engine.ConversationsTest do
   # This module exercises the globally named telemetry buffer, which shares DB
   # sandbox ownership across tests and must not run concurrently.
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   @moduletag capture_log: true
 
@@ -48,7 +49,11 @@ defmodule Zaq.Engine.ConversationsTest do
       token: "secret-#{System.unique_integer([:positive])}"
     }
 
-    {:ok, config} = %ChannelConfig{} |> ChannelConfig.changeset(attrs) |> Repo.insert()
+    {:ok, config} =
+      %ChannelConfig{}
+      |> ChannelConfig.changeset(with_mattermost_file_limit(attrs))
+      |> Repo.insert()
+
     config
   end
 

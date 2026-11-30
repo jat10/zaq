@@ -1,5 +1,6 @@
 defmodule Zaq.Channels.ApiTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Agent.Status
   alias Zaq.Channels.Api
@@ -23,26 +24,28 @@ defmodule Zaq.Channels.ApiTest do
 
     %ChannelConfig{}
     |> ChannelConfig.changeset(
-      Map.merge(
-        %{
-          name: "#{provider}-#{value}",
-          provider: to_string(provider),
-          kind: "retrieval",
-          url: "https://#{value}.example.invalid",
-          token: "token-#{value}",
-          enabled: true,
-          settings:
-            if(to_string(provider) == "email:smtp",
-              do: %{
-                "file_delivery" => %{
-                  "max_attachments_per_message" => 10,
-                  "max_encoded_message_bytes" => 25_000_000
-                }
-              },
-              else: %{}
-            )
-        },
-        attrs
+      with_mattermost_file_limit(
+        Map.merge(
+          %{
+            name: "#{provider}-#{value}",
+            provider: to_string(provider),
+            kind: "retrieval",
+            url: "https://#{value}.example.invalid",
+            token: "token-#{value}",
+            enabled: true,
+            settings:
+              if(to_string(provider) == "email:smtp",
+                do: %{
+                  "file_delivery" => %{
+                    "max_attachments_per_message" => 10,
+                    "max_encoded_message_bytes" => 25_000_000
+                  }
+                },
+                else: %{}
+              )
+          },
+          attrs
+        )
       )
     )
     |> Repo.insert!()

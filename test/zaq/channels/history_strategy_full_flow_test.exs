@@ -8,6 +8,7 @@ defmodule Zaq.Channels.HistoryStrategyFullFlowTest do
   """
 
   use ZaqWeb.ConnCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Ecto.Query
   import Phoenix.LiveViewTest
@@ -1886,29 +1887,33 @@ defmodule Zaq.Channels.HistoryStrategyFullFlowTest do
 
   defp connector(_strategy, endpoint) do
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "Real Mattermost strategy",
-      provider: "mattermost",
-      kind: "retrieval",
-      url: String.trim_trailing(endpoint, "/v1"),
-      token: "test-token",
-      enabled: true,
-      settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot"}}
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "Real Mattermost strategy",
+        provider: "mattermost",
+        kind: "retrieval",
+        url: String.trim_trailing(endpoint, "/v1"),
+        token: "test-token",
+        enabled: true,
+        settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot"}}
+      })
+    )
     |> Repo.insert!()
   end
 
   defp insert_connector(provider, settings) do
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "Strategy #{provider}",
-      provider: provider,
-      kind: "retrieval",
-      url: "localhost",
-      token: "test-token",
-      enabled: true,
-      settings: settings
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "Strategy #{provider}",
+        provider: provider,
+        kind: "retrieval",
+        url: "localhost",
+        token: "test-token",
+        enabled: true,
+        settings: settings
+      })
+    )
     |> Repo.insert!()
   end
 

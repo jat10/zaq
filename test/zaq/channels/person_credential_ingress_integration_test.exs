@@ -1,5 +1,6 @@
 defmodule Zaq.Channels.PersonCredentialIngressIntegrationTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Zaq.SystemConfigFixtures
 
@@ -503,15 +504,17 @@ defmodule Zaq.Channels.PersonCredentialIngressIntegrationTest do
 
     channel_config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Ingress Mattermost #{System.unique_integer([:positive, :monotonic])}",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: String.trim_trailing(endpoint, "/v1"),
-        token: "mattermost-token",
-        enabled: true,
-        settings: %{}
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Ingress Mattermost #{System.unique_integer([:positive, :monotonic])}",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: String.trim_trailing(endpoint, "/v1"),
+          token: "mattermost-token",
+          enabled: true,
+          settings: %{}
+        })
+      )
       |> Repo.insert!()
 
     assert {:ok, _rule} =

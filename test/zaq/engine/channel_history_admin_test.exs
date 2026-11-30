@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.ChannelHistoryAdminTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Zaq.AccountsFixtures
 
@@ -25,13 +26,15 @@ defmodule Zaq.Engine.ChannelHistoryAdminTest do
 
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Admin history",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.invalid",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Admin history",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.invalid",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     {:ok, _} =

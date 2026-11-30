@@ -1,5 +1,6 @@
 defmodule ZaqWeb.Live.BO.System.PeopleLiveTest do
   use ZaqWeb.ConnCase, async: true, group: :people_permission_grants
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Ecto.Query
   import Phoenix.LiveViewTest
@@ -1917,7 +1918,7 @@ defmodule ZaqWeb.Live.BO.System.PeopleLiveTest do
       |> Map.merge(attrs)
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(params)
+    |> ChannelConfig.changeset(with_mattermost_file_limit(params))
     |> Repo.insert!()
   end
 
