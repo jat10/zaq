@@ -48,11 +48,15 @@
     {
       "text": "PR #16 fixes .15–.19 update the pending review scope: rejected-save capability refresh with retained drafts; selected SMTP capability dialog/file-control scope; shared field errors with hint suppression, danger styling and accessible unique IDs. Human approvals received here cover only the disclosed test behavior updates, not final UX approval. Keep this gate open; no new feature E2E authored and no precommit restarted.",
       "timestamp": "2026-11-27T16:26:34Z"
+    },
+    {
+      "text": "PR #970 approved review fixes .23-.27 are implemented and issue-validated in the working tree. UX scope now includes explicit Clear stored override checkbox on fixed file limits: unchecked initially, keyboard Space toggles, blank submitted only when selected, draft-only until overall Save, Cancel preserves storage. Current shared Storybook browser inspection: /tmp/zaq-970-fixed-override.png and /tmp/zaq-970-browser-inspection.json (no JS errors/overflow). Also review scoped capability facts after Cancel/rejected Save and current base-URL Save rejection with retained drafts. This evidence is not final human UX approval; keep gate open.",
+      "timestamp": "2026-11-30T20:11:39Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-h2i.3.4] Obtain human UX approval for consolidated file settings",
   "type": "task",
-  "updated_at": "2026-11-27T16:26:34Z"
+  "updated_at": "2026-11-30T20:11:39Z"
 }
