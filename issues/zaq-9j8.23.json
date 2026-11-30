@@ -11,11 +11,15 @@
     {
       "text": "Investigation: clean feat/delivery-execution at a6ab69389e3001cc596bb358a17fb2732c82463b; PR #19 head matches. Installed jido_chat f17679337a9975bee43b9540cb08ac5cfc12b86a and jido_chat_mattermost 98cd98c8f4171f2baef3177dfdeb193c607d941f match mix.lock. Current native PostgreSQL and all E2E browser CI checks fail; ParadeDB checks pass. Reproduced: mix test test/zaq/engine/incoming_message_routing_test.exs --seed 0 =\u003e 23 tests + 1 property fail in connector insert with Required for file delivery / max_attachment_bytes. Mattermost.Adapter capabilities declares configurable_max_file_size native; file_requirements returns unresolved absent explicit limit; JidoChatBridge.FileDelivery maps it to required max_attachment_bytes; FileSettings.validate_limit rejects missing values at persistence. Baseline full native suite running (log /tmp/zaq-9j8.23-full-before.log). CI Chromium has 4 history seed failures with missing-limit signature and 1 streamed-update modal save failure needing valid form setup. Action reuse: local-only test setup; extend existing Zaq.ChannelDeliveryFixtures with a pure valid-connector attrs helper; reuse 5_000_000 bytes; preserve unrelated settings, explicit file_delivery overrides/invalid cases, and all assertions. No production operations/Actions/tools, runtime defaults, capabilities, or pin changes. Validation plan: representative routing and configuration negatives, all affected suites, mix q, full native suite, affected existing browser journeys and E2E suite, final mix precommit. No new feature E2E or numerical production-coverage work is applicable to test-fixture-only repair. Context Mode execution works; automatic hooks are absent; results recorded explicitly.",
       "timestamp": "2026-11-30T08:03:00Z"
+    },
+    {
+      "text": "Baseline full native PostgreSQL run (mix test --seed 0): 12,242/12,686 passed; 444 failures (435 tests, 9 properties). Exactly 438 missing-limit failures, matching CI cluster. Six baseline unrelated failures: two SMTP expectations and status-edit unconfirmed_delivery (excluded by issue), plus three Office/DOCX conversion failures already tracked in zaq-n2e. Log: /tmp/zaq-9j8.23-full-before.log. Context Mode RPC timed out after 300 seconds, but its child process completed in 410.4 seconds; result read from complete log. New focused helper/property/legacy compatibility tests and existing negative cases are being validated; affected suites now running with explicit 600-second process deadline and completion marker. First mix q passed. Saved-row investigation confirms unrelated updates on legacy missing-limit Mattermost rows reject via current persistence validation; created follow-up zaq-9j8.24 for explicit upgrade/remediation policy (no runtime limit or migration added here). All existing assertions preserved. Repair of streamed-update browser setup fills the actual required Maximum file size (MB) field with 5; history seed uses the same 5,000,000-byte helper.",
+      "timestamp": "2026-11-30T08:08:58Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T08:03:00Z"
+  "updated_at": "2026-11-30T08:08:58Z"
 }
