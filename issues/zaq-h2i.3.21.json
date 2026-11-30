@@ -15,11 +15,15 @@
     {
       "text": "Both SMTP metadata/label assertion failures reproduced unchanged in final PR6 restack precommit. Owner workspace ../zaq-feat-channel-file-settings. No PR6 fix or weakened assertion; reported under zaq-pi3.19.",
       "timestamp": "2026-11-29T14:21:49Z"
+    },
+    {
+      "text": "Investigation for user-requested PR #19 repair: at a82de6ef8, all three failing files reproduce exactly 3 failures (99/102 pass). docs/services/channels.md Email Bridge and file-configuration sections explicitly declare SMTP file:native; EmailBridge.capability_snapshot matches. Shared UI therefore correctly includes File for SMTP while IMAP remains unsupported. CommunicationBridge.normalize_capability_snapshot only projects metadata onto the supplied capability envelope; its @doc says metadata cannot grant support. Existing typed-SMTP test accidentally derives resolved.file:native from the live raw SMTP snapshot while manually setting unsupported:[:file], then refutes support. Proposed repair keeps that negative assertion and explicitly removes file from the unsupported envelope; add positive native SMTP coverage separately. SMTP component expectation must be updated to include File for SMTP only. Requested explicit approval via async user input under docs/testing-approach.md existing-test behavior gate before applying expectation changes. Action reuse: local-only repair of existing test expectations/fixture; no production operation, Action or agent tool changes.",
+      "timestamp": "2026-11-30T09:52:10Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[PR2 validation] Reconcile SMTP file capability label assertion",
   "type": "bug",
-  "updated_at": "2026-11-29T14:21:49Z"
+  "updated_at": "2026-11-30T09:52:10Z"
 }
