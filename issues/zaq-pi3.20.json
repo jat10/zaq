@@ -35,11 +35,15 @@
     {
       "text": "Remote verification SUCCESS for every Elixir CI job on d1dbe9844: Native Postgres full coverage + offline retrieval evaluation, ParadeDB, Format, Credo and Build docs; gitleaks also green. Original14 native CI setup failures resolved. Chromium E2E passed. Firefox new run has a separate inherited PR2 streamed-settings Cancel/Edit failure (161 passed,1 failed,1 skipped), exact case/UI unchanged by this test-only fix; screenshot no modal, root race not yet established, owner ../zaq-feat-channel-file-settings. Tracking separately rather than modifying parent code in PR6 under existing instruction. WebKit still requires hosted macos-15 capacity.",
       "timestamp": "2026-11-30T13:57:19Z"
+    },
+    {
+      "text": "Final verified remote result on d1dbe9844: every Elixir CI job green. Native 12754 checks pass (48 doctests,393 properties,12313 tests), 27 DB preflight and 11 offline retrieval checks pass; Coveralls upload success. ParadeDB/Format/Credo/docs/gitleaks green, Chromium E2E green. Original14 PR6 CI setup failures are fixed, without changing any test body/assertion or production/workflow file. Remaining browser QA red: new Firefox streamed-settings Cancel/Edit case is byte-identical to PR2 and belongs ../zaq-feat-channel-file-settings (zaq-h2i.3.22; trace/screenshot retained, exact race not established); new-head WebKit abandoned again without acquiring hosted runner, exact annotations confirm macOS arm64 capacity. No browser check bypassed, no parent-owned test fixed in PR6. PR description updated with current actual statuses and exact base feat/delivery-execution. Evidence /tmp/pr20-fix-report.json; logs /tmp/pr20-native-fixed-ci.log and /tmp/pr20-firefox-fix.log; Firefox artifacts /tmp/pr20-firefox-artifacts. Clean worktree, commit pushed, no merge/final green-PR claim.",
+      "timestamp": "2026-11-30T14:00:11Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR20] Isolate delivered-file controller test prerequisites and recover abandoned browser CI",
   "type": "bug",
-  "updated_at": "2026-11-30T13:57:19Z"
+  "updated_at": "2026-11-30T14:00:11Z"
 }
