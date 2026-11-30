@@ -7,7 +7,10 @@ defmodule ZaqWeb.Components.ChannelCapabilitiesTest do
   alias Zaq.Event
   alias ZaqWeb.Components.ChannelCapabilities
 
-  for {provider, mode} <- [{"email:smtp", "none"}, {"email:imap", "imap_idle"}] do
+  for {provider, expected_labels} <- [
+        {"email:smtp", ["File", "Mode: none", "Text", "Threads"]},
+        {"email:imap", ["Mode: imap_idle", "Text", "Threads"]}
+      ] do
     test "shared BO component displays #{provider} without provider-specific labels" do
       assert {:ok, email} = email_capability_snapshot(unquote(provider))
 
@@ -26,7 +29,7 @@ defmodule ZaqWeb.Components.ChannelCapabilitiesTest do
         |> Enum.map(&LazyHTML.text/1)
         |> Enum.map(&String.trim/1)
 
-      assert supported_labels == ["Mode: " <> unquote(mode), "Text", "Threads"]
+      assert supported_labels == unquote(expected_labels)
       assert document |> LazyHTML.query("#capabilities-modal li") |> LazyHTML.text() =~ "File"
       refute html =~ "receive only"
       refute html =~ "send only"
