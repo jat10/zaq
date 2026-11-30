@@ -47,11 +47,15 @@
     {
       "text": "FINAL publication: https://github.com/jat10/zaq/pull/20 OPEN, non-draft, base feat/delivery-execution (a6ab69389), head feat/attach-documents at dde16901117e0275175152f782c54ad89fd8ee55, 2 PR6 commits/44 changed files. Correct repository/base/head and final PR description verified through GitHub connector after CLI fallback creation/update. Commit and explicit-lease push successful; all normal commit/message/push hooks PASS; worktree clean and synchronized. Fresh mix q PASS and 309 focused checks PASS (287 tests, 22 properties), seed 562451. Fresh committed-tree precommit FAIL exit 2 in 413.0s: 12304/12748 passed, 435 tests + 9 properties failed; all 444 failure titles match prior PR5 evidence, no new titles. PR body now records fresh results and correct owner follow-ups, acceptance/provider/E2E/coverage blockers, and user-authorized publication despite disclosed failures. No assertions weakened or parent fixes made, no merge performed. Exact logs/checkpoint /tmp/pr6-publish-current.json; body /tmp/pr6-publish-body.txt. Earlier no-push handoff is superseded by explicit user publication instruction, not an assertion of merge readiness.",
       "timestamp": "2026-11-30T08:06:01Z"
+    },
+    {
+      "text": "Current user explicitly requests rebasing PR6 feat/attach-documents onto latest feat/delivery-execution and pushing. Verified PR #20 base/head and existing target worktree; clean, local and remote head dde16901117e0275175152f782c54ad89fd8ee55. Frozen parent f07fa311b3b01e7549484d72e090b6f274bce7f1; old parent a6ab69389e3001cc596bb358a17fb2732c82463b; two PR6 commits to replay. Parent changes and PR6 feature paths do not overlap. Recovery branch and original patch/feature-path inventory recorded in /tmp/pr6-latest-rebase.json and /tmp/pr6-latest-before.patch. Expected remote lease is exact dde16901117e0275175152f782c54ad89fd8ee55. Action reuse not applicable: Git restack only, no operation/API/test-behavior change. Rebase, verify patch equivalence and ancestry, run quality/focused checks and final precommit, then explicitly leased push per user authorization. Prior source/policy instructions are unchanged and reused.",
+      "timestamp": "2026-11-30T11:14:45Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR6] Rebase onto pushed PR5 preserving uncommitted integration work",
   "type": "task",
-  "updated_at": "2026-11-30T08:06:01Z"
+  "updated_at": "2026-11-30T11:14:45Z"
 }
