@@ -9,7 +9,7 @@
   "parent": "zaq-9j8",
   "priority": 2,
   "status": "open",
-  "title": "Ensure cold Mattermost adapter is loaded before edit capability detection",
+  "title": "[zaq-9j8.27] Ensure cold Mattermost adapter is loaded before edit capability detection",
   "type": "bug",
-  "updated_at": "2026-11-30T09:58:23Z"
+  "updated_at": "2026-11-30T09:58:40Z"
 }
