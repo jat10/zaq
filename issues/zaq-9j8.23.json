@@ -23,11 +23,15 @@
     {
       "text": "Validation refinement: first affected batch exposed incompatible file overrides in test-specific adapters without upload support. Reverted an unnecessary change to AttachmentHistoryIntegrationTest (it already passes with its media-only adapter). In JidoChatBridgeTest, narrowed the existing connector factory repair to its real Mattermost adapter path; synthetic adapter scenarios keep their original inputs. Added the independently failing native authentication connector setup in JidoChatDeliveryTest. Verification: mix test test/support/channel_delivery_fixtures_test.exs test/zaq/engine/channel_adapter_loader_test.exs test/zaq/channels/jido_chat_bridge_test.exs test/zaq/channels/jido_chat_delivery_test.exs --seed 0 =\u003e 211/212 passed, only the explicitly excluded status-edit unconfirmed_delivery failure remains. Helper override property and real legacy compatibility regression pass. Final full native run started with 900-second process deadline; full E2E continues independently on its separate database.",
       "timestamp": "2026-11-30T08:13:17Z"
+    },
+    {
+      "text": "Final diff audit: 7,061 existing assertion expressions preserved across final 47 modified existing Elixir test files. Production and pins unchanged. Browser verification: all four repaired history journeys pass in Firefox. The first full browser run caught a setup-only locator timeout: required validation changes the tab label to Advanced settings — Errors before the added limit field is filled. Changed only the newly added setup locator to accept that suffix; final affected journeys will be rerun after the full suite. JavaScript syntax and git diff --check pass. Latest mix q attempt hit ExDNA/Credo Task.Supervised.stream(5000) timeout under concurrent native/E2E load; earlier two q runs passed; will rerun the final gate with less competing work rather than change checker configuration.",
+      "timestamp": "2026-11-30T08:18:21Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T08:13:17Z"
+  "updated_at": "2026-11-30T08:18:21Z"
 }
