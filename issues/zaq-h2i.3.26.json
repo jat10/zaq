@@ -7,9 +7,15 @@
   "id": "zaq-h2i.3.26",
   "labels": [],
   "parent": "zaq-h2i.3",
+  "comments": [
+    {
+      "text": "Discovery completed: ChannelsLive load_capabilities uses shared CapabilitySnapshot.load -\u003e channel_capability_snapshot Event; Bridge supports explicit provider/configuration scopes and disabled exact configs. All editor exits are close_modal and successful save; rejected saves recover normalized proposal facts through CapabilitySnapshot.recover and must retain active form errors. Decision local-only cache ownership in ChannelsLive: record provider/config scope alongside each load, require matching successful snapshot to reuse, invalidate snapshot/scope/error together on editor exits. Shared loading/recovery implementations and other editor contracts stay unchanged; no new Action/tool. Add actual disabled-editor Cancel/page dialog and rejected-save-exit regressions plus matching-scope lookup-budget checks; preserve existing lookup retry tests.",
+      "timestamp": "2026-11-30T19:40:08Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-h2i.3] [PR #970] Scope capability cache to its provider or connector context",
   "type": "bug",
-  "updated_at": "2026-11-30T19:40:06Z"
+  "updated_at": "2026-11-30T19:40:08Z"
 }
