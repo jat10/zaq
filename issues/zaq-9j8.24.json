@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-30T08:08:15Z",
+  "description": "Discovered while repairing fixtures in zaq-9j8.23 at a6ab69389e3001cc596bb358a17fb2732c82463b. Pinned jido_chat_mattermost 98cd98c8f4171f2baef3177dfdeb193c607d941f declares configurable_max_file_size native and returns unresolved without configuration. JidoChatBridge.FileDelivery exposes a required max_attachment_bytes; ChannelConfig.validate_file_settings_on_persist validates the full proposed connector on every retrieval insert/update. Existing saved Mattermost rows lacking settings.file_delivery.max_attachment_bytes therefore fail even unrelated edits or enablement (including disabled rows); file delivery cannot resolve requirements. Normal fixture defaults must not become a runtime default. Investigate deployed-row compatibility and release/upgrade expectations; decide explicit administrator remediation versus a justified data migration, including how an instance-specific limit is obtained. Preserve fail-closed validation, selected-connector ownership, explicit invalid/missing-limit tests and dependency declarations. Do not invent a universal transport ceiling. Evidence: production persistence trace in zaq-9j8.23 and new ChannelDeliveryFixturesTest legacy-row regression. No production change authorized by the fixture repair; obtain approval for migration/policy behavior before implementation.",
+  "id": "zaq-9j8.24",
+  "labels": [],
+  "parent": "zaq-9j8",
+  "priority": 1,
+  "status": "open",
+  "title": "[zaq-9j8.23] Define upgrade policy for saved Mattermost connectors without file limits",
+  "type": "bug",
+  "updated_at": "2026-11-30T08:08:15Z"
+}
