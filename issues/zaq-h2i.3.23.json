@@ -11,11 +11,15 @@
     {
       "text": "Discovery: sole card caller is toggle_enabled. ManageLiveUpdateSettings authenticates BOActor.current_user via confidential Engine event; LiveUpdateSettings save_configuration locks current native retrieval connector, checks lifecycle revision, and runs ChannelConfig.changeset/3 with proposed capability validation. Registry QueryResources is read-only; no alternate generic connector enable Action found. Reuse snapshot + save_configuration for retrieval cards (unchanged policy); data-source toggle must retain its existing contract without exposing a new tool. Focused click regression will assert rejected enable has no persistence/runtime effect. Existing feature UX gate .3.4 and E2E .3.5 remain open; no final precommit until their prerequisites and coverage handoff are complete.",
       "timestamp": "2026-11-30T19:30:52Z"
+    },
+    {
+      "text": "Implemented messaging-card Enable/Disable using existing confidential manage_live_update_settings snapshot/save_configuration events with trusted BO actor, unchanged policy, revision guard and success-only runtime sync. Native retrieval scope matches the affected file-settings contract; pre-existing data-source card path remains unchanged (no retrieval policy contract exists there). New real-click test rejects retained 4 MB override under 1 MB current ceiling, verifies visible error/disabled reload/no sync, then verifies valid enable and disable. mix q PASS; isolated ChannelsLive suite 83 passed. Logs /tmp/zaq-970-23-{q,channels}.log. Initial new-test run used incorrect message capitalization; corrected new assertion to actual shared message; existing tests untouched. Self-review: only card orchestration/shared success projection plus regression changed. Implementation validated; keep issue open pending merge and existing UX/E2E/coverage/final-validation gates; no commit/push/thread resolution.",
+      "timestamp": "2026-11-30T19:33:49Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-h2i.3] [PR #970] Guard connector card enablement with file settings validation",
   "type": "bug",
-  "updated_at": "2026-11-30T19:30:52Z"
+  "updated_at": "2026-11-30T19:33:49Z"
 }
