@@ -23,11 +23,15 @@
     {
       "text": "Complete candidate patch has been tested in temporary preview: all 104 cases pass against unchanged production code. Existing component expected labels change only for SMTP; IMAP remains Mode: imap_idle / Text / Threads. Typed-metadata negative fixture explicitly removes resolved file support and retains the original refute; added positive native-support case passes. Status-edit repair also needs to require exact channel_id in existing payload assertion, matching pinned ReqClient.edit_message. Updated combined approval question explicitly includes both expectation changes; pending human reply. No existing repository expectations changed yet.",
       "timestamp": "2026-11-30T09:59:16Z"
+    },
+    {
+      "text": "Approval recorded from current user instruction commit and push in direct response to the complete validated-patch approval request. Authorized scope: SMTP expected File label only (IMAP unchanged), unsupported metadata envelope correction preserving refute, positive native-support coverage; corresponding status-edit fixture and exact channel_id assertion are tracked in zaq-9j8.22. No production behavior change.",
+      "timestamp": "2026-11-30T10:10:57Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[PR2 validation] Reconcile SMTP file capability label assertion",
   "type": "bug",
-  "updated_at": "2026-11-30T09:59:16Z"
+  "updated_at": "2026-11-30T10:10:57Z"
 }
