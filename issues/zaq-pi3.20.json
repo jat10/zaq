@@ -31,11 +31,15 @@
     {
       "text": "New head CI runs: Elixir CI https://github.com/jat10/zaq/actions/runs/46430616664 and E2E https://github.com/jat10/zaq/actions/runs/46430616363. Current Credo/Format/Build docs and gitleaks checks pass; test jobs continue. WebKit new-head job 141889078738 is queued for macos-15. PR body refreshed to remove obsolete 444-failure claims and accurately describe repaired 14 fixture failures, red/green proof, whole-suite result and macOS capacity constraint.",
       "timestamp": "2026-11-30T13:42:34Z"
+    },
+    {
+      "text": "Remote verification SUCCESS for every Elixir CI job on d1dbe9844: Native Postgres full coverage + offline retrieval evaluation, ParadeDB, Format, Credo and Build docs; gitleaks also green. Original14 native CI setup failures resolved. Chromium E2E passed. Firefox new run has a separate inherited PR2 streamed-settings Cancel/Edit failure (161 passed,1 failed,1 skipped), exact case/UI unchanged by this test-only fix; screenshot no modal, root race not yet established, owner ../zaq-feat-channel-file-settings. Tracking separately rather than modifying parent code in PR6 under existing instruction. WebKit still requires hosted macos-15 capacity.",
+      "timestamp": "2026-11-30T13:57:19Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR20] Isolate delivered-file controller test prerequisites and recover abandoned browser CI",
   "type": "bug",
-  "updated_at": "2026-11-30T13:42:34Z"
+  "updated_at": "2026-11-30T13:57:19Z"
 }
