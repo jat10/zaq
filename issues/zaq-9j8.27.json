@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-30T09:58:23Z",
+  "description": "Found during the three PR #19 CI test repairs at a82de6ef8. JidoChatBridge.supports_message_updates?/1 uses function_exported?(adapter, :edit_message, 4) without ensuring module loading. A newly added wrong-ID confirmation probe run in isolation selected POST/create before the real Jido.Chat.Mattermost.Adapter module was loaded; Code.ensure_loaded!(Adapter) in test setup made the same outgoing message take PUT/edit and correctly reject a mismatched response ID. handle_send_with_adapter itself does not fall back after edit errors. Investigate cold-start behavior across registered adapters and existing adapter loading/resolution owners; preserve real capability semantics and unknown-provider safety. Add an isolated lifecycle regression without order-dependent module loading before considering production changes. Keep this separate from the current SMTP expectations and status-edit HTTP fixture repair. No production change applied for this finding.",
+  "id": "zaq-9j8.27",
+  "labels": [],
+  "parent": "zaq-9j8",
+  "priority": 2,
+  "status": "open",
+  "title": "Ensure cold Mattermost adapter is loaded before edit capability detection",
+  "type": "bug",
+  "updated_at": "2026-11-30T09:58:23Z"
+}
