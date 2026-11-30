@@ -27,11 +27,15 @@
     {
       "text": "Follow-up discovery/reuse rechecked against latest adversarial comment and current caller: toggle_enabled -\u003e toggle_active_config -\u003e confidential manage_live_update_settings Action; Engine BOActor.current_user authenticates, save_configuration locks selected unarchived native retrieval connector and checks revision before update_configuration. Extend that existing operation only for an exact enabled=false update with unchanged policy; use an Engine-owned Ecto changeset that changes only enabled. Full ChannelConfig validation remains for Enable and any settings/other-field/policy edits, including disabled saves. No direct BO write, new Action, event or tool. Contract: existing id/revision/policy request, existing errors/result; success-only normal runtime shutdown sync. Add both actual Disable reproductions and Engine negative tests for authorization/stale/archive and attempts to combine Disable with invalid edits. Preserve .25-.27 and all existing tests. Existing UX/E2E/final gates remain.",
       "timestamp": "2026-11-30T21:02:00Z"
+    },
+    {
+      "text": "Follow-up implemented in existing Engine save_configuration operation: only an exact enabled=false (boolean or form string) update with unchanged normalized policy uses a state-only Engine Ecto changeset. Actor authentication/confidential dispatch, selected unarchived native connector, FOR UPDATE lock and lifecycle revision checks all run first; all other edits retain ChannelConfig validation. Existing BO card/runtime error handling unchanged. Lasting regressions reproduced both real Disable failures before code change (3 new failures including Engine invalid-settings case), then passed after correction. Challenge cases: deleted BO actor/no sync, nil actor, stale revision, archived target, accompanying invalid name/settings, valid changed policy against invalid file settings (transaction rollback), original guarded Enable rejection/valid toggles. mix q PASS; focused ChannelsLive + LiveUpdateSettings + ChannelConfig 180 passed. Logs /tmp/zaq-970-followup-23-{red,q,focused}.log. No existing test assertions changed; .25-.27 preserved. Keep in_progress pending review/merge and existing finalization gates.",
+      "timestamp": "2026-11-30T21:08:04Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-h2i.3] [PR #970] Guard connector card enablement with file settings validation",
   "type": "bug",
-  "updated_at": "2026-11-30T21:02:00Z"
+  "updated_at": "2026-11-30T21:08:04Z"
 }
