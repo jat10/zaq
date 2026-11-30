@@ -51,11 +51,15 @@
     {
       "text": "Browser results: 21/24 native sandboxed browser cases pass; all 21 history cases pass across Chromium/Firefox/WebKit. Delivery visibility alone fails on all three engines at its existing assertion expecting {:error, {403, _}} while pinned production adapter returns {:error, {:http_error, 403}}. Running the unchanged visibility test with the original HEAD ChannelDeliveryFixtures module loaded in a temporary test process to confirm baseline; no source mutation or assertion change. Full npm test completed: 593 passed, 4 failed, 3 skipped, 600 total (21.2 minutes). Three failures used the cached old streamed-update setup locator; fresh history + streamed_updates E2E invocation now running for all engines. Fourth is unrelated Storybook person_header networkidle timeout; one isolated unchanged-case retry running with separate artifact output.",
       "timestamp": "2026-11-30T08:32:29Z"
+    },
+    {
+      "text": "Fresh final affected browser verification passed: npx playwright test specs/history.spec.js specs/streamed_updates.spec.js --project=journeys-* =\u003e 30/30 passed across Chromium, Firefox and WebKit in 1.3 minutes. This validates the corrected setup locator and explicit required limit. Native history browser matrix: 21/21 pass. Delivery visibility: 3 baseline failures confirmed by loading ORIGINAL HEAD ChannelDeliveryFixtures into a temporary test-only process; same {:error, {:http_error, 403}} versus expected {:error, {403, _}}. Tracked separately in zaq-9j8.25. Unchanged Storybook person_header networkidle timeout reproduces alone; tracked in zaq-9j8.26. Legacy saved-connector remediation policy is zaq-9j8.24. Full default npm suite result remains 593 passed / 4 failed / 3 skipped; do not claim full green E2E or CI. Final mix precommit running with required 900000 ms deadline; no production validation or assertions weakened. Temporary task-owned Storybook server stopped after browser validation; no existing server was terminated.",
+      "timestamp": "2026-11-30T08:34:36Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[PR #19] Fix Mattermost connector fixtures missing required file-size limits",
   "type": "bug",
-  "updated_at": "2026-11-30T08:32:29Z"
+  "updated_at": "2026-11-30T08:34:36Z"
 }
