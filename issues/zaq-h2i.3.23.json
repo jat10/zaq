@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-30T18:49:24Z",
+  "description": "User approved finding 1 of 5 from jfayad's changes-requested review on https://github.com/www-zaq-ai/zaq/pull/970. Planning only: collect approved issues first; implementation will be delegated by a later consolidated prompt.\n\nProblem\nlib/zaq_web/live/bo/communication/channels_live.ex:929-950, toggle_active_config/2, uses Ecto.Changeset.change/2 and Repo.update!/1 (lines 932-933), then sync_channel_runtime/2 (line 935). This bypasses ChannelConfig.changeset/3 and its maybe_validate_file_settings/2 step at lib/zaq/engine/channel_config.ex:75.\nExample: a disabled connector retains a previously valid 4 MB override; adapter ceiling changes to 1 MB. Clicking the card Enable currently persists enabled=true and syncs runtime without validating the retained override.\n\nApproved suggested fix\nRoute card enablement through the existing authorized, guarded Engine write via NodeRouter.dispatch/1 with %Zaq.Event{}. On validation failure, show the operator the error, leave the persisted connector disabled, and do not sync runtime. Sync runtime and refresh UI only after successful persistence. Preserve successful enable/disable behavior and actor authorization; avoid a separate copy of file validation.\n\nAction reuse assessment\nOperation: persist connector enablement. Evidence inspected: ChannelsLive.toggle_active_config/2 direct write and ChannelConfig.changeset/3 guarded validation pipeline. Decision: reuse existing guarded Engine save operation, subject to verifying its exact Action/event contract before implementation. The exact dispatch candidate and authorization/error schema have not yet been inspected; completing that discovery is a required implementation prerequisite, not grounds to invent a new Action. Consumer: BO connector card; execution boundary: NodeRouter/Event to Engine. Inputs: connector identity, requested enabled state, trusted actor context. Outputs: persisted configuration or validation/authorization failure. Runtime sync is a success-only side effect. No new agent-tool exposure.\n\nAcceptance and validation\nAdd a LiveView regression exercising the actual Enable click with a retained 4 MB override and current 1 MB ceiling. Assert a visible validation error, disabled state after database reload, and no runtime-sync call. Preserve valid enablement and disablement behavior. Calling the changeset alone is insufficient. Do not weaken existing tests or change existing test contracts without explicit approval. Run mix q and focused isolated tests per repository policy; respect the existing feature UX/E2E and final validation gates. Read applicable AGENTS.md, docs/action-reuse.md, docs/services/engine.md, docs/services/channels.md, DESIGN.md, docs/bo-components.md and docs/testing-approach.md before implementation.\n",
+  "id": "zaq-h2i.3.23",
+  "labels": [],
+  "parent": "zaq-h2i.3",
+  "priority": 1,
+  "status": "open",
+  "title": "[zaq-h2i.3] [PR #970] Guard connector card enablement with file settings validation",
+  "type": "bug",
+  "updated_at": "2026-11-30T18:49:24Z"
+}
