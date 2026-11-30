@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-30T13:57:17Z",
+  "description": "PR20 fix head d1dbe9844 has full Elixir CI success and Chromium E2E success; new Firefox run 46430616363 job 141889078772 has 161 passed, 1 failed, 1 skipped. Case test/e2e/specs/streamed_updates.spec.js:78 widget Edit modal saves details and streamed preferences together and Cancel discards drafts times out at line 96 waiting for modal details summary after closing then Edit. Screenshot/error-context show card Edit button focused, no widget-config-modal in DOM. Trace close click call@9484 starts354019.905, Edit call@9488 starts354962.5, settings click call@9490 starts359645.679. Exact same widget case is in PR2 workspace ../zaq-feat-channel-file-settings, original UI owner commit3436106ad; PR5 a82 only edited native Mattermost creation earlier in same file. PR6 d1 changes only two ExUnit fixture setups, no production/E2E code. Current PR20 original head e8 Firefox had passed; do not infer exact race root without proving from trace. Logs /tmp/pr20-firefox-fix.log, screenshot/error-context/trace under /tmp/pr20-firefox-artifacts/test-results/streamed_updates-Connector-e901d--and-Cancel-discards-drafts-journeys-firefox/. Candidate is Cancel/Edit readiness boundary; preserve assertions, timeouts, settings semantics and owner boundaries. No parent code or existing E2E assertion was changed in PR6. See zaq-pi3.20 for resolved14 native fixture errors.",
+  "id": "zaq-h2i.3.22",
+  "labels": [],
+  "parent": "zaq-h2i.3",
+  "priority": 2,
+  "status": "open",
+  "title": "[PR2 CI] Investigate Firefox widget Cancel/Edit streamed-settings journey failure",
+  "type": "bug",
+  "updated_at": "2026-11-30T13:57:17Z"
+}
