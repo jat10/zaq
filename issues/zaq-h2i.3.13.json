@@ -1,7 +1,8 @@
 {
   "assignee": "",
   "blocked_by": [
-    "zaq-h2i.3.5"
+    "zaq-h2i.3.5",
+    "zaq-j9e"
   ],
   "blocks": [],
   "created": "2026-11-25T17:56:04Z",
@@ -19,5 +20,5 @@
   "status": "open",
   "title": "[zaq-h2i.3.13] Complete post-review coverage and final validation gates",
   "type": "task",
-  "updated_at": "2026-11-30T20:11:42Z"
+  "updated_at": "2026-11-30T20:15:00Z"
 }
