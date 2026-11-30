@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-11-30T13:26:04Z",
+  "description": "Current PR20 e8f67bbcc CI: native PostgreSQL coverage step fails 14 tests, all before actual download assertions. DeliveredFileControllerTest three setup failures: configured storage root priv/documents absent on clean runner. WidgetFileControllerTest eleven setup failures: WebWidget.Configuration.fetch returns infrastructure_not_started after other full-suite lifecycle tests. Keep real controllers, NodeRouter, runtime, source authorization and all existing assertions. Establish test-owned prerequisites using existing fixture/config/supervision APIs; no production fallback or test skips. E2E Chromium and Firefox pass; WebKit was abandoned without acquiring macos-15 runner (GitHub annotation cites capacity), causing aggregate QA failure. Retry failed browser leg without weakening matrix requirement. Action reuse: local-only fixture lifecycle correction, reuse real configured volume and host infrastructure child specs; no new Action or production operation. Reproduce absent volume and missing widget infrastructure, run focused/integration regression suites, mix q and final mix precommit, then publish PR20 fix and verify CI. Previous authorization to commit/push PR20 fixes persists; do not merge.",
+  "id": "zaq-pi3.20",
+  "labels": [],
+  "parent": "zaq-pi3",
+  "priority": 1,
+  "status": "open",
+  "title": "[PR20] Isolate delivered-file controller test prerequisites and recover abandoned browser CI",
+  "type": "bug",
+  "updated_at": "2026-11-30T13:26:04Z"
+}
