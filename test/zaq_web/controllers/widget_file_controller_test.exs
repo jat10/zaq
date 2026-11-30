@@ -16,6 +16,17 @@ defmodule ZaqWeb.WidgetFileControllerTest do
   alias Zaq.TestSupport.DiskConfigFixture
 
   setup do
+    if pid = Process.whereis(WebWidget.Supervisor) do
+      :ok = DynamicSupervisor.terminate_child(Zaq.Channels.BridgeSupervisor, pid)
+    end
+
+    {:ok, [infrastructure]} =
+      WebWidget.HostAdapter.infrastructure_child_specs(
+        pubsub_server: Zaq.PubSub,
+        scope: "/channels"
+      )
+
+    start_supervised!(infrastructure)
     Zaq.System.set_global_base_url("https://zaq.example.test")
     assert {:ok, _} = WebWidget.Configuration.fetch()
 
