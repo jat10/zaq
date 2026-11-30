@@ -49,11 +49,15 @@
     {
       "text": "Final validation observed: mix precommit formatting, strict Credo, and compile PASS; full stale suite 12,689/12,692 passed, all 386 properties and 48 doctests pass, 1 skipped, 167 excluded. Only 3 failures remain: the previously recorded local Office/DOCX conversion tests (zaq-n2e), absent from prior CI. No SMTP or status-edit failure remains. Exit 2; 463.4 seconds total; /tmp/zaq-pr19-three-precommit.log. Actual targeted suite 104/104 PASS and isolated status edit 1/1 PASS; mix q PASS. AST audit confirms only the two explicitly approved old assertion expressions changed; all other existing assertions retained. Proceeding with user-authorized commit/push, preserving hooks and validation settings.",
       "timestamp": "2026-11-30T10:22:06Z"
+    },
+    {
+      "text": "Committed and pushed as f07fa311b3b01e7549484d72e090b6f274bce7f1: test(channels): repair SMTP and Mattermost delivery tests. Includes approved status-edit fixture/expectation repair and SMTP owner zaq-h2i.3.21. Commit qf/message hooks and push format hook PASS; no hooks bypassed. origin/feat/delivery-execution verified at the new commit, working tree clean. Targeted 104 cases and isolated edit PASS; final full precommit only retains 3 local Office failures as recorded. PR CI will validate the pushed head. Leave issue in_progress pending merge/finalization.",
+      "timestamp": "2026-11-30T10:23:06Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[PR5 validation] Correct status-edit HTTP fixture confirmation identity",
   "type": "bug",
-  "updated_at": "2026-11-30T10:22:06Z"
+  "updated_at": "2026-11-30T10:23:06Z"
 }
