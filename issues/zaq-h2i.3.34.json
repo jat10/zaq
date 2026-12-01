@@ -13,11 +13,15 @@
     {
       "text": "Independent review completed against 734b6fa09 for all five fixes. Confirmed one persistence-safe local channel changeset with separate display projection and fresh pre-save facts; SMTP uses existing confidential snapshot boundary and cached form projection, with guarded event failures; widget carries one normalization result preserving create/update error order, locked updates and rollback; shared file enrichment preserves caller tags/filtering/messages; only unreachable limit clause removed. Resolver, heading and Storybook contract retained. Four added regression tests across three files; no existing test deletions or changed expectations. Implementation checks: mix q per issue; focused suites 182, 116 (1 property), 126 (3 properties), 132 (5 properties), 35 (5 properties), with overlaps. git diff --check passed. Final mix precommit running with 900000ms timeout; log /tmp/pr970-reuse-precommit.log. No E2E needed for behavior-preserving refactor; existing broader feature UX/E2E/coverage issues remain unchanged. No commits or pushes.",
       "timestamp": "2026-12-01T17:50:33Z"
+    },
+    {
+      "text": "Final precommit completed in 391.1s. Result: 12517/12524 passed (48/48 doctests, 370/370 properties, 12099/12106 tests), 1 skipped, 167 excluded; 7 failing tests. Strict Credo passed (1822 files, no issues), formatting/compilation gates passed. All seven failures concern unchanged document-conversion tests: image_dedup_crawler_test.exs expects missing .venv/bin/python3; office_markdown_test.exs, convert_document_to_markdown_test.exs, offline_conversion_contract_test.exs (PDF/XLSX/PPTX), and record_source_test.exs report missing Python conversion packages (markitdown/PDF dependency). Checked .venv/bin/python3 absent. Source changes remain confined to five cleanup fixes; all focused tests pass. Context Mode host tool response timed out at 300s despite requested 900000ms execution budget; underlying run continued and final result was collected from /tmp/pr970-reuse-precommit.log. Final gate is NOT green; keep this issue open for environment readiness and rerun, do not claim overall PR readiness. No installation/configuration changes made, no tests skipped/weakened, and no commits/pushes. Independent implementation review complete.",
+      "timestamp": "2026-12-01T17:56:52Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-h2i.3.34] Verify reuse fixes and final validation",
   "type": "task",
-  "updated_at": "2026-12-01T17:50:33Z"
+  "updated_at": "2026-12-01T17:56:52Z"
 }
