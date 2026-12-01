@@ -11,9 +11,15 @@
   "id": "zaq-n3o.2",
   "labels": [],
   "parent": "zaq-n3o",
+  "comments": [
+    {
+      "text": "2026-12-01 partial implementation under user authorization: provider-neutral Materialization.Stream worker and new property/lifecycle tests added while BO identity linkage remains held. Session is not copied; authenticated reference stays BEAM-only, factory/Enumerable stays provider-local, maximum accepted source chunk is 65536 bytes, one in-flight demand, owner monitoring and separate linked producer allow cancellation during blocked I/O, idle/operation timeout 30s. New focused tests pass (1 property + 4 tests); mix q found one new test nesting warning, being fixed. Issue remains open until handler integration/distributed/resource tests and validation complete. No whole-file limit or buffered fallback introduced.",
+      "timestamp": "2026-12-01T18:23:31Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o.2] Add bounded materialization stream lifecycle",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:19Z"
+  "updated_at": "2026-12-01T18:23:31Z"
 }
