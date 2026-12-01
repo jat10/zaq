@@ -15,11 +15,15 @@
     {
       "text": "Latest user instruction supersedes earlier People requirement: preserve existing admin/super_admin BO auth and BO chat source-bypass contract, with current persisted role and exact message/conversation authorization. No User-\u003ePerson association or People sign-in. Thin authenticated BO streaming route approved. People-portal path deferred; earlier People-based positive-path requirements are superseded.",
       "timestamp": "2026-12-01T18:26:37Z"
+    },
+    {
+      "text": "BO thin GET /bo/chat/attachments/:conversation/:message/:index is implemented under the unchanged browser/BO-node/auth pipeline. It constructs existing Command/Context and dispatches fixed confidential web_ingress; current Engine conversation/message authorization stays intact, source bypass aligns with existing BO ChatLive testing policy (no People mapping). Reuse: fixed confidential bo_session_status delegates to existing BOActor.current_user; not agent-exposed. BO uses existing BOSession.valid? against original signed-session nonce, freshly before first byte; request-private monotonic cache lasts at most1000ms and is cleared in after on all paths, avoiding per-64KiB descriptor reloads. Tests cover query bound, nonce rotation at boundary, process/cross-request isolation, missing/deleted/password-blocked users, admin without People, foreign/anonymous/message/index denial and old-route absence. Actual coordinated source matrix33 tests passed. Final package pin/UX/E2E/review gates remain.",
+      "timestamp": "2026-12-01T19:13:17Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o.6] Implement BO streaming downloads with approved transport",
   "type": "task",
-  "updated_at": "2026-12-01T18:26:37Z"
+  "updated_at": "2026-12-01T19:13:17Z"
 }
