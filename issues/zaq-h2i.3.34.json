@@ -18,11 +18,15 @@
     {
       "text": "Final precommit completed in 391.1s. Result: 12517/12524 passed (48/48 doctests, 370/370 properties, 12099/12106 tests), 1 skipped, 167 excluded; 7 failing tests. Strict Credo passed (1822 files, no issues), formatting/compilation gates passed. All seven failures concern unchanged document-conversion tests: image_dedup_crawler_test.exs expects missing .venv/bin/python3; office_markdown_test.exs, convert_document_to_markdown_test.exs, offline_conversion_contract_test.exs (PDF/XLSX/PPTX), and record_source_test.exs report missing Python conversion packages (markitdown/PDF dependency). Checked .venv/bin/python3 absent. Source changes remain confined to five cleanup fixes; all focused tests pass. Context Mode host tool response timed out at 300s despite requested 900000ms execution budget; underlying run continued and final result was collected from /tmp/pr970-reuse-precommit.log. Final gate is NOT green; keep this issue open for environment readiness and rerun, do not claim overall PR readiness. No installation/configuration changes made, no tests skipped/weakened, and no commits/pushes. Independent implementation review complete.",
       "timestamp": "2026-12-01T17:56:52Z"
+    },
+    {
+      "text": "Additional reviewer fix zaq-h2i.3.35 now implemented and locally validated: shared optional field selection retains persisted overrides after declaration removal, using existing clear-only control. mix q and 196 component/all-editor tests passed. New final precommit running with 900000ms execution budget; log /tmp/pr970-removed-limit-precommit.log and exit marker /tmp/pr970-removed-limit-precommit.exit. Existing Python-environment blockers may recur.",
+      "timestamp": "2026-12-01T18:17:25Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-h2i.3.34] Verify reuse fixes and final validation",
   "type": "task",
-  "updated_at": "2026-12-01T18:13:12Z"
+  "updated_at": "2026-12-01T18:17:25Z"
 }
