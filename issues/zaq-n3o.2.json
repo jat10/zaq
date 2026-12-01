@@ -19,11 +19,15 @@
     {
       "text": "Request-only implementation replaces experimental unwired GenServer. Actual signed disk handle -\u003e fixed confidential Storage action -\u003e file opened before metadata -\u003e IO.binread64KiB -\u003e private nonce ACK stream is tested with200000 binary bytes. Watchdogs monitor original owner+dispatcher and cancel nested RPC locally, without independent idle timers; HTTP read/first-byte and ACK deadlines remain30s. A31-second continuously active nested-transfer test passes, proving no accidental total-duration cap. Original proof expiry remains an authentication limit, not bypassed by LiveView renewal. New handler APIs preserve existing buffered materialize consumers (23 targeted tests passed at earlier integration). Final quality/failure/distributed durable checks pending.",
       "timestamp": "2026-12-01T19:13:19Z"
+    },
+    {
+      "text": "Implementation ready for independent review: experimental GenServer removed; request-scoped source process + small watchdog uses existing NodeRouter. Durable tests cover one ACK in flight, exact binary bytes/max64KiB, first-read cancellation, source/owner/dispatcher death, upstream TCP closure, actual remote-node loss, and continuously active nested transfer beyond31s. Source I/O/callbacks remain local. No independent nested idle watchdog, no total size/duration cap beyond original authentication lifetime. HTTP first-byte/read and source ACK deadlines30s. Buffered consumers preserved. Related tests pass; final coordinated quality/coverage/review gates tracked separately.",
+      "timestamp": "2026-12-01T19:52:37Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o.2] Add bounded materialization stream lifecycle",
   "type": "task",
-  "updated_at": "2026-12-01T19:13:19Z"
+  "updated_at": "2026-12-01T19:52:37Z"
 }
