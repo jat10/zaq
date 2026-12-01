@@ -4,6 +4,8 @@
   "blocks": [
     "zaq-h2i.3.30"
   ],
+  "closed_at": "2026-12-01T17:38:12Z",
+  "close_reason": "implemented and locally validated; independent review pending zaq-h2i.3.34; uncommitted",
   "created": "2026-12-01T17:33:00Z",
   "description": "PR #970 reuse-review cleanup at 734b6fa09. User authorizes working-tree implementation and Beadwork tracking only: no commit, push, merge, or external comments. Preserve existing test behavior; do not weaken assertions. Follow AGENTS.md and docs/WORKFLOW_AGENT.md, docs/action-reuse.md, docs/testing-approach.md, docs/code-quality.md and applicable service policies. Scope is behavior-preserving refactoring; existing unit/LiveView tests suffice for E2E exemption. No production defaults, boundaries or public behavior may change. Reject approaches requiring weaker tests, divergent state or unnecessary abstractions. Update this issue with exact verification and any blockers. Documentation: add/update API docs only if needed; no product contract change intended. Runtime dependencies and state ownership stay unchanged except consolidating existing projections; inspect selection/reload callbacks explicitly. No new agent-tool exposure or workflow Actions.\n\nProblem: ChannelsLive configuration_draft/3 builds a changeset and connection validation, then persist_modal_configuration/2 repeats them. Action reuse assessment: reuse ChannelConfig.changeset and current persistence owners, including ChannelConfigPersistence and Engine LiveUpdateSettings save_configuration through its existing NodeRouter/Action boundary. Local-only parameter and presentation helpers belong in ChannelsLive; no new business operation. Share validate/save preparation and build one persistence-safe BO base changeset per save, deriving display feedback separately. Preserve authoritative Engine validation, proposed capability checks, raw-token display versus encrypted persistence, omitted/blank token semantics, provider checks, base URL requirement, grouped transaction and revision locks. Do not persist a display changeset or allow cached errors to reject an otherwise authoritative valid write. Files: channels_live.ex and existing persistence helper only as required. Test plan before implementation: inspect channels_live_test.exs and ChannelConfigPersistence tests; add only missing meaningful cases for token preservation/encryption, failed-save draft retention and cached-vs-authoritative capability results. Run mix q and isolated affected tests. Existing validation/permission/error contracts and callback state must remain identical.",
   "id": "zaq-h2i.3.29",
@@ -16,8 +18,8 @@
     }
   ],
   "priority": 2,
-  "status": "in_progress",
+  "status": "closed",
   "title": "[zaq-h2i.3.29] Reuse channel save preparation",
   "type": "task",
-  "updated_at": "2026-12-01T17:38:10Z"
+  "updated_at": "2026-12-01T17:38:12Z"
 }
