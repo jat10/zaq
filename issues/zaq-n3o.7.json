@@ -3,7 +3,9 @@
   "blocked_by": [
     "zaq-n3o.6"
   ],
-  "blocks": [],
+  "blocks": [
+    "zaq-pi3.8"
+  ],
   "created": "2026-12-01T17:55:18Z",
   "description": "Functional specifications covered with associated files to edit/add:\nAfter widget package handoff and BO replacement, remove PR20 DeliveredFileController and WidgetFileController, their dedicated GET/OPTIONS routes, API-specific CORS/bearer reauthentication and obsolete download_url generation. Preserve package's generic widget bootstrap/session/socket routes and all existing unrelated downloads. Keep domain authorization, fixed WebBridge ingress and source retrieval. Reconcile uncommitted widget attachment work without overwriting it. Update safe descriptors to approved references/metadata and actual consumer contract. Any newly approved BO exception must be explicit, not hidden in cleanup.\n\nTests to add before implementation:\nProve old ZAQ file routes unavailable; approved replacement downloads work in both UIs and history; no source handles/credentials in descriptors; no old URL references; current auth denial/revocation behavior preserved. Exact test migration scope needs contract approval; never delete security coverage with controllers.\n\nBranches/paths validated:\nRoot/custom/scoped widget mount, BO sessions unaffected, fresh and restored messages, legacy metadata-only attachment unavailable state, package mismatch.\n\nMocking plan:\nReal transport integration, external provider edge only.\n\nDocumentations to update for both code and docs/ related content:\nUpdate PR20 owning service/integration docs and eventual PR description; replace superseded HTTP ownership claims, preserve architectural ownership.\n\nAction reuse assessment:\nRemove obsolete transport only; reuse WebBridge, Engine/source authorization and package mount macros. No replacement authorization implementation, provider downloader or automatic new Action exposure. Verify all consumers migrated before deleting APIs.\n\nExecution handoff: planning only; no application code, commits, pushes, releases or merges are authorized by creating these tickets. Work in the named repository, preserve existing work, and reread its AGENTS.md. ZAQ: docs/WORKFLOW_AGENT.md, docs/exec-plans/PLAN_STRATEGY.md, docs/action-reuse.md, docs/testing-approach.md, docs/documentation.md, docs/conventions.md, docs/code-quality.md and applicable channels/materialization/web-bridge/BO-auth guides. BO changes additionally require DESIGN.md and docs/bo-components.md. Widget: docs/adapter-contract.md, applicable Elixir guidelines, Serena initial instructions and core/frontend memories. Use Serena, Context Mode and bw; validate actual checkout/dependency pins. Read module responsibilities before edits. Immediate unit/integration/property tests precede implementation; new/substantially changed E2E waits for zaq-pi3.17 then zaq-pi3.18. Existing test behavior changes require explicit approval under ZAQ testing policy; never weaken security assertions. Follow each repository validation lifecycle. Missing provider/adapter capabilities must be discovered and tracked before consumers; do not invent unsupported APIs.",
   "id": "zaq-n3o.7",
@@ -13,5 +15,5 @@
   "status": "open",
   "title": "[zaq-n3o.7] Remove PR20 file API routes and integrate replacement transports",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:25Z"
+  "updated_at": "2026-12-01T17:56:26Z"
 }
