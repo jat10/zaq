@@ -9,9 +9,15 @@
   "id": "zaq-h2i.3.35",
   "labels": [],
   "parent": "zaq-h2i.3",
+  "comments": [
+    {
+      "text": "Confirmed reviewer reproduction: new component and real ChannelsLive tests both failed because clear controls were absent. Shared row selection now includes persisted optional fields alongside declared fields; existing FileSettings.limit default keeps undeclared rows read-only, and existing clear/undo serialization is reused. Stored values are computed once and retained separately from draft values. Both regression tests now pass, including exact 1.000001 MB restore value and both optional fields; editor saves unrelated name change and reload confirms override deletion. Existing assertions unchanged. Running quality and all three editor/component suites.",
+      "timestamp": "2026-12-01T18:15:39Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-h2i.3.35] Restore clearing of undeclared optional file limits",
   "type": "task",
-  "updated_at": "2026-12-01T18:13:13Z"
+  "updated_at": "2026-12-01T18:15:39Z"
 }
