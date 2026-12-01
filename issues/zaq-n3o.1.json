@@ -22,11 +22,15 @@
     {
       "text": "Superseding user decision 2026-12-01, verbatim via parent: \"exactly for the people path we will support that later but let us preserve the authentication path that already used in zaq for the admin and super admins bo chat is used to test zaq will be used through channels\". BO identity linkage is no longer required or held for this epic: no User-\u003ePerson schema/link/login changes. Preserve current admin/super_admin BO auth/chat source-bypass testing contract, current user/role revalidation and exact conversation/message authorization. Thin authenticated BO streaming route remains approved. Widget/channel Person grants remain enforced. People-portal path is deferred. Earlier People-required comments are superseded by this instruction. Existing approved test migration and separate human UX/E2E gates remain.",
       "timestamp": "2026-12-01T18:26:36Z"
+    },
+    {
+      "text": "Request-scoped topology selected for proof after user questioned GenServer: materialization streaming itself uses File.stream / synchronous Req into callback; existing HTTP request owns Runtime Session, an already-authorized command/context starts a source task through NodeRouter, and one private nonce-correlated acknowledgement follows each successful HTTP chunk. A tiny local watchdog per active routed source monitors original HTTP owner and initiating dispatch task so nested remote RPC work cannot outlive them. No reusable remote stream registry/read server/GenServer is required for request-only downloads. Existing unwired manager groundwork is being assessed/replaced while retaining lifecycle tests. Source authorization is current Engine message + refreshed source grants at download start (existing contract); widget/BO session validity is rechecked per chunk. No claim of instantaneous source-ACL revocation during an already-authorized transfer; next requests always reload source authorization. No per-64KiB remote Drive ACL polling.",
+      "timestamp": "2026-12-01T18:34:39Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.1] Agree streaming download, browser authentication and BO transport contracts",
   "type": "task",
-  "updated_at": "2026-12-01T18:26:36Z"
+  "updated_at": "2026-12-01T18:34:39Z"
 }
