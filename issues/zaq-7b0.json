@@ -14,11 +14,15 @@
     {
       "text": "Implementation progress: existing IngestionFileBrowserHeader, IngestionComponents wrapper, ModalShare, ingestion_live template/handlers extended in place. Bulk targets are files only, frozen by path/id/provider/config; each confirm re-reads effective permissions and unions same-principal direct rights. Public is additive, direct+inherited public coexistence preserved; incomplete/unrepresentable lists fail closed. Per-target errors remain visible; only failures stay selected/in the modal for retry. Single modal state resets when reopening single-file/folder/provider-managed views. No backend or router changes. Validation: original regression suite 236 passed. Expanded focused suite reports 251 passed (250 tests + one bounded property, includes persisted projection integration); Context Mode wrapper reported timeout after successful test output, checking clean process exit separately. mix q passes (format/hooks/Credo/docs/compile). Full existing npm E2E suite bootstrapped and running. New browser E2E authoring remains unnecessary: same-route modal semantics covered through LiveView plus real Channels/Storage/projection boundaries. No existing test behavioral expectations changed.",
       "timestamp": "2026-12-01T23:42:07Z"
+    },
+    {
+      "text": "Final diff self-review: no route/page/controller/LiveView added; lib/zaq_web/router.ex has no diff. Changed production scope is the existing IngestionLive, its template/component facade and existing DS toolbar/modal only. Existing sharing target/right handlers and source read/prepare/dispatch helpers are reused; no service/API/Action changes. Updated existing Storybook previews with single/bulk variations, and the ingestion service guide with additive semantics, retry behavior and existing concurrent-edit limitation. Chromium inspection on /bo/ingestion -\u003e knowledge folder -\u003e selection -\u003e existing share modal succeeded; local screenshot /tmp/zaq-7b0-bulk-modal.png. Focused suite rerun exits 0: 251 passed (250 tests + one rights preservation/idempotency property). Final mix q passes; git diff --check passes. Full existing E2E still running with no failed cases so far. Coverage phase is not entered: repository workflow requires PR review approval first; no PR/Git mutations are authorized. Leave this issue in_progress pending review/merge under Phase 7.",
+      "timestamp": "2026-12-01T23:46:53Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-01T23:42:07Z"
+  "updated_at": "2026-12-01T23:46:53Z"
 }
