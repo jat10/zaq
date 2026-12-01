@@ -22,11 +22,15 @@
     {
       "text": "E2E execution limit: full npm run test bootstrapped and progressed through 425/591 listed results with no failing tests. All existing ingestion journeys passed on Firefox/WebKit/Chromium before interruption, but the full run did not complete (Context Mode MCP transport timeout after 300s; subprocess execution limit ended the run later). Do not treat the full suite as passing. Running a scoped clean-exit pass of existing ingestion.spec.js, knowledge_ops_lead.spec.js and multilingual_ingestion.spec.js on all three browser projects, then the final precommit gate. No tests/expectations/retries were modified to work around this tooling limit.",
       "timestamp": "2026-12-01T23:55:24Z"
+    },
+    {
+      "text": "Existing ingestion E2E clean-exit validation passes: ingestion.spec.js, knowledge_ops_lead.spec.js and multilingual_ingestion.spec.js on Firefox/WebKit/Chromium, 21 passed and 3 pre-existing skips, exit 0. Storybook source compile check passes with modal variations [:default, :bulk]. Full 591-case suite remains incomplete due execution/transport time limits; 425 listed results without failures before interruption. Final mix precommit is running with the required 900000 ms execution timeout; results/exit captured under /tmp/zaq-7b0-precommit.*.",
+      "timestamp": "2026-12-01T23:56:22Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-01T23:55:24Z"
+  "updated_at": "2026-12-01T23:56:22Z"
 }
