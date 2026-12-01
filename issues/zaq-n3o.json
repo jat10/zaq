@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-01T17:54:56Z",
+  "description": "Coordinating epic requested 2026-12-01. Supersedes PR20-era ZAQ-owned HTTP file API ownership in zaq-pi3.13/.15/.16 and ww-m45, without changing Agent selection or non-web delivery. Remove PR20 dedicated ZAQ file controllers/routes after replacement; reuse WebBridge, current Engine message access, source authorization, signed identity and Materialization. User permits widget-scoped authenticated HTTP to avoid chat WebSocket contention and requires true source-to-browser streaming. HTTP scope is not an authentication boundary. BO transport/native-save authentication, bounds, midstream revocation and distributed stream ownership require explicit decisions before implementation. No full-file read/base64 or browser blob() accepted as end-to-end streaming. Companion widget epic and issue map added below. Existing consolidated gates zaq-pi3.17/.18/.9/.10 remain authoritative; no duplicate E2E or approval gate. Execution handoff: planning only; no application code, commits, pushes, releases or merges are authorized by creating these tickets. Work in the named repository, preserve existing work, and reread its AGENTS.md. ZAQ: docs/WORKFLOW_AGENT.md, docs/exec-plans/PLAN_STRATEGY.md, docs/action-reuse.md, docs/testing-approach.md, docs/documentation.md, docs/conventions.md, docs/code-quality.md and applicable channels/materialization/web-bridge/BO-auth guides. BO changes additionally require DESIGN.md and docs/bo-components.md. Widget: docs/adapter-contract.md, applicable Elixir guidelines, Serena initial instructions and core/frontend memories. Use Serena, Context Mode and bw; validate actual checkout/dependency pins. Read module responsibilities before edits. Immediate unit/integration/property tests precede implementation; new/substantially changed E2E waits for zaq-pi3.17 then zaq-pi3.18. Existing test behavior changes require explicit approval under ZAQ testing policy; never weaken security assertions. Follow each repository validation lifecycle. Missing provider/adapter capabilities must be discovered and tracked before consumers; do not invent unsupported APIs.",
+  "id": "zaq-n3o",
+  "labels": [],
+  "priority": 1,
+  "status": "open",
+  "title": "Stream authorized attachment downloads through shared WebBridge and widget transport",
+  "type": "epic",
+  "updated_at": "2026-12-01T17:54:56Z"
+}
