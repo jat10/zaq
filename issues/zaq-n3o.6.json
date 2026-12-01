@@ -3,7 +3,9 @@
   "blocked_by": [
     "zaq-n3o.5"
   ],
-  "blocks": [],
+  "blocks": [
+    "zaq-n3o.7"
+  ],
   "created": "2026-12-01T17:55:15Z",
   "description": "Functional specifications covered with associated files to edit/add:\nImplement only the BO option explicitly approved in the contract task. Touch existing BO chat/conversation-detail components, BridgeClient, hooks and allowed transport owner. Remove reliance on delivered-files URL once replacement works. BO identity stays current BO session/user; never authenticate it as a widget visitor. Preserve confidential Event/NodeRouter routing and exact message/source authorization. If no-endpoint + native browser stream remains unresolved, keep blocked rather than building a buffered workaround. Existing DownloadFile hooks are text-oriented; binary streaming requires the approved contract.\n\nTests to add before implementation:\nImmediate LiveView/component/transport tests for exact binary bytes, current actor, inaccessible history/message, revoked source, missing identity, safe filename, stream cleanup and chat responsiveness. Migrate existing controller expectations only after recorded explicit approval. E2E deferred to zaq-pi3.18.\n\nBranches/paths validated:\nBO chat and conversation detail/history; success, denied/unavailable, cancelled/interrupted and concurrent chat; approved browser matrix.\n\nMocking plan:\nReal internal boundaries, external source edge only; isolated files/users/config.\n\nDocumentations to update for both code and docs/ related content:\ndocs/services/web-bridge.md and BO component docs only where behavior changes; follow DESIGN.md and documentation policy.\n\nAction reuse assessment:\nReuse BridgeClient, confidential Channels domain events, DeliveredAttachments and existing UI patterns; extend browser hook only if its contract fits. Current BOActor/source policy remains sole authority. Local transport work is not a new Action.\n\nExecution handoff: planning only; no application code, commits, pushes, releases or merges are authorized by creating these tickets. Work in the named repository, preserve existing work, and reread its AGENTS.md. ZAQ: docs/WORKFLOW_AGENT.md, docs/exec-plans/PLAN_STRATEGY.md, docs/action-reuse.md, docs/testing-approach.md, docs/documentation.md, docs/conventions.md, docs/code-quality.md and applicable channels/materialization/web-bridge/BO-auth guides. BO changes additionally require DESIGN.md and docs/bo-components.md. Widget: docs/adapter-contract.md, applicable Elixir guidelines, Serena initial instructions and core/frontend memories. Use Serena, Context Mode and bw; validate actual checkout/dependency pins. Read module responsibilities before edits. Immediate unit/integration/property tests precede implementation; new/substantially changed E2E waits for zaq-pi3.17 then zaq-pi3.18. Existing test behavior changes require explicit approval under ZAQ testing policy; never weaken security assertions. Follow each repository validation lifecycle. Missing provider/adapter capabilities must be discovered and tracked before consumers; do not invent unsupported APIs.",
   "id": "zaq-n3o.6",
@@ -13,5 +15,5 @@
   "status": "open",
   "title": "[zaq-n3o.6] Implement BO streaming downloads with approved transport",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:23Z"
+  "updated_at": "2026-12-01T17:56:25Z"
 }
