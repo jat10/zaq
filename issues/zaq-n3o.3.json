@@ -9,7 +9,7 @@
   "parent": "zaq-n3o",
   "priority": 1,
   "status": "open",
-  "title": "Implement incremental disk and Google Drive source acquisition",
+  "title": "[zaq-n3o.3] Implement incremental disk and Google Drive source acquisition",
   "type": "task",
-  "updated_at": "2026-12-01T17:55:06Z"
+  "updated_at": "2026-12-01T17:55:07Z"
 }
