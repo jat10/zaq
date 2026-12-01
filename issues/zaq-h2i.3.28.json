@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-01T08:08:02Z",
+  "description": "User explicitly requested a temporary local SMTP capability declaration for manual testing. Set max_attachment_bytes value to 1000000 and configurable to false; preserve all other declarations. Action reuse: local-only adjustment to existing EmailBridge.capability_snapshot/1 declaration; no new operation, Action or persistence path. Verify diff/quality checks. Revert this temporary declaration after the user completes BO verification; do not commit or push it.",
+  "id": "zaq-h2i.3.28",
+  "labels": [],
+  "parent": "zaq-h2i.3",
+  "priority": 3,
+  "status": "open",
+  "title": "[PR #970] Temporarily fix SMTP file-size limit for manual BO verification",
+  "type": "task",
+  "updated_at": "2026-12-01T08:08:02Z"
+}
