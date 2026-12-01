@@ -12,9 +12,15 @@
   "id": "zaq-n3o.3",
   "labels": [],
   "parent": "zaq-n3o",
+  "comments": [
+    {
+      "text": "Disk and Drive streaming integrated through existing verified Materialization handlers, fixed confidential Storage/Channels actions and current source/provenance authorization. Disk opens before metadata, IO.binread64KiB, automatic fd close. Drive goes through existing config/credential lease/Catalog authorized download/export action; no direct token downloader or buffered fallback. Actual Catalog/provider integration tests cover binary, empty export representation, absent MIME fallback. Provider source at ../jido_connect-zaq-streaming is local/uncommitted; immutable compatible provider release/pin remains zaq-n3o.8 gate.",
+      "timestamp": "2026-12-01T19:52:40Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o.3] Implement incremental disk and Google Drive source acquisition",
   "type": "task",
-  "updated_at": "2026-12-01T18:15:10Z"
+  "updated_at": "2026-12-01T19:52:40Z"
 }
