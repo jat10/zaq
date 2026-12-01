@@ -10,11 +10,15 @@
     {
       "text": "Planning validation 2026-12-01: all seven child titles and six required planning sections verified; local dependency edges are reciprocal and inspected graph is acyclic. Only zaq-n3o.1 is an unblocked local implementation-plan root. Companion ww-0cz has four children; only ww-0cz.1 is ready for coordination/inventory, and cannot close before ZAQ approved contract plus bridge evidence. Remote handoffs require manual verification, not assumed cross-store automation. Existing acceptance -\u003e UX -\u003e E2E -\u003e review -\u003e coverage gates remain open. During zaq-n3o.7 reconcile zaq-pi3.13/.15/.16 and ww-m45 against replacement evidence so superseded HTTP requirements do not remain contradictory acceptance blockers; do not mark unverified work complete. Tracker-only update: no application code changed or tests run.",
       "timestamp": "2026-12-01T17:57:30Z"
+    },
+    {
+      "text": "User-requested reuse-review rerun completed after fixes, on ZAQ working changes versus d1dbe9844 and widget prepared worktree versus42b7ef7 (prior attachment UI work distinguished; PR base f07fa311 separate). Introduced drift fixed: BO command/context/Event construction now reuses BridgeClient.dispatch_command; provider stream Event construction now extends existing Channels.Events standardized builder/router. Actual callers and tests reviewed through input/auth/normalization/source IO/result/presentation. No remaining actionable introduced reuse finding. Retained thin BO and widget POST routes have approved distinct auth boundaries; existing FileController is buffered ingestion/preview, People resource path has deferred People authority, backend widget disconnect has backend signing authority. No forced consolidation across these. Shared package Download.stream reused by BO/widget; Runtime/Protocol/WebBridge/Engine/source/catalog/materialization owners preserved. Detailed review/repro/file map at /tmp/zaq-stream-implementation-handoff.md. Independent parent review still pending; no human UX/E2E or release gate self-approved.",
+      "timestamp": "2026-12-01T19:57:08Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o] Stream authorized attachment downloads through shared WebBridge and widget transport",
   "type": "epic",
-  "updated_at": "2026-12-01T17:57:30Z"
+  "updated_at": "2026-12-01T19:57:08Z"
 }
