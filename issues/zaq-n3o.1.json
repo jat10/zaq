@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Jad",
   "blocked_by": [],
   "blocks": [
     "zaq-n3o.2"
@@ -10,8 +10,8 @@
   "labels": [],
   "parent": "zaq-n3o",
   "priority": 1,
-  "status": "open",
+  "status": "in_progress",
   "title": "[zaq-n3o.1] Agree streaming download, browser authentication and BO transport contracts",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:31Z"
+  "updated_at": "2026-12-01T18:14:05Z"
 }
