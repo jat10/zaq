@@ -23,11 +23,15 @@
     {
       "text": "Implementation ready for independent review: experimental GenServer removed; request-scoped source process + small watchdog uses existing NodeRouter. Durable tests cover one ACK in flight, exact binary bytes/max64KiB, first-read cancellation, source/owner/dispatcher death, upstream TCP closure, actual remote-node loss, and continuously active nested transfer beyond31s. Source I/O/callbacks remain local. No independent nested idle watchdog, no total size/duration cap beyond original authentication lifetime. HTTP first-byte/read and source ACK deadlines30s. Buffered consumers preserved. Related tests pass; final coordinated quality/coverage/review gates tracked separately.",
       "timestamp": "2026-12-01T19:52:37Z"
+    },
+    {
+      "text": "Independent review follow-up 2026-12-02: parent observed distributed suite4/5 at seed161016, first source-start assert missed implicit ExUnit100ms deadline with empty mailbox. Original seed rerun before edit passed5/5; temporary fresh-peer timing probe measured local419us/remote2421us, so scheduling/cold-loader root cause is NOT proven. Small test-only repair adds explicit bounded2000ms positive lifecycle receives; byte/node/reference/result/termination assertions unchanged and negative30ms no-second-chunk/backpressure check unchanged. After fix seed161016 and seed920454 each pass5/5. Formatting0, strict Credo0 scanning1885 files/no issues. No product code or dependency toggle; test/build window returned to parent for independent rerun and override restoration. Logs /tmp/zaq-stream-distributed-seed161016-{before,after}.log and /tmp/zaq-stream-distributed-seed920454-after.log. Stale zaq-n3o.4 description super_admin-only sentence corrected to existing admitted BO Auth/BOSession/chat-bypass policy with exact message authorization and no People association.",
+      "timestamp": "2026-12-01T22:08:32Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.2] Add bounded materialization stream lifecycle",
   "type": "task",
-  "updated_at": "2026-12-01T19:52:38Z"
+  "updated_at": "2026-12-01T22:08:32Z"
 }
