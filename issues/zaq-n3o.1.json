@@ -9,9 +9,15 @@
   "id": "zaq-n3o.1",
   "labels": [],
   "parent": "zaq-n3o",
+  "comments": [
+    {
+      "text": "2026-12-01 implementation discovery: widget native streaming can reuse current identity proof + page_id in same-origin POST body under existing widget-scoped Session/CSRF pipeline. Runtime.authenticate creates a fresh HTTP-request-owned Session; same-page BindingStore.claim is reusable, Session.valid? rechecks owner/runtime/expiry/binding. Prefer this over a new grant store. Widget transport must invoke existing Runtime.dispatch -\u003e Protocol shared constructor -\u003e sink_mfa -\u003e WebBridge, keeping bytes out of PubSub. BO transport and existing test behavior migrations remain pending explicit human decisions via parent. No production/test behavior edits performed. Drive dependency currently has only whole-body Req.get download/export and complete file_content catalog result; compatible provider streaming operation is a prerequisite. Disk File.read also buffers today; Storage must own incremental acquisition.",
+      "timestamp": "2026-12-01T18:14:07Z"
+    }
+  ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.1] Agree streaming download, browser authentication and BO transport contracts",
   "type": "task",
-  "updated_at": "2026-12-01T18:14:05Z"
+  "updated_at": "2026-12-01T18:14:07Z"
 }
