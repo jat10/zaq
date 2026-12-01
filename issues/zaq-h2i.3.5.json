@@ -35,11 +35,15 @@
     {
       "text": "Keep consolidated new-feature E2E authoring blocked on .3.4. Pending scope includes invalid/unavailable-file Disable with normal runtime shutdown/error feedback; Clear -\u003e uncheck -\u003e unrelated change -\u003e Save must preserve original override and reject if still invalid, plus Clear/Save/removal and Clear/Cancel retention across widget/channel/SMTP (SMTP discards via reselect). Immediate lasting LiveView/component/Engine regressions pass; existing channel/streamed journeys pass 15/15 in three browsers. No new browser specs authored.",
       "timestamp": "2026-11-30T21:22:46Z"
+    },
+    {
+      "text": "Additional pending scenario from PR #970 reviewer recovery finding, tracked zaq-h2i.3.35: persist optional max_upload_request_bytes/max_attachment_bytes_per_message override, remove adapter declaration while files remain supported, reopen editor, expose clear-only control, clear and save with unrelated edit, reload verifies deletion and unrelated edit. Component and ChannelsLive regression coverage added now; no new E2E authored and existing human UX approval prerequisite remains unchanged.",
+      "timestamp": "2026-12-01T18:15:41Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-h2i.3.5] Validate approved consolidated file settings browser journeys",
   "type": "task",
-  "updated_at": "2026-11-30T21:22:46Z"
+  "updated_at": "2026-12-01T18:15:41Z"
 }
