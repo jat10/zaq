@@ -11,9 +11,15 @@
   "id": "zaq-n3o.8",
   "labels": [],
   "parent": "zaq-n3o",
+  "comments": [
+    {
+      "text": "Source checkout prepared at ../jido_connect-zaq-streaming, branch zaq-n3o-streaming, exact base 3aed2974424b1fcdbc6753a5a4fbdd940d942afc, cloned locally from installed dependency without editing deps. Read root and Drive AGENTS.md plus CONTRIBUTING.md. bw prime there reports tracker uninitialized; using authoritative ZAQ zaq-n3o.8 rather than initializing a new store. Core Catalog runtime passes trusted Context.metadata through to existing authorized handler, so minimal extension can be optional host-only file-content sink metadata in existing download/export handlers. No new browser/model input or new credential pipeline. Req docs explicitly say into:self does not backpressure and recommend into:function; implementation will use synchronous into callback with bounded acknowledged sink, no mailbox-only streaming.",
+      "timestamp": "2026-12-01T18:24:27Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o] Add provider-owned incremental Drive download and export operation",
   "type": "task",
-  "updated_at": "2026-12-01T18:15:12Z"
+  "updated_at": "2026-12-01T18:24:27Z"
 }
