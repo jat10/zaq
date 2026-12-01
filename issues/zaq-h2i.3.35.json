@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-01T18:13:09Z",
+  "description": "PR #970 unresolved reviewer finding https://github.com/www-zaq-ai/zaq/pull/970#discussion_r4757337252. A stored optional max_upload_request_bytes or max_attachment_bytes_per_message override becomes impossible to clear when its adapter declaration disappears: FileDeliverySettings.fields/1 filters the row out and persistence correctly rejects the retained override. Fix the shared component row selection to retain optional fields with persisted overrides, reusing the existing read-only/unresolved rendering and Clear stored override checkbox. Do not render an editable numeric input for absent declarations. Keep stored values distinct from drafts so clearing, undo and failed validation retain the recovery control until persistence succeeds. No new event or operation required.\nAction reuse assessment: local-only presentation correction in FileDeliverySettings; reuse FileSettings.form_values/1, limit/2 (absent is fixed/unresolved), existing clear serialization, form merge and authoritative persistence validation. Existing channel, SMTP and widget editors already pass stored_settings. No new Actions or cross-service calls, no relaxation of validation. All existing test expectations remain unchanged.\nBefore implementation add component coverage for both optional fields with declaration absent, persisted values and blank draft, clear-only rendering, exact restoration values and no row without stored value. Add ChannelsLive regression creating a valid override, removing its declaration while files remain supported, clearing through the real editor with an unrelated name change, saving and reopening to verify key deletion and name persistence. First run tests red against current component, then green. Run mix q and focused component + three editor suites; final precommit via .34, respecting known missing Python environment failures. Existing feature E2E authorization gate remains separate; no new E2E authoring. No documentation contract change; no styling or new component needed. No commits, pushes, thread resolution or external comments authorized.",
+  "id": "zaq-h2i.3.35",
+  "labels": [],
+  "parent": "zaq-h2i.3",
+  "priority": 2,
+  "status": "open",
+  "title": "[zaq-h2i.3] Restore clearing of undeclared optional file limits",
+  "type": "task",
+  "updated_at": "2026-12-01T18:13:09Z"
+}
