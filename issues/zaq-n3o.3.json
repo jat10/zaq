@@ -1,7 +1,8 @@
 {
   "assignee": "",
   "blocked_by": [
-    "zaq-n3o.2"
+    "zaq-n3o.2",
+    "zaq-n3o.8"
   ],
   "blocks": [
     "zaq-n3o.4"
@@ -15,5 +16,5 @@
   "status": "open",
   "title": "[zaq-n3o.3] Implement incremental disk and Google Drive source acquisition",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:20Z"
+  "updated_at": "2026-12-01T18:15:10Z"
 }
