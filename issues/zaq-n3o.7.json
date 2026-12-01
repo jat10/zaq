@@ -9,7 +9,7 @@
   "parent": "zaq-n3o",
   "priority": 1,
   "status": "open",
-  "title": "Remove PR20 file API routes and integrate replacement transports",
+  "title": "[zaq-n3o.7] Remove PR20 file API routes and integrate replacement transports",
   "type": "task",
-  "updated_at": "2026-12-01T17:55:18Z"
+  "updated_at": "2026-12-01T17:55:20Z"
 }
