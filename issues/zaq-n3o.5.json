@@ -3,7 +3,9 @@
   "blocked_by": [
     "zaq-n3o.4"
   ],
-  "blocks": [],
+  "blocks": [
+    "zaq-n3o.6"
+  ],
   "created": "2026-12-01T17:55:12Z",
   "description": "Functional specifications covered with associated files to edit/add:\nLocal cross-repository gate. Depends on ZAQ stream bridge and the companion widget release-readiness task. Before closing, verify exact widget revision/worktree, shared protocol compatibility, browser auth/save behavior, and source-to-browser incremental transfer. This gate must remain open until the linked ww task has evidence; no automatic cross-store dependency is assumed. Publication/pin requires appropriate explicit authorization; never edit ignored deps or claim unshipped package support.\n\nTests to add before implementation:\nRun real-package integration tests with agreed safe local dependency setup; verify request identity, download ownership, cancellation and continued messaging. Coordinate test expectations already approved in contract.\n\nBranches/paths validated:\nPublished pin or explicitly approved local development dependency; mounted/root/custom widget scopes; incompatible package rejection.\n\nMocking plan:\nReal package and ZAQ boundaries; external provider edge only.\n\nDocumentations to update for both code and docs/ related content:\nRecord counterpart ID, revision and evidence here; update integration guide when dependency is actually adopted.\n\nAction reuse assessment:\nReuse existing package dependency/build/host adapter hooks; no second widget endpoint or transport invented in ZAQ. Verification gate only.\n\nExecution handoff: planning only; no application code, commits, pushes, releases or merges are authorized by creating these tickets. Work in the named repository, preserve existing work, and reread its AGENTS.md. ZAQ: docs/WORKFLOW_AGENT.md, docs/exec-plans/PLAN_STRATEGY.md, docs/action-reuse.md, docs/testing-approach.md, docs/documentation.md, docs/conventions.md, docs/code-quality.md and applicable channels/materialization/web-bridge/BO-auth guides. BO changes additionally require DESIGN.md and docs/bo-components.md. Widget: docs/adapter-contract.md, applicable Elixir guidelines, Serena initial instructions and core/frontend memories. Use Serena, Context Mode and bw; validate actual checkout/dependency pins. Read module responsibilities before edits. Immediate unit/integration/property tests precede implementation; new/substantially changed E2E waits for zaq-pi3.17 then zaq-pi3.18. Existing test behavior changes require explicit approval under ZAQ testing policy; never weaken security assertions. Follow each repository validation lifecycle. Missing provider/adapter capabilities must be discovered and tracked before consumers; do not invent unsupported APIs.",
   "id": "zaq-n3o.5",
@@ -13,5 +15,5 @@
   "status": "open",
   "title": "[zaq-n3o.5] Verify widget streaming package handoff",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:22Z"
+  "updated_at": "2026-12-01T17:56:23Z"
 }
