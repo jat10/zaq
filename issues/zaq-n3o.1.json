@@ -18,11 +18,15 @@
     {
       "text": "User approval 2026-12-01 (reported verbatim by parent): BO: \"Allow a thin authenticated BO streaming route by make sure the authentication is through people access if user that has no people entry would not able to use it\". Require trusted BO User -\u003e People mapping plus current Person source grants; missing Person denies including super_admin, no skip_permissions or inferred email mapping. Test migration: \"Approve this test migration; preserve security coverage\". Approval covers old ZAQ controller/route/URL and widget no-file-route assertions -\u003e old-route absence and equivalent POST auth/revocation/binary/isolation tests, plus BO missing-Person/grant/admin regressions. Existing human UX/E2E approval remains pending. Implement native widget POST with current token/page_id, request-owned Runtime session and existing CSRF pipeline; no tokens/source handles in URLs or PubSub bytes.",
       "timestamp": "2026-12-01T18:15:53Z"
+    },
+    {
+      "text": "Superseding user decision 2026-12-01, verbatim via parent: \"exactly for the people path we will support that later but let us preserve the authentication path that already used in zaq for the admin and super admins bo chat is used to test zaq will be used through channels\". BO identity linkage is no longer required or held for this epic: no User-\u003ePerson schema/link/login changes. Preserve current admin/super_admin BO auth/chat source-bypass testing contract, current user/role revalidation and exact conversation/message authorization. Thin authenticated BO streaming route remains approved. Widget/channel Person grants remain enforced. People-portal path is deferred. Earlier People-required comments are superseded by this instruction. Existing approved test migration and separate human UX/E2E gates remain.",
+      "timestamp": "2026-12-01T18:26:36Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.1] Agree streaming download, browser authentication and BO transport contracts",
   "type": "task",
-  "updated_at": "2026-12-01T18:15:53Z"
+  "updated_at": "2026-12-01T18:26:36Z"
 }
