@@ -26,11 +26,15 @@
     {
       "text": "Request-scoped topology selected for proof after user questioned GenServer: materialization streaming itself uses File.stream / synchronous Req into callback; existing HTTP request owns Runtime Session, an already-authorized command/context starts a source task through NodeRouter, and one private nonce-correlated acknowledgement follows each successful HTTP chunk. A tiny local watchdog per active routed source monitors original HTTP owner and initiating dispatch task so nested remote RPC work cannot outlive them. No reusable remote stream registry/read server/GenServer is required for request-only downloads. Existing unwired manager groundwork is being assessed/replaced while retaining lifecycle tests. Source authorization is current Engine message + refreshed source grants at download start (existing contract); widget/BO session validity is rechecked per chunk. No claim of instantaneous source-ACL revocation during an already-authorized transfer; next requests always reload source authorization. No per-64KiB remote Drive ACL polling.",
       "timestamp": "2026-12-01T18:34:39Z"
+    },
+    {
+      "text": "All previously pending BO/browser/test decisions are resolved by latest user instructions. Reproducible request-only topology spike passes 5 tests at /tmp/zaq-stream-request-probe.exs with actual NodeRouter same-node and peer RPC execution; explicit cancel, owner death, source failure, bounded ACK flow, dispatch-task death during remote HTTP first-byte wait and actual upstream socket closure. Production will use fixed domain actions rather than spike-only legacy invoke fixture. Provider HTTP/1 streaming callback tests also pass; parent identified Finch HTTP/2 mailbox push, so constrain per-request streaming connection to HTTP/1 (no global option mutation) and verify. Existing source authorization occurs before each download; live session checks occur per chunk, with no claim of instantaneous source-ACL revocation after authorization. No size cap selected or imposed. New E2E remains behind existing human UX gate.",
+      "timestamp": "2026-12-01T18:36:33Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.1] Agree streaming download, browser authentication and BO transport contracts",
   "type": "task",
-  "updated_at": "2026-12-01T18:34:39Z"
+  "updated_at": "2026-12-01T18:36:33Z"
 }
