@@ -14,11 +14,15 @@
     {
       "text": "User-requested reuse-review rerun completed after fixes, on ZAQ working changes versus d1dbe9844 and widget prepared worktree versus42b7ef7 (prior attachment UI work distinguished; PR base f07fa311 separate). Introduced drift fixed: BO command/context/Event construction now reuses BridgeClient.dispatch_command; provider stream Event construction now extends existing Channels.Events standardized builder/router. Actual callers and tests reviewed through input/auth/normalization/source IO/result/presentation. No remaining actionable introduced reuse finding. Retained thin BO and widget POST routes have approved distinct auth boundaries; existing FileController is buffered ingestion/preview, People resource path has deferred People authority, backend widget disconnect has backend signing authority. No forced consolidation across these. Shared package Download.stream reused by BO/widget; Runtime/Protocol/WebBridge/Engine/source/catalog/materialization owners preserved. Detailed review/repro/file map at /tmp/zaq-stream-implementation-handoff.md. Independent parent review still pending; no human UX/E2E or release gate self-approved.",
       "timestamp": "2026-12-01T19:57:08Z"
+    },
+    {
+      "text": "Final implementation handoff/code freeze: coordinated canonical-path ZAQ mix precommit completed exit2:12770/12773 passed (48/48 doctests,394/394 properties,12328/12331 tests),1 skipped,172 excluded. Exactly3 unchanged Office conversion tests fail because installed DocxConverter rejects existing DOCX fixture; no stream/auth failures. mix q passed. Widget full suite372/376 with same4 unchanged summary-assertion failures reproduced on base42b7ef7; precommit blocked by existing ww-e4z VerifiedProfile warnings. Provider9 targeted host-env tests pass; owned CI dependency-lock gate remains. Original widget/Drive dependency specs restored verbatim; mix.exs and mix.lock have no diff, no machine-local path deps retained. Existing pins lack new stream APIs, so immutable coordinated release/pin gate remains open. Final detailed source/reuse/tests/limits at /tmp/zaq-stream-implementation-handoff.md; frozen state /tmp/zaq-stream-review-state.json; repro helper/snapshot /tmp/zaq-stream-local-deps.py and /tmp/zaq-stream-dependency-overrides.json. Parent independent review pending; human UX/E2E/release/coverage gates not self-approved. No commits/push/publication/merge.",
+      "timestamp": "2026-12-01T20:00:30Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o] Stream authorized attachment downloads through shared WebBridge and widget transport",
   "type": "epic",
-  "updated_at": "2026-12-01T19:57:08Z"
+  "updated_at": "2026-12-01T20:00:30Z"
 }
