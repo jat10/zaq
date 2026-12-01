@@ -22,11 +22,15 @@
     {
       "text": "Additional reviewer fix zaq-h2i.3.35 now implemented and locally validated: shared optional field selection retains persisted overrides after declaration removal, using existing clear-only control. mix q and 196 component/all-editor tests passed. New final precommit running with 900000ms execution budget; log /tmp/pr970-removed-limit-precommit.log and exit marker /tmp/pr970-removed-limit-precommit.exit. Existing Python-environment blockers may recur.",
       "timestamp": "2026-12-01T18:17:25Z"
+    },
+    {
+      "text": "Final rerun after zaq-h2i.3.35 completed with exit 2 in 429.5s: 12519/12526 passed (48/48 doctests, 370/370 properties, 12101/12108 tests), 1 skipped, 167 excluded, 7 failures. Same unchanged conversion-environment failures as prior run: missing .venv/bin/python3 and Python PDF/Office conversion dependencies. No new failing tests. Formatting, strict lint and compilation passed. Final gate remains blocked by environment readiness; source review and 196 component/all-editor tests passed. Logs /tmp/pr970-removed-limit-precommit.log and /tmp/pr970-removed-limit-precommit.exit. No commits/pushes or external reviewer replies.",
+      "timestamp": "2026-12-01T18:24:46Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-h2i.3.34] Verify reuse fixes and final validation",
   "type": "task",
-  "updated_at": "2026-12-01T18:17:25Z"
+  "updated_at": "2026-12-01T18:24:46Z"
 }
