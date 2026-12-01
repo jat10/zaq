@@ -3,7 +3,9 @@
   "blocked_by": [
     "zaq-n3o.1"
   ],
-  "blocks": [],
+  "blocks": [
+    "zaq-n3o.3"
+  ],
   "created": "2026-12-01T17:55:03Z",
   "description": "Functional specifications covered with associated files to edit/add:\nAfter approved contract, extend lib/zaq/materialization.ex and existing handler/handle owners with bounded open/read/close semantics or the agreed equivalent. Preserve existing buffered consumers. Explicitly own provider resource lifetime, cancellation, backpressure and cleanup across NodeRouter nodes; no transferable closures, unauthenticated PIDs or public source handles. Preserve signed source verification and actor context. Inspect actual handler protocol first.\n\nTests to add before implementation:\nLifecycle integration/property tests: ordered exact binary bytes, empty content, bounded reads, resource closure exactly once, consumer crash, cancellation, producer failure, timeout, unknown length and distributed boundary. Assert source consumption begins incrementally, not after full buffering.\n\nBranches/paths validated:\nSuccess and all failure/cleanup branches; existing materialization behavior unchanged; no global test configuration.\n\nMocking plan:\nReal internal lifecycle and dispatch; controllable external stream edge only.\n\nDocumentations to update for both code and docs/ related content:\ndocs/services/materialization.md and affected module docs after reading documentation policy.\n\nAction reuse assessment:\nExtend Materialization and current handler owners; existing byte retrieval remains for old consumers. Stream lifecycle is an infrastructure/domain extension, not a new agent-facing Action. Contract is trusted actor + verified source -\u003e bounded stream metadata/chunks/errors, with deterministic close; provider I/O only at existing boundary.\n\nExecution handoff: planning only; no application code, commits, pushes, releases or merges are authorized by creating these tickets. Work in the named repository, preserve existing work, and reread its AGENTS.md. ZAQ: docs/WORKFLOW_AGENT.md, docs/exec-plans/PLAN_STRATEGY.md, docs/action-reuse.md, docs/testing-approach.md, docs/documentation.md, docs/conventions.md, docs/code-quality.md and applicable channels/materialization/web-bridge/BO-auth guides. BO changes additionally require DESIGN.md and docs/bo-components.md. Widget: docs/adapter-contract.md, applicable Elixir guidelines, Serena initial instructions and core/frontend memories. Use Serena, Context Mode and bw; validate actual checkout/dependency pins. Read module responsibilities before edits. Immediate unit/integration/property tests precede implementation; new/substantially changed E2E waits for zaq-pi3.17 then zaq-pi3.18. Existing test behavior changes require explicit approval under ZAQ testing policy; never weaken security assertions. Follow each repository validation lifecycle. Missing provider/adapter capabilities must be discovered and tracked before consumers; do not invent unsupported APIs.",
   "id": "zaq-n3o.2",
@@ -13,5 +15,5 @@
   "status": "open",
   "title": "[zaq-n3o.2] Add bounded materialization stream lifecycle",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:17Z"
+  "updated_at": "2026-12-01T17:56:19Z"
 }
