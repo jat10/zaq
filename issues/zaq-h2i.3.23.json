@@ -35,11 +35,15 @@
     {
       "text": "Correction challenged beyond original reproductions: authorized state-only Disable with malformed stored bytes=0, boolean/form-string false, repeated Disable, missing/deleted actor, stale revision and archived target; invalid accompanying name/settings and valid changed policy against invalid files roll back. Actual card cap-unavailable Disable with returned runtime error retains committed disabled state, emits normal runtime sync and reports error instead of claiming rollback. Original guarded Enable rejection remains passing. Final follow-up evidence: mix q PASS; final combined isolated regressions 331 passed (3 properties, 328 tests), /tmp/zaq-970-followup-{q,combined}.log. Existing channel/streamed-update Playwright journeys 15 passed across Firefox/WebKit/Chromium, /tmp/zaq-970-followup-e2e.log. Existing test assertions and browser specs unchanged. Adversarial challenge report /tmp/zaq-970-followup-review.md; no additional reproducible defect found in these corrected paths. .25-.27 core production diffs match follow-up starting patch and all their regressions pass. No full-suite result claimed: prior embedding timeout zaq-j9e remains unresolved; UX .3.4/consolidated E2E .3.5/approved-review coverage and final precommit .3.13 remain open. No final approval requested; no commit/push/review-thread resolution. Current complete review patch /tmp/zaq-970-followup-final.patch SHA256 7c55ea549bfce7fb63ddfdf6c410b715e9a4a6a32913ce19116950b5d86f4bdc. Keep in_progress pending normal review/merge closeout.",
       "timestamp": "2026-11-30T21:22:17Z"
+    },
+    {
+      "text": "User explicitly authorized commit and push. Committed validated review fixes and follow-ups as d16ea6b24b63dca7dcb5b6653bfbd263f46eefa5 (fix(channels): preserve guarded toggles and file override drafts). Pre-commit quality/commit-message hooks and pre-push formatting hook passed. Pushed origin feat/channel-file-settings (jat10/zaq fork); remote ref verified. Working tree clean. SSH failed publickey; command-local HTTPS rewrite with existing gh credentials succeeded without changing Git configuration. Existing UX/E2E/coverage/final-precommit gates remain open; no review-thread resolution or merge.",
+      "timestamp": "2026-12-01T07:51:55Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-h2i.3] [PR #970] Guard connector card enablement with file settings validation",
   "type": "bug",
-  "updated_at": "2026-11-30T21:22:17Z"
+  "updated_at": "2026-12-01T07:51:55Z"
 }
