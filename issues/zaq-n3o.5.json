@@ -11,9 +11,15 @@
   "id": "zaq-n3o.5",
   "labels": [],
   "parent": "zaq-n3o",
+  "comments": [
+    {
+      "text": "Local coordinated verification used temporary relative path deps to ../web_widget-zaq-pi3 (base42b7ef7) and ../jido_connect-zaq-streaming (base3aed297), snapshot /tmp/zaq-stream-dependency-overrides.json; repeat helper /tmp/zaq-stream-local-deps.py. Final product pins will be restored surgically with mix.lock unchanged; current immutable pins lack new APIs and cannot run new streaming paths. Do not close gate until compatible package revisions adopted. Native65s save and nested denial transport probes pass Chromium/Firefox/WebKit; transport proof does not satisfy zaq-pi3.17 human UX or .18 feature E2E.",
+      "timestamp": "2026-12-01T19:52:57Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o.5] Verify widget streaming package handoff",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:29Z"
+  "updated_at": "2026-12-01T19:52:57Z"
 }
