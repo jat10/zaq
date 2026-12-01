@@ -11,9 +11,15 @@
   "id": "zaq-n3o.6",
   "labels": [],
   "parent": "zaq-n3o",
+  "comments": [
+    {
+      "text": "Latest user instruction supersedes earlier People requirement: preserve existing admin/super_admin BO auth and BO chat source-bypass contract, with current persisted role and exact message/conversation authorization. No User-\u003ePerson association or People sign-in. Thin authenticated BO streaming route approved. People-portal path deferred; earlier People-based positive-path requirements are superseded.",
+      "timestamp": "2026-12-01T18:26:37Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o.6] Implement BO streaming downloads with approved transport",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:25Z"
+  "updated_at": "2026-12-01T18:26:37Z"
 }
