@@ -15,11 +15,15 @@
     {
       "text": "Local coordinated verification used temporary relative path deps to ../web_widget-zaq-pi3 (base42b7ef7) and ../jido_connect-zaq-streaming (base3aed297), snapshot /tmp/zaq-stream-dependency-overrides.json; repeat helper /tmp/zaq-stream-local-deps.py. Final product pins will be restored surgically with mix.lock unchanged; current immutable pins lack new APIs and cannot run new streaming paths. Do not close gate until compatible package revisions adopted. Native65s save and nested denial transport probes pass Chromium/Firefox/WebKit; transport proof does not satisfy zaq-pi3.17 human UX or .18 feature E2E.",
       "timestamp": "2026-12-01T19:52:57Z"
+    },
+    {
+      "text": "Final implementation handoff/code freeze: coordinated canonical-path ZAQ mix precommit completed exit2:12770/12773 passed (48/48 doctests,394/394 properties,12328/12331 tests),1 skipped,172 excluded. Exactly3 unchanged Office conversion tests fail because installed DocxConverter rejects existing DOCX fixture; no stream/auth failures. mix q passed. Widget full suite372/376 with same4 unchanged summary-assertion failures reproduced on base42b7ef7; precommit blocked by existing ww-e4z VerifiedProfile warnings. Provider9 targeted host-env tests pass; owned CI dependency-lock gate remains. Original widget/Drive dependency specs restored verbatim; mix.exs and mix.lock have no diff, no machine-local path deps retained. Existing pins lack new stream APIs, so immutable coordinated release/pin gate remains open. Final detailed source/reuse/tests/limits at /tmp/zaq-stream-implementation-handoff.md; frozen state /tmp/zaq-stream-review-state.json; repro helper/snapshot /tmp/zaq-stream-local-deps.py and /tmp/zaq-stream-dependency-overrides.json. Parent independent review pending; human UX/E2E/release/coverage gates not self-approved. No commits/push/publication/merge.",
+      "timestamp": "2026-12-01T20:00:32Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.5] Verify widget streaming package handoff",
   "type": "task",
-  "updated_at": "2026-12-01T19:52:59Z"
+  "updated_at": "2026-12-01T20:00:32Z"
 }
