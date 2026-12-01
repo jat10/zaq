@@ -11,9 +11,15 @@
   "id": "zaq-n3o.4",
   "labels": [],
   "parent": "zaq-n3o",
+  "comments": [
+    {
+      "text": "Existing WebBridge :attachment_download now accepts server-created private HTTP sink, starts request-scoped dispatcher without copying Runtime Session, and uses DeliveredAttachments shared exact stored message/index/current source/provenance authorization. Root dispatcher alone signals completion; nested source guards are canceled on every terminal HTTP path. Stream references and bytes never enter descriptors, browser params or shared PubSub. Actual real-package POST tests exercise Runtime/Protocol/WebBridge/Engine/disk; history retains public references only. Test migration was explicitly approved by user; no old security scenario removed.",
+      "timestamp": "2026-12-01T19:52:43Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o.4] Expose authorized streaming downloads through WebBridge",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:22Z"
+  "updated_at": "2026-12-01T19:52:43Z"
 }
