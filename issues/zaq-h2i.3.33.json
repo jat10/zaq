@@ -11,9 +11,15 @@
   "id": "zaq-h2i.3.33",
   "labels": [],
   "parent": "zaq-h2i.3",
+  "comments": [
+    {
+      "text": "Removed only unreachable limit_text(:unsupported, _) clause. Heading attr and standalone/embedded component tests untouched. TransportRequirements.resolve/2 and FileSettings.effective_limits/2 retained. mix q passed; mix test test/zaq_web/components/file_delivery_settings_test.exs test/zaq/connector_config/settings_test.exs test/zaq/channels/transport_requirements_test.exs: 35 passed (5 properties, 30 tests). git diff --check passed. Source editing complete; parent owns independent final validation zaq-h2i.3.34. No commit/push performed.",
+      "timestamp": "2026-12-01T17:49:00Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-h2i.3.33] Remove unreachable file-limit display clause",
   "type": "task",
-  "updated_at": "2026-12-01T17:48:06Z"
+  "updated_at": "2026-12-01T17:49:00Z"
 }
