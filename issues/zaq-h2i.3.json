@@ -169,11 +169,15 @@
     {
       "text": "Approved adversarial follow-ups .23/.24 implemented and challenged. Disable retains Engine guards while allowing exact state-only shutdown under invalid/missing file facts. Shared hidden original-value input restores Clear undo without changing widget partial-update semantics. mix q PASS; 331 combined checks including 3 properties PASS; 15 existing browser journeys PASS; actual widget uncheck/rejected-save/reopen browser inspection PASS. Evidence and gaps /tmp/zaq-970-followup-review.md. Existing UX/E2E/coverage/final gates and zaq-j9e full-suite gap remain. No commit/push/thread resolution.",
       "timestamp": "2026-11-30T21:22:49Z"
+    },
+    {
+      "text": "User explicitly authorized commit and push. Committed validated review fixes and follow-ups as d16ea6b24b63dca7dcb5b6653bfbd263f46eefa5 (fix(channels): preserve guarded toggles and file override drafts). Pre-commit quality/commit-message hooks and pre-push formatting hook passed. Pushed origin feat/channel-file-settings (jat10/zaq fork); remote ref verified. Working tree clean. SSH failed publickey; command-local HTTPS rewrite with existing gh credentials succeeded without changing Git configuration. Existing UX/E2E/coverage/final-precommit gates remain open; no review-thread resolution or merge.",
+      "timestamp": "2026-12-01T07:51:53Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-h2i.3] Add shared file settings and capability-driven transport requirements",
   "type": "task",
-  "updated_at": "2026-11-30T21:22:49Z"
+  "updated_at": "2026-12-01T07:51:53Z"
 }
