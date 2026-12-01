@@ -15,11 +15,15 @@
     {
       "text": "Source checkout prepared at ../jido_connect-zaq-streaming, branch zaq-n3o-streaming, exact base 3aed2974424b1fcdbc6753a5a4fbdd940d942afc, cloned locally from installed dependency without editing deps. Read root and Drive AGENTS.md plus CONTRIBUTING.md. bw prime there reports tracker uninitialized; using authoritative ZAQ zaq-n3o.8 rather than initializing a new store. Core Catalog runtime passes trusted Context.metadata through to existing authorized handler, so minimal extension can be optional host-only file-content sink metadata in existing download/export handlers. No new browser/model input or new credential pipeline. Req docs explicitly say into:self does not backpressure and recommend into:function; implementation will use synchronous into callback with bounded acknowledged sink, no mailbox-only streaming.",
       "timestamp": "2026-12-01T18:24:27Z"
+    },
+    {
+      "text": "Minimal provider extension implemented outside ignored deps at ../jido_connect-zaq-streaming (base3aed2974424b1fcdbc6753a5a4fbdd940d942afc), uncommitted. Existing download/export handlers accept host-only Context.metadata.file_content_sink under same catalog/credential lease. Req synchronous callback forces HTTP/1 per request (HTTP/2 pool can enqueue unchecked data), merges existing TLS/connect options, retry:false redirect:false.9 local provider tests pass, including actual authorized/denied Catalog path,8MiB slow consumer bounded memory/mailbox, TCP close on owner death, and prefix-then-failure single attempt/no replay. Owner mix quality blocked by checkout dependency lock mismatches/missing sourceror; no ignored deps edits or publication. Prerequisite stays open for owned CI + immutable reviewable revision/pin.",
+      "timestamp": "2026-12-01T19:52:54Z"
     }
   ],
   "priority": 1,
   "status": "open",
   "title": "[zaq-n3o] Add provider-owned incremental Drive download and export operation",
   "type": "task",
-  "updated_at": "2026-12-01T18:24:27Z"
+  "updated_at": "2026-12-01T19:52:54Z"
 }
