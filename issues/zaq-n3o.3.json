@@ -16,11 +16,15 @@
     {
       "text": "Disk and Drive streaming integrated through existing verified Materialization handlers, fixed confidential Storage/Channels actions and current source/provenance authorization. Disk opens before metadata, IO.binread64KiB, automatic fd close. Drive goes through existing config/credential lease/Catalog authorized download/export action; no direct token downloader or buffered fallback. Actual Catalog/provider integration tests cover binary, empty export representation, absent MIME fallback. Provider source at ../jido_connect-zaq-streaming is local/uncommitted; immutable compatible provider release/pin remains zaq-n3o.8 gate.",
       "timestamp": "2026-12-01T19:52:40Z"
+    },
+    {
+      "text": "2026-12-02 user decision via parent: fix in this PR. Materialization owns acquisition strategy; caller requests content with streaming delivery preference. Owning source handler advertises actual incremental capability. Capability true acquires incrementally; false uses existing full acquisition ON SOURCE NODE and then same bounded ACK/chunk HTTP transport. No full content RPC return merely to chunk on Channels/BO, no browser alternate buffered response, no spooling/new size limit. Ordinary materialize/Record behavior, signed handles/current auth/confidential fixed events/cancellation remain. This supersedes prior unsupported-stream fail-closed acquisition contract, but runtime authorization/provider/chunk failures NEVER trigger buffered retry. Widget HTTP/package/UX gates remain; Drive incremental source pin remains tracked separately.\n\nAction reuse: extend existing Materialization.materialize optional fifth trusted delivery argument (prefer_stream+sink), common handle/options/normalization/depth path; extend existing three handler do_materialize callbacks and fixed materialize_document/data_source_download_document/materialize_record events. Remove redundant new Materialization.stream/handler.stream/stream-only actions/wrappers. Owner-local Materialization delivery helper wraps watchdog before acquisition; actual DataSourceBridge capability resolves loaded provider and config. DiskBridge returns existing lazy DiskDocument, so nested same-preference redemption reaches Storage; only lazy Record/completion crosses RPC. Existing bounded depth3 remains; current nested representation-option reset remains unchanged. Carry nonnil effective outer name/MIME privately through lazy chain. Move existing byte/DecodeBase64 operation to shared Materialization owner, retain safe invalid/nonbinary error and unchanged ordinary result. Local helper is infrastructure, no new Action/agent exposure/downloader/auth/route. Tests: fallback binary/base64/empty/invalid/error/no retry, lazy metadata/depth/options, owner death during blocked buffered acquisition, actual remote source emits only chunks/completion, ordinary full Record regressions plus existing disk/Drive/auth tests.",
+      "timestamp": "2026-12-02T11:15:13Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.3] Implement incremental disk and Google Drive source acquisition",
   "type": "task",
-  "updated_at": "2026-12-01T19:52:42Z"
+  "updated_at": "2026-12-02T11:15:13Z"
 }
