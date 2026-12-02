@@ -150,11 +150,15 @@
     {
       "text": "User explicitly authorized commit, push and PR creation in www-zaq-ai/zaq, with the supplied 2026-12-02 8.20.49 PM screenshot embedded in PR body. No authorization to alter the pending disabled-option test is inferred; publish current validated code with known E2E failure disclosed. Screenshot hosting plan: one image-only commit on separate pr-assets/zaq-7b0 branch in jat10/zaq and immutable raw image URL in PR body, keeping screenshot outside application change. No backend/router changes. SSH transport failed publickey; use existing gh HTTPS credential helper without changing persistent remote configuration. Existing successful precommit remains applicable because production code/tests are unchanged.",
       "timestamp": "2026-12-02T18:23:10Z"
+    },
+    {
+      "text": "Published at explicit user request: feature commit db6735d2350a8fb158cd550eb0700adbb73a1538, pushed origin/fix/bulk-file-permission over HTTPS using existing gh credential helper (SSH publickey unavailable). Commit qf/message hooks and pre-push formatting hooks passed. Created draft PR https://github.com/www-zaq-ai/zaq/pull/981 with gh, base main, head jat10:fix/bulk-file-permission. User-supplied screenshot hosted byte-for-byte on image-only fork branch pr-assets/zaq-7b0 commit016fe8b43db417f61cd054d70aba57b67346171b; immutable raw URL embedded in PR body verified HTTP200 image/png394091 bytes matching original. Image adds no files to feature PR. PR discloses all validation results, existing replacement concurrency limit, reuse boundaries, and remaining disabled-French-option scenario failing in three browsers pending separate explicit test repair approval. No existing test change inferred from publish request. Working tree clean, no route added/router unchanged; no merge performed. Issue remains in_progress for review and test decision.",
+      "timestamp": "2026-12-02T18:25:47Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T18:23:10Z"
+  "updated_at": "2026-12-02T18:25:47Z"
 }
