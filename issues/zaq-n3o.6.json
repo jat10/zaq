@@ -31,11 +31,15 @@
     {
       "text": "User approved BO file card layout. Parent replaced plain attachment row using existing IngestionFileIcon and DesignSystem.Button icon-only download control; added rounded bordered responsive card styling with semantic tokens in styles.css. Existing component security/download tests2 passed; actual running Storybook browser verified file icon, bordered surface, filename/type/size and accessible Download filename control. CSS/markup only; auth URLs unchanged. Screenshot /tmp/zaq-bo-file-card.png. Final aggregate quality check coordinated with implementation agent.",
       "timestamp": "2026-12-02T18:37:25Z"
+    },
+    {
+      "text": "BO actual BridgeClient ingress/native get_document+attach_documents/shared planner/executor/WebBridge/current BO actor/exact completed answer confirmation now covered. Real LiveView card+stored refresh and authenticated exact-byte download pass; user independently confirmed BO card/download. Preserves admitted BO chat skip_permissions capability through trusted event opts, with NO People association or browser flag. Parent separately owns approved preview-card style and download-navigation correction. Capability test migration approval remains separate from UI approval; original unsupported-file assertion still untouched.",
+      "timestamp": "2026-12-02T18:40:23Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.6] Implement BO streaming downloads with approved transport",
   "type": "task",
-  "updated_at": "2026-12-02T18:37:25Z"
+  "updated_at": "2026-12-02T18:40:23Z"
 }
