@@ -90,11 +90,15 @@
     {
       "text": "Edit-click regression diagnosis before editing: browser click metadata in pinned Phoenix LiveView view.ts extractMeta reads phx-value-* then overwrites meta.value with native button.value, including empty default. Our Edit button sets phx-value-value but has no native value, so real clicks send empty principal; add_permission_target finds no match and returns unchanged socket. ExUnit render_click constructs metadata differently, so prior server-state tests missed the browser contract. Reuse assessment: fix native value on existing Edit button; reuse existing handler/picker/pending modal and JS focus unchanged, with no new orchestration/backend/API/route. Add a focused assertion for the native button value plus a new simulated-empty-value regression using existing click handler, retaining all existing tests. Reproduce and verify actual browser click in isolated existing E2E environment with existing bootstrap/fixtures; no new browser journey spec authored during UX correction. Existing source grants/NodeRouter actor paths unchanged. Validation: focused tests, mix q, existing relevant browser checks and final precommit. Current branch and existing changes remain authorized ongoing issue; no commit/push/merge.",
       "timestamp": "2026-12-02T12:04:23Z"
+    },
+    {
+      "text": "Edit-click fix implemented as one native attribute replacement in existing ModalShare: value=\"person/team:id\" replaces phx-value-value so pinned LiveView browser extractMeta sends the principal instead of empty default button.value. Existing add_permission_target handler and JS focus reused unchanged; no new helper/component/event/backend/API/router. New focused LiveView regression reads actual native value from rendered Edit, overlays it like the browser metadata path, and asserts editor/Keep controls appear. It failed before the fix and passes after; existing assertions unchanged. Real Chromium against isolated branch E2E database clicked the actual ingestion toolbar/Edit button; captured WebSocket payload edit=true,value=person:328; editor present/focused, first select wholly inside scroll viewport (510.4–558.4 within 371.1–697.0), scrollTop463, four Keep defaults. Screenshot /tmp/zaq-7b0-edit-real-click.png. Dedicated E2E fixture only; user development database/server untouched. mix q passes; focused LiveView/component/bridge 358 passed (4 properties, 354 tests); existing modal Storybook smoke1 passed; existing ingestion/knowledge/multilingual journeys on all three browsers21 passed,3 pre-existing skips. git diff --check passes. Test/browser server stopped; existing user dev server preserved. Final precommit next. No commit/push/merge.",
+      "timestamp": "2026-12-02T12:11:37Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T12:04:23Z"
+  "updated_at": "2026-12-02T12:11:37Z"
 }
