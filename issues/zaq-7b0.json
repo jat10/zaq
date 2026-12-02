@@ -118,11 +118,15 @@
     {
       "text": "Spacing correction implemented only in existing ModalShare markup. Moved the same search form into the existing People \u0026 teams section directly after its heading; one form shared with single/read-only rendering, no duplicated search/state/handler. Card now uses8px padding, name+access count grouped in one compact header, and four existing full status strings grouped at normal line-height; Edit native value/handler unchanged. Every current/mixed/direct/inherited count remains visible, no collapse or truncated detail. Browser same-width comparison reconstructing prior CSS/structure:194.33px -\u003e130.77px,32.7% shorter; one form immediately follows h4; all4 rights visible; selected-files viewport still200px. At390px mobile viewport panel358px/card308px,0 horizontal overflow even with long name/email, Edit stays within card. Screenshot /tmp/zaq-7b0-compact-summary-preview.png. This is reversible display-only markup; no new tests added (host guidance against low-impact layout mirror tests); original tests/assertions unchanged and existing focused363 pass (4 properties,359 tests). mix q passed, fresh-process modal Storybook smoke1 passed, existing three-browser ingestion/knowledge/multilingual21 passed with3 existing skips. No story/guide/backend/API/Action/router edits this iteration; no new component/route/controller/LiveView. User server4000 preserved and earlier restart approval still not supplied; fresh owned4003 preview stopped. Final precommit next; no commit/push/merge.",
       "timestamp": "2026-12-02T14:06:00Z"
+    },
+    {
+      "text": "Final spacing gate passed: mix precommit actual exit0,10991 passed (17 doctests,268 properties,10706 tests),1 skipped,159 excluded; test phase390.9s. RPC300s wait timeout was transport only; /tmp/zaq-7b0-spacing-precommit.log and .exit independently confirm successful completion. Final mix q passed; existing focused363 passed (4 properties,359 tests); fresh modal Storybook1 passed; existing three-browser ingestion/knowledge/multilingual21 passed,3 existing skips. No existing tests or assertions modified for this display-only correction. Only ModalShare markup changed this iteration: one existing search form directly beneath People \u0026 teams, compact grouped header/padding/permission rows preserving all status text and counts. Measured194.33-\u003e130.77px (32.7% shorter), four details retained; mobile long-name/email0 horizontal overflow; five-row file viewport200px. Preview /tmp/zaq-7b0-compact-summary-preview.png. No component/route/controller/page/LiveView/backend API/Action added; router unchanged; existing sharing/search/NodeRouter contracts reused unchanged. No code commit/push/merge. Owned preview stopped; user4000 process88994 confirmed still serving earlier compiled modal (global search form, old p-3 card); restart choice remains unanswered, so preserved open session. Code/validation complete, loading final UI into existing server awaits restart. Issue remains in_progress pending review/merge.",
+      "timestamp": "2026-12-02T14:13:59Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T14:06:00Z"
+  "updated_at": "2026-12-02T14:13:59Z"
 }
