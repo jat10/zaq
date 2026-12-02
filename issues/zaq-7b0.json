@@ -26,11 +26,15 @@
     {
       "text": "Existing ingestion E2E clean-exit validation passes: ingestion.spec.js, knowledge_ops_lead.spec.js and multilingual_ingestion.spec.js on Firefox/WebKit/Chromium, 21 passed and 3 pre-existing skips, exit 0. Storybook source compile check passes with modal variations [:default, :bulk]. Full 591-case suite remains incomplete due execution/transport time limits; 425 listed results without failures before interruption. Final mix precommit is running with the required 900000 ms execution timeout; results/exit captured under /tmp/zaq-7b0-precommit.*.",
       "timestamp": "2026-12-01T23:56:22Z"
+    },
+    {
+      "text": "Validation incident assessment (incident-analysis): symptom is Postgrex 57014 query_canceled in unchanged ForgotPasswordLiveTest:23 at insert_smtp_channel/1 -\u003e Repo.delete_all(email:smtp), precommit seed 15224. Expected fixture cleanup/insert and reset-email assertions; observed cancellation before LiveView submission. Trace: async ConnCase -\u003e Ecto SQL sandbox -\u003e ChannelConfig delete -\u003e PostgreSQL cancellation. New bulk tests are async:false and sharing handlers are not invoked in this failing setup, so no direct feature execution path explains it. Hypotheses: async fixture/database contention is plausible; external cancellation remains possible; root cause is not established. Owner/boundary: test isolation and sandbox/DB lifecycle. Invariant: one async fixture operation must not be invalidated by unrelated tests. Related investigation zaq-mcw describes telemetry stale-holder failures but is not proven to be this failure. No production/test edits during diagnosis. Plan: let gate finish, reproduce failed existing test in isolation with same seed, then rerun required gate; retain original failing result and report unresolved blockers.",
+      "timestamp": "2026-12-02T00:00:39Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-01T23:56:22Z"
+  "updated_at": "2026-12-02T00:00:39Z"
 }
