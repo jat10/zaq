@@ -23,11 +23,15 @@
     {
       "text": "Reuse-review correction complete: AttachmentDownload delegates to existing ZaqWeb.Chat.BridgeClient.dispatch_command/3; BridgeClient owns validated Command/Context and confidential Channels ingress. Thin BO route keeps current browser/BO-node/Auth policy and actual BO chat testing bypass, no invented role allowlist or People identity/link. Original nonce is checked before first write and at most1s cached request-locally via fixed confidential Engine bo_session_status -\u003e existing BOActor. Earlier People restriction is superseded by latest user instruction. Targeted BridgeClient/BO/session tests pass; human UX/E2E approval remains open.",
       "timestamp": "2026-12-01T19:52:47Z"
+    },
+    {
+      "text": "User explicitly supersedes isolated WebBridge receipt approach: WebBridge must execute actual shared Channels.Api -\u003e Delivery.Dispatch -\u003e Attachments.build_plan -\u003e Executor -\u003e WebBridge.execute_delivery_step, including BO and widget. Add explicit source-reference transfer semantics: selected signed source Records become bounded metadata references, no eager bytes/upload claim. Extend existing capability/requirements/plan/preparation/result/confirmation owners; persist only executed confirmed source descriptors at exact message identity, preserve source grants and current HTTP materialization preferences. BO retains existing current-user/conversation auth, no People association. Reuse existing ChatMessage/MessageHelpers; carry conversation ID to live/history URLs. Plain text/unrelated channels unchanged. No production edits existed in superseded proposal; /tmp diagnosis only. Source-references need actual step/plan evidence, native selection acceptance, card/live/history/render/download and replay/failure/security tests. Browser bug reproduction/new isolated conversation authorized; no server restart/grant changes/user screenshot conversation mutation. Consolidated feature E2E remains human-gated. Tracking owning common-pipeline fix in zaq-n3o.9. Action reuse: extend existing delivery and Engine confirmation owners; local infrastructure mode/callback, no new agent Action/tool/route/downloader.",
+      "timestamp": "2026-12-02T17:46:37Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.6] Implement BO streaming downloads with approved transport",
   "type": "task",
-  "updated_at": "2026-12-01T19:52:49Z"
+  "updated_at": "2026-12-02T17:46:37Z"
 }
