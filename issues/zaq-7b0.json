@@ -78,11 +78,15 @@
     {
       "text": "Shared-rights implementation extends existing access metadata/ModalShare/pending picker only. Person/team summary counts files once per effective right, even when direct and inherited grants overlap, with All/Mixed/None/Unknown and direct/inherited counts. Existing principal Edit enters the same pending flow with Keep for all rights; existing picker still defaults to Add read. Four per-right controls explicitly Keep/Add/Remove; previews show affected counts and inherited access remaining. Remove disabled for known rights with no file-level grant; backend orchestration still validates fresh permissions and retains removal intent after projection errors. Add avoids materializing inherited rights. New examples cover common/mixed person/team rights, Keep no-op and forged modes, late grant edits, trusted NodeRouter actor/config/file identity during removal, preservation of unrelated/public grants, inherited rights/last direct right removal, unknown/partial retry and post-write projection retry. New property exercises arbitrary per-right operations, differing original rights, unrelated team preservation and repeat idempotency. Property exposed duplicate right entries leaving one copy after subtraction; production now removes every requested occurrence, generator/assertions unchanged. Final focused run 357 passed (4 properties, 353 tests); mix q passes explicitly in issue workspace, no unresolved quality blocker and no unrelated code changes. Browser preview shows per-right states/editor, 200px file list preserved, no page errors. Artifacts /tmp/zaq-7b0-shared-rights-preview.png and /tmp/zaq-7b0-shared-rights-editor.png. Existing browser checks and final precommit pending. No new routes/backend/Action/API; router unchanged. No existing test expectations changed.",
       "timestamp": "2026-12-02T11:41:38Z"
+    },
+    {
+      "text": "Final shared-rights issue checks complete: mix q passes; final targeted LiveView/component/bridge run 357 passed (4 properties, 353 tests), exit 0. Existing ingestion/knowledge/multilingual journeys on Firefox/WebKit/Chromium 21 passed, 3 pre-existing skips, exit 0. Final complete Storybook run 108 passed, exit 0 (1.9m), including updated modal and unchanged person-header. Earlier Storybook run had 107 pass/1 networkidle timeout on unchanged person-header and isolated recheck reproduced; exact component/story/spec match HEAD. Read-only manual browser reproduction loaded cleanly; final full unchanged suite passed. Root cause of earlier timeout not established; evidence preserved at /tmp/zaq-7b0-person-header-timeout-trace.zip and logs, no test/assertion/timeout changes. Bulk pending editor now uses existing Phoenix JS focus on mounting its first right control, bringing edits into view within the scroll region. No new custom JS/component or sharing flow. Final checks git diff --check pass; no lib/zaq backend or router diff; all existing test assertions retained (test-file diffs additions only). Final mix precommit next; no commit/push/merge.",
+      "timestamp": "2026-12-02T11:52:11Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T11:41:38Z"
+  "updated_at": "2026-12-02T11:52:11Z"
 }
