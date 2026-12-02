@@ -8,8 +8,8 @@
   "labels": [],
   "parent": "zaq-n3o",
   "priority": 1,
-  "status": "open",
-  "title": "Integrate web source references through shared delivery planner and executor",
+  "status": "in_progress",
+  "title": "[zaq-n3o.9] Execute web source-reference attachments through shared delivery",
   "type": "bug",
-  "updated_at": "2026-12-02T17:46:32Z"
+  "updated_at": "2026-12-02T17:46:34Z"
 }
