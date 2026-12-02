@@ -35,11 +35,15 @@
     {
       "text": "BO actual BridgeClient ingress/native get_document+attach_documents/shared planner/executor/WebBridge/current BO actor/exact completed answer confirmation now covered. Real LiveView card+stored refresh and authenticated exact-byte download pass; user independently confirmed BO card/download. Preserves admitted BO chat skip_permissions capability through trusted event opts, with NO People association or browser flag. Parent separately owns approved preview-card style and download-navigation correction. Capability test migration approval remains separate from UI approval; original unsupported-file assertion still untouched.",
       "timestamp": "2026-12-02T18:40:23Z"
+    },
+    {
+      "text": "BO card preview body now emits preview_attachment with message ID/index only via Transcript; download remains a separate native download link with target=_blank. Horizontal strip uses three-card basis and overflow. Actual served markup/CSS browser geometry probe verified four files scroll at 1200px and 390px without page overflow. Agent implementing shared ingestion preview backend and matching widget dialog/cards using existing authenticated transport. No final readiness claim yet.",
+      "timestamp": "2026-12-02T18:49:18Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.6] Implement BO streaming downloads with approved transport",
   "type": "task",
-  "updated_at": "2026-12-02T18:40:23Z"
+  "updated_at": "2026-12-02T18:49:18Z"
 }
