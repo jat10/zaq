@@ -138,11 +138,15 @@
     {
       "text": "Broad browser progress: Firefox159 passed/1 skipped with only known aria-disabled deliberate-click failure; WebKit157 passed/1 skipped with same click failure plus two page.goto load timeouts before test actions (ontology upsell/dashboard and system-config confirm-unlock beforeEach). Full Chromium running serially against same isolated E2E server. Plan unchanged targeted rerun of two WebKit navigation failures after Chromium; do not edit assertions/timeouts or skip. mix precommit still executing with persisted900000ms log/exit despite Context RPC300s timeout. Explicit disabled-click approval request accepted by async UI; no reply yet, dependent edit remains paused.",
       "timestamp": "2026-12-02T16:32:37Z"
+    },
+    {
+      "text": "Final Elixir gate against frozen implementation passed: mix precommit actual exit0,10998 passed (17 doctests,268 properties,10713 tests),1 skipped,159 excluded; test phase514.1s. Persisted /tmp/zaq-7b0-inline-precommit.log and .exit independently confirm success after Context RPC300s timeout. Concurrent owned preview/browser/test VMs temporarily exceeded local PostgreSQL client limit; stopped owned4003 preview, user4000 preserved, tests completed successfully without weakened assertions. Browser suites still finishing and explicit disabled-click approval remains pending. Focused371, hook6, mix q/assets build and complete Storybook108 already pass.",
+      "timestamp": "2026-12-02T16:36:23Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T16:32:37Z"
+  "updated_at": "2026-12-02T16:36:23Z"
 }
