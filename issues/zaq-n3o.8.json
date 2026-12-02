@@ -17,11 +17,15 @@
     {
       "text": "Minimal provider extension implemented outside ignored deps at ../jido_connect-zaq-streaming (base3aed2974424b1fcdbc6753a5a4fbdd940d942afc), uncommitted. Existing download/export handlers accept host-only Context.metadata.file_content_sink under same catalog/credential lease. Req synchronous callback forces HTTP/1 per request (HTTP/2 pool can enqueue unchecked data), merges existing TLS/connect options, retry:false redirect:false.9 local provider tests pass, including actual authorized/denied Catalog path,8MiB slow consumer bounded memory/mailbox, TCP close on owner death, and prefix-then-failure single attempt/no replay. Owner mix quality blocked by checkout dependency lock mismatches/missing sourceror; no ignored deps edits or publication. Prerequisite stays open for owned CI + immutable reviewable revision/pin.",
       "timestamp": "2026-12-01T19:52:54Z"
+    },
+    {
+      "text": "2026-12-02 revised acquisition contract VERIFIED with actual pinned Drive dependency: installed incremental capability false, all4 Drive delivery tests pass through source-local buffered acquisition + bounded HTTP chunks. Binary, missing response MIME, explicit PDF export, configured PDF export default and empty exports covered. Provider upgrade is now an incremental-acquisition optimization, not a functional HTTP-download prerequisite; removed obsolete zaq-n3o.8 -\u003e zaq-n3o.3 hard dependency. Widget compatible revision remains required for HTTP consumer. Provider-owned source remains implemented/uncommitted in ../jido_connect-zaq-streaming with its existing9 transport/Catalog tests and owned CI/release gate; no publication authorized. This supersedes previous both-provider-and-widget-pins-required statements.",
+      "timestamp": "2026-12-02T11:44:22Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o] Add provider-owned incremental Drive download and export operation",
   "type": "task",
-  "updated_at": "2026-12-02T11:44:10Z"
+  "updated_at": "2026-12-02T11:44:22Z"
 }
