@@ -19,11 +19,15 @@
     {
       "text": "Final implementation handoff/code freeze: coordinated canonical-path ZAQ mix precommit completed exit2:12770/12773 passed (48/48 doctests,394/394 properties,12328/12331 tests),1 skipped,172 excluded. Exactly3 unchanged Office conversion tests fail because installed DocxConverter rejects existing DOCX fixture; no stream/auth failures. mix q passed. Widget full suite372/376 with same4 unchanged summary-assertion failures reproduced on base42b7ef7; precommit blocked by existing ww-e4z VerifiedProfile warnings. Provider9 targeted host-env tests pass; owned CI dependency-lock gate remains. Original widget/Drive dependency specs restored verbatim; mix.exs and mix.lock have no diff, no machine-local path deps retained. Existing pins lack new stream APIs, so immutable coordinated release/pin gate remains open. Final detailed source/reuse/tests/limits at /tmp/zaq-stream-implementation-handoff.md; frozen state /tmp/zaq-stream-review-state.json; repro helper/snapshot /tmp/zaq-stream-local-deps.py and /tmp/zaq-stream-dependency-overrides.json. Parent independent review pending; human UX/E2E/release/coverage gates not self-approved. No commits/push/publication/merge.",
       "timestamp": "2026-12-01T20:00:32Z"
+    },
+    {
+      "text": "2026-12-02 revised acquisition contract VERIFIED with actual pinned Drive dependency: installed incremental capability false, all4 Drive delivery tests pass through source-local buffered acquisition + bounded HTTP chunks. Binary, missing response MIME, explicit PDF export, configured PDF export default and empty exports covered. Provider upgrade is now an incremental-acquisition optimization, not a functional HTTP-download prerequisite; removed obsolete zaq-n3o.8 -\u003e zaq-n3o.3 hard dependency. Widget compatible revision remains required for HTTP consumer. Provider-owned source remains implemented/uncommitted in ../jido_connect-zaq-streaming with its existing9 transport/Catalog tests and owned CI/release gate; no publication authorized. This supersedes previous both-provider-and-widget-pins-required statements.",
+      "timestamp": "2026-12-02T11:44:19Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.5] Verify widget streaming package handoff",
   "type": "task",
-  "updated_at": "2026-12-01T20:00:32Z"
+  "updated_at": "2026-12-02T11:44:19Z"
 }
