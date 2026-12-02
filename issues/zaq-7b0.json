@@ -134,11 +134,15 @@
     {
       "text": "Inline UX implemented within existing ModalShare and existing sharing handlers: one recipient row combines observed access, compact nonzero summary, full counts in access details, inline right menus, Done and Undo, visible search and directory Add results, and footer pending count. Shared SearchableSelect gained optional trigger slot, keyboard handling, accessible disabled options and viewport clamping; default consumers retain their existing flow. Added recipient-key resolution to existing pending events to prevent stale index changes reaching a different recipient. Focused LiveView/component/bridge suite371 passed including4 properties; hook tests6 passed; mix q/assets build pass; complete existing Storybook108 passed. Real browser isolated fixtures verified inline editing, explicit menus, keyboard Keep/Add, directory email search, pending retention through no-match and Enter, fixed200px file viewport, mobile menu bounds and successful save preserving differing grants. Firefox existing journeys159 passed,1 skipped,1 failed: test intentionally clicks disabled French option, now aria-disabled; browser refuses before unchanged-value assertion. No test altered yet; explicit approval requested for force:true on only this deliberate disabled click, retaining disabled-state/value assertions. Remaining browsers running, final precommit pending. No route/backend API/Action/component module added, router unchanged, no commit/push/merge; user4000 server preserved.",
       "timestamp": "2026-12-02T16:26:29Z"
+    },
+    {
+      "text": "Broad browser progress: Firefox159 passed/1 skipped with only known aria-disabled deliberate-click failure; WebKit157 passed/1 skipped with same click failure plus two page.goto load timeouts before test actions (ontology upsell/dashboard and system-config confirm-unlock beforeEach). Full Chromium running serially against same isolated E2E server. Plan unchanged targeted rerun of two WebKit navigation failures after Chromium; do not edit assertions/timeouts or skip. mix precommit still executing with persisted900000ms log/exit despite Context RPC300s timeout. Explicit disabled-click approval request accepted by async UI; no reply yet, dependent edit remains paused.",
+      "timestamp": "2026-12-02T16:32:37Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T16:26:29Z"
+  "updated_at": "2026-12-02T16:32:37Z"
 }
