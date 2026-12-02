@@ -46,11 +46,15 @@
     {
       "text": "Bulk visual iteration implemented in existing components only: frozen targets now retain Record display name and existing resolved provider icon; ModalShare/facade/template receive those same targets, so retries automatically display only failed files. Reused existing IngestionFileIcon renderer/colors and record_icon_url; toolbar DS Button uses hero-share. Added styles.css feature rules: 40px rows, fixed 200px (five-row) list, independent vertical scrolling, stable scrollbar gutter, semantic surface/border/text tokens. Single-item modal renders no list. Added seven focused checks (counts 1/5/6, provider icon preference, non-bulk absence, toolbar icon, frozen/retry subset). Existing assertions/scenarios unchanged. New tests initially referenced unavailable Floki; repaired to existing LazyHTML without dependencies or changed expectations. Focused suite exits 0: 258 passed (257 tests + property); mix q passes. Browser geometry confirms 1/5/6 all clientHeight 200, rows 40, modal height 708.27; scrollHeight 200/200/240 and scroll offsets 0/0/40. No browser page errors. Existing Storybook now has 1/5/6-file variants; screenshot /tmp/zaq-7b0-bulk-files-modal.png. Continuing existing browser checks and final precommit; router/backend unchanged.",
       "timestamp": "2026-12-02T10:06:12Z"
+    },
+    {
+      "text": "User scope extension: bulk modal must reflect current permissions; example all selected files public must initialize Public checked and allow an explicit save to clear direct public access. Previous additive-only public behavior is no longer sufficient for this explicitly requested removal case. Pre-edit reuse assessment: read every frozen target through existing source_permissions(require_complete: true) on opening and continue fresh per-target reads before writes; aggregate direct/inherited/unknown public state locally and keep all non-public grants via source_share_grants. Extend existing toggle_public/confirm_share handlers and ModalShare state, retaining source NodeRouter/BO actor dispatch. Track user intent (unchanged/grant/revoke) separately from existing per-file access; never infer replacement/removal of person/team grants. Preserve inherited grants; mark inherited-only public state read-only and explain inherited access remains. Add new all-public removal and mixed/inherited/unknown tests while retaining prior existing expectations. Asked optional user preference whether mixed selections should additionally offer an explicit Remove direct public access action; continue common-state/read-only work while awaiting answer. No new route/page/controller/LiveView/backend API/Action.",
+      "timestamp": "2026-12-02T10:12:39Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T10:06:12Z"
+  "updated_at": "2026-12-02T10:12:39Z"
 }
