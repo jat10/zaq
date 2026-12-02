@@ -34,11 +34,15 @@
     {
       "text": "First final precommit completed with exit 2, seed 15224: 12423/12424 passed (48/48 doctests, 367/367 properties, 12008/12009 tests), 1 skipped, 167 excluded; 370.5 seconds. Only failure is unchanged ForgotPasswordLiveTest:23, Postgrex query_canceled during SMTP fixture Repo.delete_all, before the LiveView interaction. All feature/focused tests remain green. Context Mode RPC reported its separate 300-second transport timeout, but the shell completed and recorded the actual exit in /tmp/zaq-7b0-precommit.exit. Reproducing the entire password-reset test file with the same seed, then rerunning precommit without assertion/fixture/production changes.",
       "timestamp": "2026-12-02T00:08:34Z"
+    },
+    {
+      "text": "Final validation: mix q passes; focused ingestion LiveView/component/permission-boundary suite exits 0 with 251 checks (250 tests + one grant-preservation/idempotency property). Existing ingestion-focused browser run exits 0 with 21 passed/3 pre-existing skips across all three browsers. Completed the monolithic E2E timeout remainder as bounded existing Chromium configuration/users/version/chat specs (64 passed), and Storybook (108 passed). Deduplicated results across the initial prefix/remainder/Storybook logs cover all 591 original E2E cases: 588 passed, 3 pre-existing skips, no failed cases. Missing branch-local development DB was created/migrated using normal mix ecto.setup and local assets built, resolving Storybook startup without code/config changes. Final mix precommit retry exits 0 after 383.4s: 12424 passed (48 doctests, 367 properties, 12009 tests), 1 skipped, 167 excluded. Initial unchanged SMTP-fixture cancellation remains recorded; all four password-reset tests passed isolated at seed 15224 and final full gate passed at seed 123105. Context Mode RPC has a 300s transport limit; actual shell status/log files independently confirm final completion. git diff --check passes. No existing assertions/fixtures/behavior were weakened. No implementation blockers remain; existing replacement read/write concurrency limitation is documented. No route/page/controller/LiveView added; router unchanged. No code commit/push/merge; HEAD remains 571ca5417 on fix/bulk-file-permission. Issue stays in_progress pending human review/merge per workflow Phase 7. Changed files: ingestion_live.ex/html.heex, ingestion_components.ex facade, existing DS ingestion_file_browser_header.ex/modal_share.ex, their two existing Storybook stories, ingestion_live_test.exs/ingestion_components_test.exs, docs/services/ingestion.md.",
+      "timestamp": "2026-12-02T00:16:28Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T00:08:34Z"
+  "updated_at": "2026-12-02T00:16:28Z"
 }
