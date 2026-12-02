@@ -11,11 +11,15 @@
     {
       "text": "Shared source-reference implementation now uses Channels.Api -\u003e Delivery.Dispatch -\u003e Attachments.build_plan -\u003e Executor -\u003e WebBridge.execute_delivery_step. New native widget integration observes actual planner/callback calls, public live descriptor, exact canonical source descriptor/history and authenticated download. Full BO BridgeClient ingress/native selection/Agent finalization/shared delivery/LiveView live+restored card and download regression passes. Source references stay one group (bounded128 projection) and never acquire/upload bytes to publish cards. Explicit BO testing bypass is carried through trusted routing opts; no People association/grant changes. Focused53 checks passed (2properties51tests); q style findings being fixed. Manual real dev widget correctly failed source selection: Person139 has no source grant/teams while file is team1-only; no existing authorized widget11 subject found. User separately confirmed real BO card/download. Isolated browser fixture on separate test-owned HTTP ports in progress; no committed E2E suite, no dev service restart. Capability assertion migration remains awaiting explicit reply.",
       "timestamp": "2026-12-02T18:21:11Z"
+    },
+    {
+      "text": "Reuse review rerun on ZAQ d1dbe9844 working tree and widget42b7ef7 prepared work: shared native selection-\u003eApi-\u003eDispatch-\u003eplan-\u003eExecutor-\u003eWebBridge callbacks now reused, canonical fresh prepared reference retained; no new route or provider downloader. Artifact /tmp/zaq-web-delivery-reuse-review.md. Manual isolated browser actual composer/native tools/shared delivery produced a NEW live card beyond historical fixture, native authorized21-byte save and reload card; screenshot/log paths in artifact. Test-owned legitimate grants only, endpoints24003/24323 stopped. Real dev widget remains source-grant denied; user separately confirmed BO live card/download. No feature E2E suite authored or approval inferred. Backend final focused checks awaiting parent test window; capability assertion remains untouched pending approval.",
+      "timestamp": "2026-12-02T18:37:27Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.9] Execute web source-reference attachments through shared delivery",
   "type": "bug",
-  "updated_at": "2026-12-02T18:21:11Z"
+  "updated_at": "2026-12-02T18:37:27Z"
 }
