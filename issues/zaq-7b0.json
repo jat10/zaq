@@ -66,11 +66,15 @@
     {
       "text": "Awareness UX browser verification: Mixed preview renders 2/4 public, Keep checked and Save disabled; removal preview selects remove_public and enables Save with affected count. All-public preview starts checked. Per-file status labels and five-row 200px list remain intact; no browser page errors. Preview artifact /tmp/zaq-7b0-mixed-access-preview.png. Existing Storybook suite: 108 passed, exit 0. Existing ingestion/knowledge/multilingual specs across Firefox/WebKit/Chromium: 21 passed, 3 pre-existing skips, exit 0. Final mix q passed and git diff --check passed. Final precommit is next against completed code. None of the existing test scenarios/expectations were changed; new optional after-write failure simulation in test router preserves defaults and proves retry after partial source/projection outcomes. No backend files/API/Action/router changes.",
       "timestamp": "2026-12-02T10:50:56Z"
+    },
+    {
+      "text": "Final approved mixed-state implementation validated: final mix q passes; focused LiveView/component/permission-boundary run 270 passed (268 tests + two properties), exit 0. Existing Storybook 108 passed; existing ingestion/knowledge/multilingual browser journeys across Firefox/WebKit/Chromium 21 passed with 3 pre-existing skips, exit 0. Final mix precommit completed with exit 0 after 355.8 seconds: 10979 passed (17 doctests, 267 properties, 10695 tests), 1 skipped, 159 excluded. Context Mode RPC hit its 300s transport limit, but actual command completion/exit 0 independently confirmed from /tmp/zaq-7b0-aware-precommit.exit and log. No tests were weakened, skipped, or behaviorally rewritten. New tests prove all-public removal preserves person/team rights, none-public grants, mixed Keep/add/remove, inherited-only read-only access, inheritance/projection preservation, Unknown refresh, retry after partial/post-write projection failures, fresh permissions after late changes, and public mutation idempotency. Browser artifact /tmp/zaq-7b0-mixed-access-preview.png shows 2/4 public, Keep selected, Save disabled; removal preview is explicit. Five-row height and original icon reuse retained. Reuse review confirms existing target picker excludes Everyone system team, keeping public edits under the public controls. Existing source_permissions/source_share_grants/dispatch_source_permission_sync and actor/config/file identity boundary retained; no parallel backend permission implementation or Action. No route/page/controller/LiveView added; router unchanged. No remaining implementation blockers; existing non-atomic read/replace concurrency limit remains documented. Keep issue in_progress pending human review/merge per workflow, no code commit/push/merge.",
+      "timestamp": "2026-12-02T10:58:29Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T10:50:56Z"
+  "updated_at": "2026-12-02T10:58:29Z"
 }
