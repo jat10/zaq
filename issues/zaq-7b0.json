@@ -42,11 +42,15 @@
     {
       "text": "User iteration (2026-12-02): bulk-only modal must show selected file names with the same file-type/provider icons as the ingestion list. List viewport is fixed at five row heights for 1, 5 or more files; scroll beyond five. Also add the existing table hover share icon to the selection toolbar Permissions action. Pre-edit reuse assessment: reuse frozen share_modal_bulk_targets as the only display source, adding name and resolved icon metadata from the existing Records; failed-target retry already narrows this list. Reuse IngestionFileStatus.record_icon_url/1 and IngestionFileIcon.file_icon/1 (and existing icon colors), existing ModalShare/facade, existing DS Button icon slot (hero-share). Display-only local orchestration/markup/CSS, no Action/backend/API/router changes. Add focused component and LiveView tests without modifying existing expectations; inspect browser geometry for 1/5/6 file rows and retry subset; extend existing Storybook variations. Existing uncommitted work is the authorized ongoing implementation, retained in place. No new browser journey authoring required; smaller tests plus manual geometry inspection cover this visual adjustment. Existing sharing behavior, identity and mutation contracts stay as previously tested.",
       "timestamp": "2026-12-02T09:54:54Z"
+    },
+    {
+      "text": "Bulk visual iteration implemented in existing components only: frozen targets now retain Record display name and existing resolved provider icon; ModalShare/facade/template receive those same targets, so retries automatically display only failed files. Reused existing IngestionFileIcon renderer/colors and record_icon_url; toolbar DS Button uses hero-share. Added styles.css feature rules: 40px rows, fixed 200px (five-row) list, independent vertical scrolling, stable scrollbar gutter, semantic surface/border/text tokens. Single-item modal renders no list. Added seven focused checks (counts 1/5/6, provider icon preference, non-bulk absence, toolbar icon, frozen/retry subset). Existing assertions/scenarios unchanged. New tests initially referenced unavailable Floki; repaired to existing LazyHTML without dependencies or changed expectations. Focused suite exits 0: 258 passed (257 tests + property); mix q passes. Browser geometry confirms 1/5/6 all clientHeight 200, rows 40, modal height 708.27; scrollHeight 200/200/240 and scroll offsets 0/0/40. No browser page errors. Existing Storybook now has 1/5/6-file variants; screenshot /tmp/zaq-7b0-bulk-files-modal.png. Continuing existing browser checks and final precommit; router/backend unchanged.",
+      "timestamp": "2026-12-02T10:06:12Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T09:54:54Z"
+  "updated_at": "2026-12-02T10:06:12Z"
 }
