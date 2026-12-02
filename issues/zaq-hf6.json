@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-02T21:21:19Z",
+  "description": "Replace local web_widget path dependency with jat10/web_widget branch zaq-pi3/widget-file-delivery from www-zaq-ai/web_widget PR 36 and refresh its lock entry. Action reuse: not applicable — dependency source configuration only; no operations added or changed. Verify remote branch SHA, dependency resolution, and applicable Mix quality gates. Preserve existing unrelated worktree changes.",
+  "id": "zaq-hf6",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Point web_widget dependency to PR 36 branch",
+  "type": "task",
+  "updated_at": "2026-12-02T21:21:19Z"
+}
