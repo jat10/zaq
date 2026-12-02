@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-02T17:46:32Z",
+  "description": "User explicitly supersedes isolated WebBridge receipt approach: WebBridge must execute actual shared Channels.Api -\u003e Delivery.Dispatch -\u003e Attachments.build_plan -\u003e Executor -\u003e WebBridge.execute_delivery_step, including BO and widget. Add explicit source-reference transfer semantics: selected signed source Records become bounded metadata references, no eager bytes/upload claim. Extend existing capability/requirements/plan/preparation/result/confirmation owners; persist only executed confirmed source descriptors at exact message identity, preserve source grants and current HTTP materialization preferences. BO retains existing current-user/conversation auth, no People association. Reuse existing ChatMessage/MessageHelpers; carry conversation ID to live/history URLs. Plain text/unrelated channels unchanged. No production edits existed in superseded proposal; /tmp diagnosis only. Source-references need actual step/plan evidence, native selection acceptance, card/live/history/render/download and replay/failure/security tests. Browser bug reproduction/new isolated conversation authorized; no server restart/grant changes/user screenshot conversation mutation. Consolidated feature E2E remains human-gated.",
+  "id": "zaq-n3o.9",
+  "labels": [],
+  "parent": "zaq-n3o",
+  "priority": 1,
+  "status": "open",
+  "title": "Integrate web source references through shared delivery planner and executor",
+  "type": "bug",
+  "updated_at": "2026-12-02T17:46:32Z"
+}
