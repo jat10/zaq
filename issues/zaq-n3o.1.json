@@ -39,11 +39,15 @@
     {
       "text": "2026-12-02 revised acquisition contract VERIFIED with actual pinned Drive dependency: installed incremental capability false, all4 Drive delivery tests pass through source-local buffered acquisition + bounded HTTP chunks. Binary, missing response MIME, explicit PDF export, configured PDF export default and empty exports covered. Provider upgrade is now an incremental-acquisition optimization, not a functional HTTP-download prerequisite; removed obsolete zaq-n3o.8 -\u003e zaq-n3o.3 hard dependency. Widget compatible revision remains required for HTTP consumer. Provider-owned source remains implemented/uncommitted in ../jido_connect-zaq-streaming with its existing9 transport/Catalog tests and owned CI/release gate; no publication authorized. This supersedes previous both-provider-and-widget-pins-required statements.",
       "timestamp": "2026-12-02T11:44:13Z"
+    },
+    {
+      "text": "Parent final independent review 2026-12-02:111 focused checks passed (7properties,104tests), including all Channels/Storage materializer suites, BO/widget routes/auth; independent7 distributed passed with source-local buffered acquisition/completion/cancel. Logs /tmp/zaq-independent-materialization-preference-final.log and /tmp/zaq-independent-materialization-distributed.log. Final mix q passed with4 schedulers/allchecks unchanged. Both temporary overrides OFF/restored; mix.exs/mix.lock zero diff, git diff --check passed. No remaining actionable introduced reuse/product finding in reviewed change. Provider upgrade is incremental optimization, current Drive pin functionally passes4 fallback tests; compatible widget revision remains functional release/pin gate. Broader UX/E2E/coverage/release gates remain open. No commits/push/releases/merges.",
+      "timestamp": "2026-12-02T11:48:43Z"
     }
   ],
   "priority": 1,
   "status": "closed",
   "title": "[zaq-n3o.1] Agree streaming download, browser authentication and BO transport contracts",
   "type": "task",
-  "updated_at": "2026-12-02T11:44:13Z"
+  "updated_at": "2026-12-02T11:48:43Z"
 }
