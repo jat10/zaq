@@ -7,9 +7,15 @@
   "id": "zaq-n3o.9",
   "labels": [],
   "parent": "zaq-n3o",
+  "comments": [
+    {
+      "text": "Shared source-reference implementation now uses Channels.Api -\u003e Delivery.Dispatch -\u003e Attachments.build_plan -\u003e Executor -\u003e WebBridge.execute_delivery_step. New native widget integration observes actual planner/callback calls, public live descriptor, exact canonical source descriptor/history and authenticated download. Full BO BridgeClient ingress/native selection/Agent finalization/shared delivery/LiveView live+restored card and download regression passes. Source references stay one group (bounded128 projection) and never acquire/upload bytes to publish cards. Explicit BO testing bypass is carried through trusted routing opts; no People association/grant changes. Focused53 checks passed (2properties51tests); q style findings being fixed. Manual real dev widget correctly failed source selection: Person139 has no source grant/teams while file is team1-only; no existing authorized widget11 subject found. User separately confirmed real BO card/download. Isolated browser fixture on separate test-owned HTTP ports in progress; no committed E2E suite, no dev service restart. Capability assertion migration remains awaiting explicit reply.",
+      "timestamp": "2026-12-02T18:21:11Z"
+    }
+  ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.9] Execute web source-reference attachments through shared delivery",
   "type": "bug",
-  "updated_at": "2026-12-02T17:46:34Z"
+  "updated_at": "2026-12-02T18:21:11Z"
 }
