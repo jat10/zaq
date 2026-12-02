@@ -62,11 +62,15 @@
     {
       "text": "Approved awareness implementation now passes mix q and focused regressions: 270 checks (268 tests + two properties), exit 0. Existing tests were preserved. Reads on modal open/refresh aggregate public/direct/inherited/unknown per frozen target; validation is shared with the save path. Uniform states reflect source access; mixed state defaults to Keep with explicit make/remove options; preview and per-file status show the effect. Unavailable permissions stay Unknown and block public choices until refreshed. Each save re-reads live grants; Keep preserves late public changes; removal clears only direct public grants, preserving people/teams and inheritance. Retry retains public intent even after a source write/projection error. Added concrete coverage for all public, none public, mixed Keep/grant/remove, inherited-only read-only access, direct+inherited public projection preservation, unknown refresh, partial removals, post-write projection retry, late changes, and public operation idempotency/non-public grant preservation. No source API/Action/router changes. Continuing manual browser inspection, existing E2E and final precommit.",
       "timestamp": "2026-12-02T10:40:44Z"
+    },
+    {
+      "text": "Awareness UX browser verification: Mixed preview renders 2/4 public, Keep checked and Save disabled; removal preview selects remove_public and enables Save with affected count. All-public preview starts checked. Per-file status labels and five-row 200px list remain intact; no browser page errors. Preview artifact /tmp/zaq-7b0-mixed-access-preview.png. Existing Storybook suite: 108 passed, exit 0. Existing ingestion/knowledge/multilingual specs across Firefox/WebKit/Chromium: 21 passed, 3 pre-existing skips, exit 0. Final mix q passed and git diff --check passed. Final precommit is next against completed code. None of the existing test scenarios/expectations were changed; new optional after-write failure simulation in test router preserves defaults and proves retry after partial source/projection outcomes. No backend files/API/Action/router changes.",
+      "timestamp": "2026-12-02T10:50:56Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Add bulk file permission editing to ingestion selection",
   "type": "feature",
-  "updated_at": "2026-12-02T10:40:44Z"
+  "updated_at": "2026-12-02T10:50:56Z"
 }
