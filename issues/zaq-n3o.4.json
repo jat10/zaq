@@ -27,11 +27,15 @@
     {
       "text": "User-reported missing widget card diagnosed before production edits. Exact screenshot answer a8a4a47a... connector11 persisted attachments=[]; served asset matches prepared local widget SHA256 and includes card UI. Actual isolated WebBridge.send_reply probe with selected Outgoing1 emits no attachments in final payload or receipt. Existing native selection integration passes. Engine legacy confirmation only forwards/writes descriptors for delivery_part, which web receipt lacks. Root defect is missing WebBridge live + trusted confirmed-history descriptor integration; exact screenshot private tool selection not asserted from prose. No dev writes/server restarts/identity or grant mutations. Parent diagnosis review requested. Evidence/fix ownership/validation in /tmp/zaq-widget-card-incident.md; preserving current local widget path and original Drive pin.",
       "timestamp": "2026-12-02T17:32:48Z"
+    },
+    {
+      "text": "User explicitly supersedes isolated WebBridge receipt approach: WebBridge must execute actual shared Channels.Api -\u003e Delivery.Dispatch -\u003e Attachments.build_plan -\u003e Executor -\u003e WebBridge.execute_delivery_step, including BO and widget. Add explicit source-reference transfer semantics: selected signed source Records become bounded metadata references, no eager bytes/upload claim. Extend existing capability/requirements/plan/preparation/result/confirmation owners; persist only executed confirmed source descriptors at exact message identity, preserve source grants and current HTTP materialization preferences. BO retains existing current-user/conversation auth, no People association. Reuse existing ChatMessage/MessageHelpers; carry conversation ID to live/history URLs. Plain text/unrelated channels unchanged. No production edits existed in superseded proposal; /tmp diagnosis only. Source-references need actual step/plan evidence, native selection acceptance, card/live/history/render/download and replay/failure/security tests. Browser bug reproduction/new isolated conversation authorized; no server restart/grant changes/user screenshot conversation mutation. Consolidated feature E2E remains human-gated. Tracking owning common-pipeline fix in zaq-n3o.9. Action reuse: extend existing delivery and Engine confirmation owners; local infrastructure mode/callback, no new agent Action/tool/route/downloader.",
+      "timestamp": "2026-12-02T17:46:35Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.4] Expose authorized streaming downloads through WebBridge",
   "type": "task",
-  "updated_at": "2026-12-02T17:32:48Z"
+  "updated_at": "2026-12-02T17:46:35Z"
 }
