@@ -27,11 +27,15 @@
     {
       "text": "User explicitly supersedes isolated WebBridge receipt approach: WebBridge must execute actual shared Channels.Api -\u003e Delivery.Dispatch -\u003e Attachments.build_plan -\u003e Executor -\u003e WebBridge.execute_delivery_step, including BO and widget. Add explicit source-reference transfer semantics: selected signed source Records become bounded metadata references, no eager bytes/upload claim. Extend existing capability/requirements/plan/preparation/result/confirmation owners; persist only executed confirmed source descriptors at exact message identity, preserve source grants and current HTTP materialization preferences. BO retains existing current-user/conversation auth, no People association. Reuse existing ChatMessage/MessageHelpers; carry conversation ID to live/history URLs. Plain text/unrelated channels unchanged. No production edits existed in superseded proposal; /tmp diagnosis only. Source-references need actual step/plan evidence, native selection acceptance, card/live/history/render/download and replay/failure/security tests. Browser bug reproduction/new isolated conversation authorized; no server restart/grant changes/user screenshot conversation mutation. Consolidated feature E2E remains human-gated. Tracking owning common-pipeline fix in zaq-n3o.9. Action reuse: extend existing delivery and Engine confirmation owners; local infrastructure mode/callback, no new agent Action/tool/route/downloader.",
       "timestamp": "2026-12-02T17:46:37Z"
+    },
+    {
+      "text": "User approved BO file card layout. Parent replaced plain attachment row using existing IngestionFileIcon and DesignSystem.Button icon-only download control; added rounded bordered responsive card styling with semantic tokens in styles.css. Existing component security/download tests2 passed; actual running Storybook browser verified file icon, bordered surface, filename/type/size and accessible Download filename control. CSS/markup only; auth URLs unchanged. Screenshot /tmp/zaq-bo-file-card.png. Final aggregate quality check coordinated with implementation agent.",
+      "timestamp": "2026-12-02T18:37:25Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.6] Implement BO streaming downloads with approved transport",
   "type": "task",
-  "updated_at": "2026-12-02T17:46:37Z"
+  "updated_at": "2026-12-02T18:37:25Z"
 }
