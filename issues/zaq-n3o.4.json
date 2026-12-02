@@ -31,11 +31,15 @@
     {
       "text": "User explicitly supersedes isolated WebBridge receipt approach: WebBridge must execute actual shared Channels.Api -\u003e Delivery.Dispatch -\u003e Attachments.build_plan -\u003e Executor -\u003e WebBridge.execute_delivery_step, including BO and widget. Add explicit source-reference transfer semantics: selected signed source Records become bounded metadata references, no eager bytes/upload claim. Extend existing capability/requirements/plan/preparation/result/confirmation owners; persist only executed confirmed source descriptors at exact message identity, preserve source grants and current HTTP materialization preferences. BO retains existing current-user/conversation auth, no People association. Reuse existing ChatMessage/MessageHelpers; carry conversation ID to live/history URLs. Plain text/unrelated channels unchanged. No production edits existed in superseded proposal; /tmp diagnosis only. Source-references need actual step/plan evidence, native selection acceptance, card/live/history/render/download and replay/failure/security tests. Browser bug reproduction/new isolated conversation authorized; no server restart/grant changes/user screenshot conversation mutation. Consolidated feature E2E remains human-gated. Tracking owning common-pipeline fix in zaq-n3o.9. Action reuse: extend existing delivery and Engine confirmation owners; local infrastructure mode/callback, no new agent Action/tool/route/downloader.",
       "timestamp": "2026-12-02T17:46:35Z"
+    },
+    {
+      "text": "Architecture supersedes earlier direct final-payload-only idea: actual native selection now flows through Channels.Api/Delivery.Dispatch/Attachments.build_plan/Executor/WebBridge.execute_delivery_step in explicit source_references mode. References are reauthorized metadata, not uploaded file bytes. Existing shared confirmations persist fresh prepared source descriptors; public live/history fields use Web.Attachments.project. Durable native widget test observes actual planner/callback, canonical exact-message storage, replay safety and authorized download. Isolated actual composer/browser native flow rendered new card, saved exact bytes and retained card on reload; /tmp/zaq-web-delivery-reuse-review.md records evidence and limits. Real dev widget subject currently has no source grant: no bypass/identity/grant edits made.",
+      "timestamp": "2026-12-02T18:40:21Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-n3o.4] Expose authorized streaming downloads through WebBridge",
   "type": "task",
-  "updated_at": "2026-12-02T17:46:35Z"
+  "updated_at": "2026-12-02T18:40:21Z"
 }
