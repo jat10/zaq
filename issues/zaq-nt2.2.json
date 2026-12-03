@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-03T17:04:19Z",
+  "description": "Inspect signed-record boundary; prove selection uniqueness/replay on production pure core if practical, preserve provenance verification and add correspondence tests. Action reuse: extend existing AttachDocuments reducer only if required; no new Action.",
+  "id": "zaq-nt2.2",
+  "labels": [],
+  "parent": "zaq-nt2",
+  "priority": 2,
+  "status": "open",
+  "title": "Verify attachment selection replay",
+  "type": "task",
+  "updated_at": "2026-12-03T17:04:19Z"
+}
