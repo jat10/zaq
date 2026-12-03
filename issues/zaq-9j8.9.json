@@ -1,6 +1,7 @@
 {
   "assignee": "Jad",
   "blocked_by": [
+    "zaq-9j8.30",
     "zaq-9j8.8"
   ],
   "blocks": [
@@ -61,5 +62,5 @@
   "status": "in_progress",
   "title": "[zaq-9j8.9] Validate PR5 delivery journeys and update owning documentation",
   "type": "task",
-  "updated_at": "2026-11-28T10:43:37Z"
+  "updated_at": "2026-12-03T17:20:05Z"
 }
