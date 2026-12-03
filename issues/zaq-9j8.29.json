@@ -17,11 +17,15 @@
     {
       "text": "Implemented and issue-level validation passed: mix q (format/hooks/compile/Credo/docs); 158 isolated checks (157 tests, 1 property), seed 426549, covering new Connection characterization, existing Api, actual attachment API/executor/confirmation path and transport compatibility. Initial broader run also passed existing EmailBridge tests; failures were corrected new fixtures plus preserved invalid-opts compatibility. Delivery.Connection is the sole outgoing lookup/validation owner; removed unused Api outgoing_connection/delivery_connection after Serena reference audit. Exact text maps and legacy SMTP text selection retained; planned transports freeze settings/opts/destination. Virtual BO works for atom/string web without ChannelConfig; explicit failures never default. No existing tests changed. Logs /tmp/zaq-9j8-29-q-final.log and /tmp/zaq-9j8-29-targeted.log. Proceeding to dependent .30; final gate and downstream owner review remain, do not close .20 or acceptance/UX/E2E/review gates.",
       "timestamp": "2026-12-03T17:30:10Z"
+    },
+    {
+      "text": "FINAL validation: implementation complete in PR5, uncommitted. Issue mix q PASS and 158 isolated checks PASS; broader combined .30 run 403 PASS. Final mix precommit completed in 458.4s, exit 2: 12706/12709 passed (48 doctests, 387 properties, 12271/12274 tests), 1 skipped/167 excluded. Only failures are three Office conversion cases with the existing zaq-n2e signature; affected ingestion/converter source and tests are unchanged from HEAD. No independent baseline rerun or new root-cause attribution. No assertion changes/skips. Final git diff --check PASS. Report /tmp/zaq-9j8-29-30-report.md; complete gate /tmp/zaq-9j8-29-30-precommit.log and .exit. Issue remains open for normal review/landing; .20 owner review and PR5 .9/.10/.11/.12 gates preserved. No final approval requested while gate fails; no Lynx, commits or pushes.",
+      "timestamp": "2026-12-03T17:47:32Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-9j8.29] [PR5 finding 1] Consolidate delivery connection resolution in one owner",
   "type": "task",
-  "updated_at": "2026-12-03T17:30:10Z"
+  "updated_at": "2026-12-03T17:47:32Z"
 }
