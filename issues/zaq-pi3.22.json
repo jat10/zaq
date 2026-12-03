@@ -18,11 +18,15 @@
     {
       "text": "Validation: new classification test failed before implementation; 35 focused checks passed (1 property, 34 tests) across preview builders, delivered content acquisition and BO HTTP security/preview integration. mix q passed after alias ordering correction. No HTTP allowlist, Channels-to-Web dependency or existing behavioral assertion changed.",
       "timestamp": "2026-12-03T17:44:37Z"
+    },
+    {
+      "text": "Final-state checkpoint: included in 235 passing focused checks; all five media types, representation MIME versus source filename, absent media bytes, text/converted previews and unsafe HTTP inline rejection covered. BO shares FilePreviewData.media_preview?/1; Channels acquisition and HTTP acquired-MIME security stay independent.",
+      "timestamp": "2026-12-03T19:01:21Z"
     }
   ],
   "priority": 2,
   "status": "closed",
   "title": "[zaq-pi3.22] [PR6 finding 2] Consolidate attachment preview classification without security drift",
   "type": "task",
-  "updated_at": "2026-12-03T17:44:40Z"
+  "updated_at": "2026-12-03T19:01:21Z"
 }
