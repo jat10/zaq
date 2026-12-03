@@ -22,11 +22,15 @@
     {
       "text": "User found TXT fallback was not theme responsive after shared summary reuse: existing file_icon_color fallback used text-black/30. Replaced it with shared generic-icon semantic color class backed by --zaq-text-color-body-tertiary, so ingestion/chat generic and TXT SVG currentColor follows the active theme. Adding regression assertion and real light/dark browser check; provider artwork and type-specific colors remain unchanged.",
       "timestamp": "2026-12-03T18:22:40Z"
+    },
+    {
+      "text": "User-confirmed TXT theme regression now has a component regression case through the real shared summary: generic SVG must use currentColor and no fixed black class. Real light/dark CSS inspection pending final validation. User screenshot and directions also expanded shared reuse from icon-only to existing ingestion grid-card shell and shared file summary; preserved ingestion component expectations.",
+      "timestamp": "2026-12-03T18:24:48Z"
     }
   ],
   "priority": 2,
   "status": "closed",
   "title": "[zaq-pi3.23] [PR6 finding 3] Reuse file-icon presentation and diagnose missing BO attachment icons",
   "type": "bug",
-  "updated_at": "2026-12-03T18:22:40Z"
+  "updated_at": "2026-12-03T18:24:48Z"
 }
