@@ -11,9 +11,15 @@
   "id": "zaq-9j8.30",
   "labels": [],
   "parent": "zaq-9j8",
+  "comments": [
+    {
+      "text": "Pre-edit contract and reuse decision: CommunicationBridge owns optional execute_delivery/4 (Outgoing, Plan or existing requirements-error tuple, frozen connection, trusted opts) returning Executor.response. Built-ins delegate to Executor.execute/5 with their own module; Executor alone owns preparation, DAG scheduling, deadlines/failure policy and invokes execute_delivery_step/3. Dispatch owns planning, reporting, completion, public response once. This is intentionally a thin integration ownership seam, not a runtime bug fix. Provide a default overridable entry through existing use CommunicationBridge, explicit WebBridge entry for PR6 compatibility, and tested direct-Executor fallback for legacy step-only bridges. Capability activation still requires existing step callback; merely exporting the entry cannot enable files. No new Action, scheduler, retry or persistence. Add integration tests through actual Api/planner/preparation/executor/confirmation before production edits; preserve existing tests and .9/.10/.11/.12 gates. PR6 persistence-before-publication remains zaq-pi3.24 only.",
+      "timestamp": "2026-12-03T17:30:16Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-9j8.30] [PR5 finding 2] Move plan execution entry to the selected bridge while reusing the executor",
   "type": "task",
-  "updated_at": "2026-12-03T17:30:14Z"
+  "updated_at": "2026-12-03T17:30:16Z"
 }
