@@ -68,11 +68,15 @@
     {
       "text": "Current final source: three inline cards, same-row +N only, four-column full-height drawer, shared ingestion grid-card/summary, concise type/size, preview pointer, fixed secondary download zone, theme-aware TXT. 235 focused checks and mix q pass; widget 23 Node unit tests and TS/Vite build pass, 13 focused package tests pass. Temporary actual-component browser inspections passed 78 combinations before the final mobile specificity correction; rerun now also checks mobile full-width panel/name visibility. New feature E2E still gated .17 -\u003e .18. Existing E2E/full precommit running; package strict compilation has unchanged ww-e4z warnings.",
       "timestamp": "2026-12-03T19:01:24Z"
+    },
+    {
+      "text": "User instruction: stop further changes to web_widget and finish ZAQ. No further widget edits/builds will be made; existing widget working-tree changes are preserved. ZAQ implementation, mix q, 235 focused checks and temporary browser validation pass. Finishing validation/report only, with known existing settings E2E failure and strict package warnings disclosed. No commit/push authorized.",
+      "timestamp": "2026-12-03T19:05:17Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Reuse attachment cards with inline count and four-column drawer",
   "type": "task",
-  "updated_at": "2026-12-03T19:01:24Z"
+  "updated_at": "2026-12-03T19:05:17Z"
 }
