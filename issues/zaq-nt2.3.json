@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-03T17:04:20Z",
+  "description": "Prove local concurrent cancellation under explicit preconditions using actual Stream code. Retain distributed integration tests; no claim of no in-flight messages on request send. Action reuse: reuse existing Materialization.Stream.",
+  "id": "zaq-nt2.3",
+  "labels": [],
+  "parent": "zaq-nt2",
+  "priority": 2,
+  "status": "open",
+  "title": "Verify stream cancellation contract",
+  "type": "task",
+  "updated_at": "2026-12-03T17:04:20Z"
+}
