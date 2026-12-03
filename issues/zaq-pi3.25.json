@@ -52,11 +52,15 @@
     {
       "text": "FINAL USER CLARIFICATION: keep THREE inline files; same-row control shows ellipsis plus remaining count (⋯ +N); drawer has FOUR columns, full height/all files/normal overflow. This supersedes the immediately prior first-four-inline request. Desktop inline keeps three stable 30% tracks; drawer uses four fixed tracks. Narrow inline uses two columns for readability. Updated only new regression cases authored during this task.",
       "timestamp": "2026-12-03T18:35:40Z"
+    },
+    {
+      "text": "User screenshot reproduced missing visible count: BO More control retained icon_only after a prior formatting-sensitive edit. Removed icon/icon_only and render ⋯ +remaining directly in the DS button label. New component assertion verifies visible DOM text (not merely aria-label/title) so the count cannot be hidden again.",
+      "timestamp": "2026-12-03T18:37:17Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:35:40Z"
+  "updated_at": "2026-12-03T18:37:17Z"
 }
