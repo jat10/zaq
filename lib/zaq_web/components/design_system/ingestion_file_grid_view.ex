@@ -1,6 +1,6 @@
 defmodule ZaqWeb.Components.DesignSystem.IngestionFileGridView do
   @moduledoc """
-  BO ingestion file browser — card grid view via `DesignSystem.Table.Grid`.
+  Shared file summaries and the BO ingestion card grid via `DesignSystem.Table.Grid`.
   """
 
   use Phoenix.Component
@@ -165,6 +165,32 @@ defmodule ZaqWeb.Components.DesignSystem.IngestionFileGridView do
     """
   end
 
+  @doc "Shared file icon, name and details; ingestion actions and state remain with their caller."
+  attr :name, :string, required: true
+  attr :mime_type, :string, default: nil
+  attr :icon_url, :string, default: nil
+  attr :size, :integer, default: nil
+  attr :layout, :atom, default: :stacked, values: [:stacked, :inline]
+  attr :secondary_text, :string, default: nil
+  attr :icon_class, :string, default: "w-10 h-10 mb-2 shrink-0"
+
+  def file_summary(assigns) do
+    ~H"""
+    <div class={["zaq-file-summary", "zaq-file-summary--#{@layout}"]}>
+      <IngFileIcon.file_icon
+        name={@name}
+        mime_type={@mime_type}
+        icon_url={@icon_url}
+        class={"zaq-file-summary__icon #{@icon_class}"}
+      />
+      <span class="zaq-text-body-sm zaq-file-summary__name" title={@name}>{@name}</span>
+      <span class="zaq-text-caption zaq-file-summary__metadata" title={@mime_type}>
+        {@secondary_text || SizeFormat.format_size(@size)}
+      </span>
+    </div>
+    """
+  end
+
   attr :entry, :map, required: true
   attr :ingestion_map, :map, required: true
   attr :watch_supported, :boolean, required: true
@@ -179,32 +205,12 @@ defmodule ZaqWeb.Components.DesignSystem.IngestionFileGridView do
       phx-click="open_preview"
       phx-value-path={record_path(@entry)}
     >
-      <img
-        :if={record_icon_url(@entry)}
-        src={record_icon_url(@entry)}
-        class="w-10 h-10 mb-2 shrink-0"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-      <IngFileIcon.file_icon
-        :if={!record_icon_url(@entry)}
+      <.file_summary
         name={@entry.name}
-        class={"w-10 h-10 mb-2 #{IngFileIcon.file_icon_color(@entry.name)}"}
+        mime_type={Map.get(@entry, :mime_type)}
+        icon_url={record_icon_url(@entry)}
+        size={@entry.size}
       />
-      <span
-        class="zaq-text-body-sm text-center leading-tight px-2 truncate max-w-full"
-        style="color: var(--zaq-text-color-body-default)"
-        title={@entry.name}
-      >
-        {@entry.name}
-      </span>
-      <span
-        class="zaq-text-caption mt-0.5 text-center"
-        style="color: var(--zaq-text-color-body-tertiary)"
-      >
-        {SizeFormat.format_size(@entry.size)}
-      </span>
       <.grid_file_status entry={@entry} ingestion_map={@ingestion_map} />
       <% status = file_ingestion_status(@ingestion_map, @entry.name) %>
       <span class="mt-2">

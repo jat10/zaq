@@ -17,6 +17,28 @@ defmodule Zaq.Channels.DeliveryConfirmation do
 
   @reasons [:rejected, :missing_configuration, :unsupported_provider, :timeout, :unknown]
 
+  @doc "Requires explicit durable source-reference readiness without asserting transport success."
+  @spec prepare_references(Outgoing.t(), map(), keyword()) :: :ok | {:error, atom()}
+  def prepare_references(outgoing, reference, opts) do
+    router = Keyword.get(opts, :delivery_node_router, NodeRouter)
+
+    event =
+      Event.new(%{outgoing: outgoing, reference: reference}, :engine,
+        actor: opts[:actor],
+        opts: [action: :prepare_delivery_references, confidential: true]
+      )
+
+    case router.dispatch(event) do
+      %Event{response: {:ok, %{references: :stored}}} -> :ok
+      %Event{response: {:error, reason}} when is_atom(reason) -> {:error, reason}
+      _ -> {:error, :reference_storage_unavailable}
+    end
+  rescue
+    _ -> {:error, :reference_storage_unavailable}
+  catch
+    _, _ -> {:error, :reference_storage_unavailable}
+  end
+
   @doc "Reports confirmed messages and terminal attempt facts, including full success; preserves transport results."
   def record_attempt(response, outgoing, opts) do
     result =

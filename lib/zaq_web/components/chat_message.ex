@@ -46,7 +46,10 @@ defmodule ZaqWeb.Components.ChatMessage do
   alias ZaqWeb.Components.AgentTracePanel
   alias ZaqWeb.Components.BOModal
   alias ZaqWeb.Components.DesignSystem.Button, as: DSButton
+  alias ZaqWeb.Components.DesignSystem.IngestionFileGridView
   alias ZaqWeb.Components.DesignSystem.IngestionFileIcon
+  alias ZaqWeb.Components.DesignSystem.Table.Grid
+  alias ZaqWeb.Components.Drawer
   alias ZaqWeb.Helpers.Markdown
   alias ZaqWeb.Helpers.SizeFormat
 
@@ -60,6 +63,7 @@ defmodule ZaqWeb.Components.ChatMessage do
   attr :timestamp, :any, required: true
   attr :filters, :list, default: []
   attr :attachments, :list, default: []
+  attr :attachment_group_id, :string, default: nil
   attr :align, :atom, values: [:left, :right], default: :right
   attr :author_name, :string, default: nil
   attr :person_id, :integer, default: nil
@@ -86,12 +90,12 @@ defmodule ZaqWeb.Components.ChatMessage do
         name={@author_name}
         person_id={@person_id}
       />
-      <div class="max-w-[70%]">
+      <div class={["max-w-[70%]", @attachments != [] && "w-full"]}>
         <p :if={@author_name} class="zaq-text-caption mb-1">{@author_name}</p>
         <div class="zaq-chat-user-bubble">
           <%!-- Use div (not p): body_html may include buttons from @-filters; p+interactive HTML breaks layout in browsers. --%>
           <div class="zaq-text-body whitespace-pre-wrap">{@body_html}</div>
-          <.attachment_list attachments={@attachments} />
+          <.attachment_list attachments={@attachments} group_id={@attachment_group_id} />
         </div>
         <div class={[
           "flex items-center gap-2 mt-1",
@@ -110,26 +114,117 @@ defmodule ZaqWeb.Components.ChatMessage do
   attr :attachments, :list, required: true
   attr :preview_event, :string, default: nil
 
+  attr :group_id, :string, default: nil
+
   defp attachment_list(assigns) do
+    id =
+      "chat-files-" <>
+        Base.url_encode64(
+          :crypto.hash(:sha256, :erlang.term_to_binary({assigns.group_id, assigns.attachments})),
+          padding: false
+        )
+
+    trigger = "#{id}-trigger"
+
+    open =
+      JS.remove_attribute("hidden", to: "##{id}")
+      |> JS.set_attribute({"aria-expanded", "true"}, to: "##{trigger}")
+      |> JS.dispatch("zaq:dialog-open", to: "##{id}")
+
+    close =
+      JS.set_attribute({"hidden", ""}, to: "##{id}")
+      |> JS.set_attribute({"aria-expanded", "false"}, to: "##{trigger}")
+      |> JS.dispatch("zaq:dialog-close", to: "##{id}")
+
+    assigns = assign(assigns, id: id, trigger: trigger, open: open, close: close)
+
+    ~H"""
+    <div class="zaq-chat-attachment-row">
+      <.attachment_cards
+        attachments={Enum.take(@attachments, 3)}
+        preview_event={@preview_event}
+        drawer?={false}
+        close_drawer={nil}
+      />
+      <DSButton.button
+        :if={length(@attachments) > 3}
+        id={@trigger}
+        variant={:secondary}
+        class="zaq-chat-attachment-more"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls={@id}
+        phx-click={@open}
+        aria-label={"More files (#{length(@attachments) - 3})"}
+        title={"More files (#{length(@attachments) - 3})"}
+      >
+        +{length(@attachments) - 3}
+      </DSButton.button>
+    </div>
+    <%= if length(@attachments) > 3 do %>
+      <Drawer.drawer
+        id={@id}
+        is_open={false}
+        client_controlled={true}
+        on_close={@close}
+        return_focus_id={@trigger}
+        panel_class="zaq-chat-attachment-drawer"
+      >
+        <:header>
+          <h3 id={"#{@id}-title"} class="zaq-text-h3">Attached files ({length(@attachments)})</h3>
+        </:header>
+        <.attachment_cards
+          attachments={@attachments}
+          preview_event={@preview_event}
+          drawer?={true}
+          close_drawer={@close}
+        />
+      </Drawer.drawer>
+    <% end %>
+    """
+  end
+
+  attr :attachments, :list, required: true
+  attr :preview_event, :string, default: nil
+  attr :drawer?, :boolean, default: false
+  attr :close_drawer, :any, default: nil
+
+  defp attachment_cards(assigns) do
     ~H"""
     <div
       :if={@attachments != []}
-      class="zaq-chat-attachments mt-3"
-      data-count={min(length(@attachments), 4)}
+      class={["zaq-chat-attachments mt-3", @drawer? && "zaq-chat-attachments--drawer"]}
+      data-count={length(@attachments)}
       tabindex="0"
       role="region"
       aria-label="Attached files"
     >
-      <div
+      <Grid.grid_card
         :for={attachment <- @attachments}
-        class="zaq-card-default zaq-chat-attachment"
+        class="zaq-chat-attachment"
         data-testid="chat-attachment"
       >
+        <:actions :if={attachment_value(attachment, "download_url")}>
+          <DSButton.button
+            href={attachment_value(attachment, "download_url")}
+            download
+            target="_blank"
+            rel="noopener"
+            variant={:secondary}
+            icon="hero-arrow-down-tray"
+            icon_only
+            class="zaq-chat-attachment__download"
+            aria-label={"Download #{attachment_value(attachment, "name") || "attachment"}"}
+            title="Download file"
+          />
+        </:actions>
         <button
           :if={@preview_event && attachment_value(attachment, "preview_message_id")}
           type="button"
           class="zaq-chat-attachment__preview"
-          phx-click={@preview_event}
+          phx-click={
+            if(@close_drawer, do: JS.push(@close_drawer, @preview_event), else: @preview_event)
+          }
           phx-value-message_id={attachment_value(attachment, "preview_message_id")}
           phx-value-attachment_index={attachment_value(attachment, "preview_attachment_index")}
           aria-label={"Preview #{attachment_value(attachment, "name") || "attachment"}"}
@@ -142,20 +237,7 @@ defmodule ZaqWeb.Components.ChatMessage do
         >
           <.attachment_info attachment={attachment} />
         </div>
-        <DSButton.button
-          :if={attachment_value(attachment, "download_url")}
-          href={attachment_value(attachment, "download_url")}
-          download
-          target="_blank"
-          rel="noopener"
-          variant={:tertiary}
-          icon="hero-arrow-down-tray"
-          icon_only
-          class="zaq-chat-attachment__download shrink-0"
-          aria-label={"Download #{attachment_value(attachment, "name") || "attachment"}"}
-          title="Download file"
-        />
-      </div>
+      </Grid.grid_card>
     </div>
     """
   end
@@ -164,7 +246,13 @@ defmodule ZaqWeb.Components.ChatMessage do
     mime_type = attachment_value(attachment, "mime_type")
     size = attachment_value(attachment, "size")
 
-    [mime_type, if(is_integer(size), do: SizeFormat.format_size(size))]
+    type =
+      IngestionFileIcon.file_type_label(
+        attachment_value(attachment, "name") || "Attachment",
+        mime_type
+      )
+
+    [type, if(is_integer(size), do: SizeFormat.format_size(size))]
     |> Enum.reject(&is_nil/1)
     |> Enum.join(" · ")
   end
@@ -173,23 +261,17 @@ defmodule ZaqWeb.Components.ChatMessage do
 
   defp attachment_info(assigns) do
     ~H"""
-    <span class="zaq-chat-attachment__icon" aria-hidden="true">
-      <IngestionFileIcon.file_icon
-        name={attachment_value(@attachment, "name") || "Attachment"}
-        class="zaq-chat-attachment__file-icon"
-      />
+    <IngestionFileGridView.file_summary
+      name={attachment_value(@attachment, "name") || "Attachment"}
+      mime_type={attachment_value(@attachment, "mime_type")}
+      size={attachment_value(@attachment, "size")}
+      layout={:inline}
+      secondary_text={attachment_details(@attachment)}
+      icon_class="zaq-chat-attachment__file-icon"
+    />
+    <span :if={attachment_value(@attachment, "downloadable") == false} class="zaq-text-caption">
+      File unavailable
     </span>
-    <div class="zaq-chat-attachment__details">
-      <span class="zaq-text-body-sm zaq-chat-attachment__name">
-        {attachment_value(@attachment, "name") || "Attachment"}
-      </span>
-      <span class="zaq-text-caption zaq-chat-attachment__metadata">
-        {attachment_details(@attachment)}
-      </span>
-      <span :if={attachment_value(@attachment, "downloadable") == false} class="zaq-text-caption">
-        File unavailable
-      </span>
-    </div>
     """
   end
 
@@ -226,6 +308,7 @@ defmodule ZaqWeb.Components.ChatMessage do
   # List of sources — strings (file paths) or maps with "path" and optional "index"
   attr :sources, :list, default: []
   attr :attachments, :list, default: []
+  attr :attachment_group_id, :string, default: nil
   attr :is_error, :boolean, default: false
 
   attr :delivery_state, :atom,
@@ -275,7 +358,7 @@ defmodule ZaqWeb.Components.ChatMessage do
     <div
       class={[
         "min-w-0",
-        @tool_steps != [] && "w-full",
+        (@tool_steps != [] or @attachments != []) && "w-full",
         if(@align == :right, do: "animate-slide-in-right", else: "animate-slide-in-left")
       ]}
       data-testid="chat-assistant-bubble"
@@ -284,9 +367,10 @@ defmodule ZaqWeb.Components.ChatMessage do
     >
       <div class={["flex min-w-0", if(@align == :right, do: "justify-end", else: "justify-start")]}>
         <div class={[
-          "flex min-w-0 max-w-[82%] gap-4",
+          "flex min-w-0 gap-4",
+          if(@attachments != [], do: "max-w-full", else: "max-w-[82%]"),
           @pending_delivery? && "zaq-chat-delivery-column",
-          @tool_steps != [] && "w-full",
+          (@tool_steps != [] or @attachments != []) && "w-full",
           @align == :right && "flex-row-reverse"
         ]}>
           <div class="shrink-0 mt-0.5">
@@ -414,7 +498,11 @@ defmodule ZaqWeb.Components.ChatMessage do
               </div>
             <% end %>
 
-            <.attachment_list attachments={@attachments} preview_event={@attachment_preview_event} />
+            <.attachment_list
+              attachments={@attachments}
+              preview_event={@attachment_preview_event}
+              group_id={@attachment_group_id || @msg_id}
+            />
 
             <%!-- Source references (flat rows) --%>
             <div

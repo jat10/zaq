@@ -63,11 +63,20 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewData do
   @spec load(String.t() | Record.t(), map()) :: {:ok, map()} | {:error, :unauthorized}
   def load(input, current_user), do: load(input, current_user, [])
 
+  @doc """
+  Classifies acquired representation MIME for BO image/PDF rendering via a raw URL.
+  This presentation decision does not authorize HTTP inline content. Channels
+  independently decides acquisition; the HTTP consumer checks actual acquired MIME.
+  """
+  @spec media_preview?(term()) :: boolean()
+  def media_preview?(mime),
+    do: mime in ["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"]
+
   @doc "Formats already authorized attachment content for the shared preview, without acquiring or authorizing a source."
   def from_content(%{filename: name, content_type: mime} = file, raw_url)
       when is_binary(name) and is_binary(mime) do
     content = Map.get(file, :content)
-    inline? = mime in ["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"]
+    inline? = media_preview?(mime)
 
     ext = representation_extension(mime, name)
 

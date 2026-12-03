@@ -1541,6 +1541,15 @@ durable source descriptor. A failed source check follows the shared abort/contin
 policy and never confirms that file. Actual content acquisition occurs later in
 the independently authenticated download request.
 
+Before WebBridge publishes downloadable BO/widget cards, its existing publication
+step requires `references: :stored` from the confidential Engine
+`prepare_delivery_references` action. It sends the freshly authorized prepared
+descriptors for the exact input/answer. Storage rejection or unavailability stops
+publication with `content_unavailable`; no successful attachment receipt is minted.
+A publication failure leaves saved references intact for an idempotent retry.
+Transport confirmation still follows publication. Ordinary text and external
+provider send-then-confirm flows retain their existing lifecycle.
+
 Packing enforces positive count and known byte limits using available raw-size
 lower bounds. Missing Record sizes remain unknown. IMAP attachment Records retain
 MIME encoded size; their durable `email:imap` communication-media source marks

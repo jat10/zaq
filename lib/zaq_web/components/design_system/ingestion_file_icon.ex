@@ -1,24 +1,50 @@
 defmodule ZaqWeb.Components.DesignSystem.IngestionFileIcon do
   @moduledoc """
-  Extension-specific file icons for the BO ingestion file browser.
+  Shared file icons for ingestion and chat, selected from safe MIME/name metadata.
+  Ingestion callers may retain their connected provider icon preference.
   """
 
   use Phoenix.Component
 
-  @doc "Renders a file-type icon based on the file extension."
+  @mime_extensions %{
+    "application/pdf" => ".pdf",
+    "application/vnd.google-apps.document" => ".docx",
+    "application/vnd.google-apps.spreadsheet" => ".xlsx",
+    "application/vnd.google-apps.presentation" => ".pptx",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => ".docx",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" => ".xlsx",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation" => ".pptx"
+  }
+
+  @doc "Renders the connected provider icon when supplied, otherwise a local MIME/extension SVG."
   attr :name, :string, required: true
   attr :class, :string, default: "w-4 h-4"
+  attr :mime_type, :string, default: nil
+  attr :icon_url, :string, default: nil
 
   def file_icon(%{name: name} = assigns) do
     gradient_id = "img-gradient-#{:erlang.phash2(name)}"
 
     assigns =
       assigns
-      |> assign(:ext, Path.extname(name) |> String.downcase())
+      |> assign(:ext, file_extension(name, assigns.mime_type))
+      |> assign(
+        :document_label,
+        if(assigns.mime_type == "application/vnd.google-apps.document", do: "DOCS", else: "DOCX")
+      )
+      |> assign(
+        :sheet_label,
+        if(assigns.mime_type == "application/vnd.google-apps.spreadsheet",
+          do: "SHEETS",
+          else: "XLSX"
+        )
+      )
       |> assign(:gradient_id, gradient_id)
 
     ~H"""
     <%= cond do %>
+      <% @icon_url -> %>
+        <img src={@icon_url} class={@class} alt="" loading="lazy" decoding="async" />
       <% @ext == ".pdf" -> %>
         <svg class={@class} viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
@@ -76,7 +102,7 @@ defmodule ZaqWeb.Components.DesignSystem.IngestionFileIcon do
             font-weight="700"
             font-size="17"
           >
-            DOCX
+            {@document_label}
           </text>
         </svg>
       <% @ext in [".xlsx", ".xls"] -> %>
@@ -99,7 +125,7 @@ defmodule ZaqWeb.Components.DesignSystem.IngestionFileIcon do
             font-weight="700"
             font-size="17"
           >
-            XLSX
+            {@sheet_label}
           </text>
         </svg>
       <% @ext in [".png", ".jpg", ".jpeg"] -> %>
@@ -188,7 +214,13 @@ defmodule ZaqWeb.Components.DesignSystem.IngestionFileIcon do
         </svg>
       <% true -> %>
         <%!-- Generic document icon --%>
-        <svg class={@class} fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <svg
+          class={[@class, "zaq-file-icon--generic"]}
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          viewBox="0 0 24 24"
+        >
           <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
           <polyline points="14 2 14 8 20 8" />
         </svg>
@@ -196,8 +228,36 @@ defmodule ZaqWeb.Components.DesignSystem.IngestionFileIcon do
     """
   end
 
-  def file_icon_color(name) do
-    case Path.extname(name) |> String.downcase() do
+  @doc "Returns a concise file-type label from safe MIME/name metadata."
+  @spec file_type_label(String.t(), String.t() | nil) :: String.t()
+  def file_type_label(name, mime) do
+    case mime do
+      "application/vnd.google-apps.document" ->
+        "DOCS"
+
+      "application/vnd.google-apps.spreadsheet" ->
+        "SHEETS"
+
+      "application/vnd.google-apps.presentation" ->
+        "SLIDES"
+
+      _ ->
+        name
+        |> file_extension(mime)
+        |> String.trim_leading(".")
+        |> String.upcase()
+        |> nonempty_file_type()
+    end
+  end
+
+  defp nonempty_file_type(""), do: "File"
+  defp nonempty_file_type(label), do: label
+
+  defp file_extension(name, mime),
+    do: Map.get(@mime_extensions, mime, Path.extname(name) |> String.downcase())
+
+  def file_icon_color(name, mime \\ nil) do
+    case file_extension(name, mime) do
       ".pdf" -> "text-red-400"
       ".md" -> "zaq-text-accent"
       ".xlsx" -> "text-emerald-500"

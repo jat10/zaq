@@ -5,6 +5,7 @@ defmodule ZaqWeb.Components.Drawer.Attrs do
     quote do
       attr :id, :string, required: true
       attr :is_open, :boolean, required: true
+      attr :client_controlled, :boolean, default: false
       attr :on_close, :any, required: true
       attr :placement, :atom, default: :right, values: [:left, :right, :top, :bottom]
       attr :size, :atom, default: :two_thirds, values: [:one_third, :two_thirds]
@@ -23,7 +24,8 @@ defmodule ZaqWeb.Components.Drawer do
   Reusable Back Office drawer primitive.
 
   Parent LiveViews own visibility via `is_open` — this component does not manage
-  open/close state internally. Pass `on_close` as a LiveView event string or
+  open/close state internally. Opt-in client_controlled keeps a closed shell
+  mounted for parent JS visibility commands and DialogOverlay events. Pass `on_close` as a LiveView event string or
   `%Phoenix.LiveView.JS{}` for backdrop, Escape, and header close actions.
 
   Includes `DialogOverlay` hook for focus trap and body scroll lock (shared hook
@@ -57,7 +59,9 @@ defmodule ZaqWeb.Components.Drawer do
 
     ~H"""
     <div
-      :if={@is_open}
+      :if={@is_open or @client_controlled}
+      hidden={@client_controlled and not @is_open}
+      data-client-controlled={to_string(@client_controlled)}
       id={@id}
       class="zaq-drawer-overlay"
       phx-hook="DialogOverlay"
@@ -129,6 +133,7 @@ defmodule ZaqWeb.Components.Drawer do
     <.drawer
       id={@id}
       is_open={@is_open}
+      client_controlled={@client_controlled}
       on_close={@on_close}
       placement={@placement}
       size={@size}

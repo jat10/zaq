@@ -347,6 +347,119 @@ defmodule ZaqWeb.DeliveredFileControllerTest do
     assert Repo.get!(Message, answer.id).attachments == [descriptor]
   end
 
+  test "BO reference readiness precedes publication even when confirmation storage is unavailable",
+       ctx do
+    {outgoing, event} = reference_delivery(ctx)
+
+    Mox.stub(Zaq.NodeRouterMock, :dispatch, fn event ->
+      if event.opts[:action] == :record_delivery_confirmation,
+        do: %{event | response: {:error, :storage_unavailable}},
+        else: Zaq.NodeRouter.dispatch(event)
+    end)
+
+    event = %{event | opts: event.opts ++ [delivery_node_router: Zaq.NodeRouterMock]}
+    assert {:ok, _} = Zaq.NodeRouter.dispatch(event).response
+    assert_receive {:web_response, :pipeline_result, %{payload: %{attachments: [card]}}}
+    assert card["downloadable"]
+    answer_id = outgoing.metadata.assistant_message_id
+    assert [_] = Repo.get!(Message, answer_id).attachments
+    path = "/bo/chat/attachments/#{ctx.conversation.id}/#{answer_id}/0"
+    assert response(get(ctx.conn, path), 200) == "Exact download bytes"
+  end
+
+  test "BO failed readiness publishes no cards and a retry recovers without duplicate descriptors",
+       ctx do
+    {outgoing, event} = reference_delivery(ctx)
+
+    Mox.stub(Zaq.NodeRouterMock, :dispatch, fn event ->
+      %{event | response: {:ok, %{history_capture: :unavailable}}}
+    end)
+
+    blocked = %{event | opts: event.opts ++ [delivery_node_router: Zaq.NodeRouterMock]}
+    assert {:error, %{reason: :content_unavailable}} = Zaq.NodeRouter.dispatch(blocked).response
+    refute_received {:web_response, :pipeline_result, %{payload: %{attachments: [_ | _]}}}
+    assert Repo.get!(Message, outgoing.metadata.assistant_message_id).attachments == []
+
+    for _ <- 1..2 do
+      assert {:ok, _} = Zaq.NodeRouter.dispatch(event).response
+      assert_receive {:web_response, :pipeline_result, %{payload: %{attachments: [_]}}}
+      assert [_] = Repo.get!(Message, outgoing.metadata.assistant_message_id).attachments
+    end
+  end
+
+  test "BO references survive publication failure and remain recoverable on retry", ctx do
+    {outgoing, event} = reference_delivery(ctx)
+    broken = put_in(event.request.routing_context.attributes, %{})
+    assert {:error, _} = Zaq.NodeRouter.dispatch(broken).response
+    assert [_] = Repo.get!(Message, outgoing.metadata.assistant_message_id).attachments
+    refute_received {:web_response, :pipeline_result, %{payload: %{attachments: [_ | _]}}}
+    assert {:ok, _} = Zaq.NodeRouter.dispatch(event).response
+    assert_receive {:web_response, :pipeline_result, %{payload: %{attachments: [_]}}}
+    assert [_] = Repo.get!(Message, outgoing.metadata.assistant_message_id).attachments
+  end
+
+  test "BO readiness rejects a different publication UUID and refreshes its current actor", ctx do
+    {outgoing, event} = reference_delivery(ctx)
+
+    wrong_answer =
+      put_in(event.request.metadata.persisted_assistant_message_id, Ecto.UUID.generate())
+
+    other = Zaq.AccountsFixtures.user_fixture(%{must_change_password: false})
+
+    for rejected <- [wrong_answer, %{event | actor: nil}, %{event | actor: %{user_id: other.id}}] do
+      assert {:error, %{reason: :content_unavailable}} =
+               Zaq.NodeRouter.dispatch(rejected).response
+
+      assert Repo.get!(Message, outgoing.metadata.assistant_message_id).attachments == []
+      refute_received {:web_response, :pipeline_result, %{payload: %{attachments: [_ | _]}}}
+    end
+  end
+
+  defp reference_delivery(ctx) do
+    alias Zaq.Channels.Web.Delivery
+    alias Zaq.Engine.Messages.{Incoming, Outgoing}
+
+    {:ok, input} =
+      Conversations.add_message(ctx.conversation, %{
+        role: "user",
+        content: "File",
+        metadata: %{"execution_status" => "completed"}
+      })
+
+    {:ok, answer} =
+      Conversations.add_message(ctx.conversation, %{
+        role: "assistant",
+        content: "File",
+        metadata: %{"in_reply_to_message_id" => input.id}
+      })
+
+    topic = "reference-order:#{Ecto.UUID.generate()}"
+    Phoenix.PubSub.subscribe(Zaq.PubSub, topic)
+
+    outgoing = %Outgoing{
+      provider: :web,
+      channel_id: "bo",
+      body: "File",
+      attachments: [ctx.record],
+      metadata: %{
+        conversation_id: ctx.conversation.id,
+        user_message_id: input.id,
+        assistant_message_id: answer.id,
+        persisted_assistant_message_id: answer.id,
+        request_id: Ecto.UUID.generate()
+      },
+      routing_context: %Incoming.RoutingContext{
+        attributes: %{"web_delivery" => Delivery.reference(Delivery.bo(topic))}
+      }
+    }
+
+    {outgoing,
+     Zaq.Event.new(outgoing, :channels,
+       actor: %{user_id: ctx.user.id},
+       opts: [action: :deliver_outgoing, skip_permissions: true]
+     )}
+  end
+
   test "authenticated owner receives exact bytes with safe download headers", ctx do
     conn = get(ctx.conn, ctx.path)
     assert response(conn, 200) == "Exact download bytes"

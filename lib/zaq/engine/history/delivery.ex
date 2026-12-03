@@ -7,11 +7,74 @@ defmodule Zaq.Engine.History.Delivery do
   caller to resend an already accepted message.
   """
 
-  alias Zaq.Accounts.BOActor
+  alias Zaq.Accounts.{BOActor, People, Person}
   alias Zaq.Engine.Conversations
   alias Zaq.Engine.History.CommunicationPolicy
   alias Zaq.Engine.HistoryIngress
   alias Zaq.Engine.Messages.Outgoing
+  alias Zaq.Identity.ExecutionActor
+
+  @doc "Stores authorized web references before publication without recording a transport receipt."
+  @spec prepare_references(Outgoing.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
+  def prepare_references(%Outgoing{provider: provider} = outgoing, reference, opts)
+      when provider in [:web, "web"] do
+    with true <-
+           reference[:message_id] == outgoing.metadata[:assistant_message_id] ||
+             {:error, :invalid_delivery_scope},
+         {:ok, user} <- BOActor.current_user(opts[:actor]),
+         {:ok, _} <-
+           Conversations.prepare_display_delivery(user, display_request(outgoing, reference)) do
+      {:ok, %{references: :stored}}
+    end
+  end
+
+  def prepare_references(%Outgoing{provider: provider} = outgoing, reference, opts)
+      when provider in [:web_widget, "web_widget"] do
+    scope = %{
+      provider: "web_widget",
+      channel_config_id: outgoing.routing_context.channel_config_id,
+      sender_id: outgoing.author_id
+    }
+
+    with true <-
+           reference[:message_id] == outgoing.metadata[:assistant_message_id] ||
+             {:error, :invalid_delivery_scope},
+         {:ok, %{person: %{id: person_id}}} <- ExecutionActor.validate(opts[:actor]),
+         %Person{} = person <-
+           People.get_active_literal_person(person_id),
+         {:ok, %{conversation: conversation}} <-
+           Conversations.restore_channel_conversation(
+             person,
+             scope,
+             outgoing.metadata[:conversation_id],
+             limit: 1
+           ),
+         true <- conversation.external_channel_id == outgoing.channel_id,
+         {:ok, :direct} <- CommunicationPolicy.kind(outgoing),
+         {:ok, _} <-
+           HistoryIngress.prepare_source_references(
+             delivery_request(reference, outgoing, :direct)
+           ) do
+      {:ok, %{references: :stored}}
+    else
+      {:error, _} = error -> error
+      _ -> {:error, :invalid_delivery_scope}
+    end
+  end
+
+  def prepare_references(_, _, _), do: {:error, :invalid_delivery_scope}
+
+  defp display_request(outgoing, reference) do
+    metadata = outgoing.metadata || %{}
+
+    %{
+      conversation_id: metadata[:conversation_id],
+      assistant_message_id: metadata[:assistant_message_id],
+      user_message_id: metadata[:user_message_id],
+      delivery_part: reference[:delivery_part],
+      attachments: reference[:attachments]
+    }
+  end
 
   @doc "Records a confirmed delivery when its original history scope is available."
   def capture(response, outgoing, opts \\ [])
@@ -27,15 +90,7 @@ defmodule Zaq.Engine.History.Delivery do
         opts
       )
       when provider in [:web, "web"] do
-    metadata = outgoing.metadata || %{}
-
-    request = %{
-      conversation_id: metadata[:conversation_id],
-      assistant_message_id: metadata[:assistant_message_id],
-      user_message_id: metadata[:user_message_id],
-      delivery_part: receipt[:delivery_part],
-      attachments: receipt[:attachments]
-    }
+    request = display_request(outgoing, receipt)
 
     result =
       with {:ok, user} <- BOActor.current_user(opts[:actor]),
@@ -73,11 +128,22 @@ defmodule Zaq.Engine.History.Delivery do
   def capture(response, _outgoing, _opts), do: response
 
   defp capture_kind(receipt, outgoing, kind, _opts) do
+    request = delivery_request(receipt, outgoing, kind)
+
+    if kind == :replicated or
+         (is_binary(request.user_message_id) and is_binary(request.assistant_message_id)) do
+      {:ok, Map.merge(receipt, association_status(request))}
+    else
+      {:ok, receipt}
+    end
+  end
+
+  defp delivery_request(receipt, outgoing, kind) do
     id = outgoing.routing_context.channel_config_id
     metadata = outgoing.metadata || %{}
 
     request = %{
-      confirmation: :confirmed,
+      confirmation: receipt[:confirmation],
       provider: to_string(outgoing.provider),
       channel_config_id: id,
       kind: kind,
@@ -107,12 +173,7 @@ defmodule Zaq.Engine.History.Delivery do
           request
       end
 
-    if kind == :replicated or
-         (is_binary(request.user_message_id) and is_binary(request.assistant_message_id)) do
-      {:ok, Map.merge(receipt, association_status(request))}
-    else
-      {:ok, receipt}
-    end
+    request
   end
 
   defp delivery_channel_id(:replicated, _outgoing, %{audience: %{recipients: [first | _]}}),

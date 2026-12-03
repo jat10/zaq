@@ -376,4 +376,94 @@ defmodule Zaq.Engine.Conversations.CanonicalStorageTest do
       assert first.external_message_id == second.external_message_id
     end
   end
+
+  property "descriptor persistence uses the canonical allowlist and is idempotent" do
+    check all(name <- string(:alphanumeric, min_length: 1), max_runs: 20) do
+      message = attachment_answer()
+
+      descriptor = %{
+        "id" => "file",
+        "name" => name,
+        "content" => "private bytes",
+        "raw" => %{"secret" => "hidden"},
+        "materialization_handle" => "bearer"
+      }
+
+      expected = [Zaq.Contracts.Record.attachment_metadata(descriptor)]
+
+      assert {:ok, stored} =
+               Conversations.persist_delivery_attachments(message, %{attachments: [descriptor]})
+
+      assert stored.attachments == expected
+
+      assert {:ok, replay} =
+               Conversations.persist_delivery_attachments(stored, %{attachments: [descriptor]})
+
+      assert replay.attachments == expected
+      assert Repo.get!(Message, message.id).attachments == expected
+    end
+  end
+
+  test "source binding and descriptors roll back together on a conflicting source identity" do
+    message = attachment_answer()
+
+    source = %{
+      source_provider: "web_widget",
+      source_account_key: "connector:1",
+      external_message_id: "answer",
+      attachments: [%{"name" => "first.txt"}]
+    }
+
+    assert {:ok, stored} = Conversations.persist_delivery_attachments(message, source)
+
+    assert {:error, _} =
+             Conversations.persist_delivery_attachments(stored, %{
+               source
+               | external_message_id: "other",
+                 attachments: [%{"name" => "other.txt"}]
+             })
+
+    assert Repo.get!(Message, message.id).attachments == [%{"name" => "first.txt"}]
+  end
+
+  test "a source-only binding preserves existing attachments and an explicit empty list clears them" do
+    assert {:ok, stored} =
+             Conversations.persist_delivery_attachments(attachment_answer(), %{
+               attachments: [%{"name" => "file.txt"}]
+             })
+
+    assert {:ok, unchanged} = Conversations.persist_delivery_attachments(stored, %{})
+    assert unchanged.attachments == stored.attachments
+
+    assert {:ok, cleared} =
+             Conversations.persist_delivery_attachments(unchanged, %{attachments: []})
+
+    assert cleared.attachments == []
+  end
+
+  defp attachment_answer do
+    {:ok, conversation} = Conversations.create_conversation(%{channel_type: "bo"})
+
+    {:ok, message} =
+      Conversations.add_message(conversation, %{role: "assistant", content: "Files"})
+
+    message
+  end
+
+  test "shared descriptor persistence cannot change other canonical message fields" do
+    message = attachment_answer()
+
+    assert {:ok, saved} =
+             Conversations.persist_delivery_attachments(message, %{
+               content: "replacement",
+               role: "user",
+               metadata: %{"forged" => true},
+               attachments: [%{"name" => "notes.txt"}]
+             })
+
+    assert saved.content == message.content
+    assert saved.role == message.role
+    assert saved.metadata == message.metadata
+    assert saved.attachments == [%{"name" => "notes.txt"}]
+  end
 end
