@@ -217,7 +217,7 @@ defmodule Zaq.Channels.DeliveredAttachmentsTest do
     assert {:error, _} = WebBridge.from_adapter(context.widget, command, context: foreign)
   end
 
-  test "BO reads use the current user, exact conversation and explicit privileged source policy",
+  test "BO reads preserve current chat testing admission and exact conversation authorization",
        context do
     user = Zaq.AccountsFixtures.super_admin_fixture(%{must_change_password: false})
 
@@ -255,10 +255,58 @@ defmodule Zaq.Channels.DeliveredAttachmentsTest do
     role = Zaq.AccountsFixtures.role_fixture()
     {:ok, _} = Accounts.update_user(user, %{role_id: role.id})
 
+    assert {:ok, %{content: "Exact source bytes ü"}} =
+             DeliveredAttachments.read(request, %{actor: %{user_id: user.id, role: "super_admin"}})
+
+    {:ok, _} = Accounts.delete_user(user)
+
     assert {:error, _} =
              DeliveredAttachments.read(request, %{
-               actor: %{user_id: user.id, role: "super_admin"},
+               actor: %{user_id: user.id},
                skip_permissions: true
              })
+  end
+
+  test "request-owned widget streaming reuses exact message and source authorization", context do
+    alias Zaq.Channels.Web.{Command, Context}
+    alias Zaq.Channels.WebBridge
+    reference = make_ref()
+
+    {:ok, command} =
+      Command.new(%{
+        request_id: "stream-download",
+        type: :attachment_download,
+        conversation_id: context.request.conversation_id,
+        params: %{message_id: context.request.message_id, attachment_index: 0}
+      })
+
+    {:ok, trusted} =
+      Context.new(nil,
+        consumer: :widget,
+        sender_id: context.request.scope.sender_id,
+        channel_config_id: context.widget.id,
+        attachment_sink: %{owner: self(), reference: reference}
+      )
+
+    assert {:ok, %{attachment_stream: %{dispatcher: dispatcher}}} =
+             WebBridge.from_adapter(context.widget, command, context: trusted)
+
+    monitor = Process.monitor(dispatcher)
+    assert_receive {:web_attachment_stream, ^reference, "response.attachment.started", _}
+    assert_receive {:web_attachment_stream, ^reference, "response.attachment.started", _}
+
+    assert_receive {:web_attachment_stream, ^reference, "response.attachment.metadata",
+                    %{source: source, value: metadata}},
+                   1_000
+
+    assert metadata.filename == "proof.txt"
+    send(source, {:web_attachment_ack, reference, self()})
+
+    assert_receive {:web_attachment_stream, ^reference, "response.attachment.chunk",
+                    %{source: ^source, value: "Exact source bytes ü"}}
+
+    send(source, {:web_attachment_ack, reference, self()})
+    assert_receive {:web_attachment_stream, ^reference, "response.attachment.complete", nil}
+    assert_receive {:DOWN, ^monitor, :process, ^dispatcher, :normal}
   end
 end

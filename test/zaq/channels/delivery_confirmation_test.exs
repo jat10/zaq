@@ -10,6 +10,73 @@ defmodule Zaq.Channels.DeliveryConfirmationTest do
 
   setup :verify_on_exit!
 
+  test "source-reference confirmation uses the freshly authorized prepared reference rather than outgoing source hints" do
+    alias Zaq.Channels.Delivery.Plan.Step
+    alias Zaq.Channels.Delivery.Result
+    alias Zaq.Contracts.Record
+
+    fresh = %{
+      "id" => "authorized",
+      "kind" => "file",
+      "name" => "current.txt",
+      "attributes" => %{
+        "materialization_source" => %{
+          "version" => 1,
+          "type" => "data_source_document",
+          "locator" => %{"provider" => "disk", "config_id" => 1, "file_id" => "authorized"}
+        }
+      }
+    }
+
+    forged = %Record{
+      id: "authorized",
+      kind: :file,
+      name: "old.txt",
+      content: "PRIVATE_BYTES",
+      materialization_handle: "PRIVATE_HANDLE",
+      attributes: %{"materialization_source" => %{"forged" => true}}
+    }
+
+    outgoing = %{outgoing() | attachments: [forged]}
+
+    result = %Result{
+      attempt_id: Ecto.UUID.generate(),
+      steps: [
+        %{
+          step: %Step{id: {:send, 0}, operation: :send, group_id: 0, attachment_refs: [0]},
+          outcome: :confirmed,
+          delivered_attachment_refs: [0],
+          receipt: %{
+            confirmation: :confirmed,
+            message_id: "a-1",
+            attachment_delivery: :source_references,
+            attachment_refs: %{0 => fresh}
+          }
+        }
+      ]
+    }
+
+    owner = self()
+
+    expect(Zaq.NodeRouterMock, :dispatch, 2, fn event ->
+      send(owner, {:reference_confirmation, event})
+      %{event | response: {:ok, :stored}}
+    end)
+
+    assert {:ok, ^result} =
+             DeliveryConfirmation.record_attempt({:ok, result}, outgoing,
+               actor: %{user_id: 1},
+               delivery_node_router: Zaq.NodeRouterMock
+             )
+
+    assert_received {:reference_confirmation, %Event{request: %{receipt: receipt}} = event}
+    assert receipt.attachments == [fresh]
+    assert event.opts[:confidential]
+    assert event.actor == %{user_id: 1}
+    refute inspect(receipt) =~ "PRIVATE"
+    refute inspect(receipt) =~ "forged"
+  end
+
   test "rescues a dispatch exception while preserving a confirmed receipt" do
     receipt = %{confirmation: :confirmed, message_id: "external-1"}
     outgoing = outgoing()

@@ -39,52 +39,30 @@ defmodule Zaq.Channels.Web.AttachmentsTest do
     assert Attachments.project(nil, nil) == []
   end
 
-  property "only configured ZAQ origin and encoded message identity form download URLs" do
+  property "message-bound projection ignores forged host URLs" do
     check all(
-            conversation <- string(:printable, min_length: 1, max_length: 80),
-            message <- string(:printable, min_length: 1, max_length: 80)
+            message <- string(:printable, min_length: 1, max_length: 80),
+            target <- string(:printable, max_length: 150)
           ) do
-      descriptor = %{
-        "downloadable" => true,
-        "message_id" => message,
-        "attachment_index" => 0,
-        "download_url" => "https://forged.example/secret"
+      stored = %{
+        "name" => "File",
+        "download_url" => target,
+        "url" => target,
+        "attributes" => %{
+          "materialization_source" => %{
+            "version" => 1,
+            "type" => "data_source_document",
+            "locator" => %{"provider" => "disk", "config_id" => 1, "file_id" => "source"}
+          }
+        }
       }
 
-      [public] =
-        Attachments.with_download_urls([descriptor], "https://zaq.example/base", 12, conversation)
-
-      uri = URI.parse(public["download_url"])
-      assert uri.host == "zaq.example"
-      assert uri.scheme == "https"
-      assert uri.query == nil
-      assert uri.fragment == nil
-
-      assert uri.path ==
-               "/base/channels/widget-files/12/#{URI.encode_www_form(conversation)}/#{URI.encode_www_form(message)}/0"
-    end
-  end
-
-  test "missing or invalid host URL leaves metadata visible without a download target" do
-    descriptor = %{
-      "downloadable" => true,
-      "message_id" => "message",
-      "attachment_index" => 0,
-      "download_url" => "https://forged.example/secret"
-    }
-
-    for base <- [
-          nil,
-          "",
-          "/relative",
-          "javascript:invalid",
-          "https://user:secret@zaq.example",
-          "https://zaq.example?token=secret"
-        ] do
-      assert [%{"downloadable" => false} = public] =
-               Attachments.with_download_urls([descriptor], base, 12, "conversation")
-
-      refute Map.has_key?(public, "download_url")
+      assert [display] = Attachments.project([stored], message)
+      assert display["message_id"] == message
+      assert display["attachment_index"] == 0
+      assert display["downloadable"]
+      refute Map.has_key?(display, "download_url")
+      refute Map.has_key?(display, "url")
     end
   end
 end

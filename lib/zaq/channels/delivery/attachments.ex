@@ -49,7 +49,7 @@ defmodule Zaq.Channels.Delivery.Attachments do
   def build_plan(%Outgoing{attachments: records}, requirements, existing) do
     with :ok <- validate_requirements(requirements),
          {:ok, metadata} <- metadata(records),
-         {:ok, batches} <- pack(metadata, &validate_group(&1, requirements)) do
+         {:ok, batches} <- delivery_batches(metadata, requirements) do
       groups =
         batches
         |> Enum.with_index()
@@ -71,7 +71,11 @@ defmodule Zaq.Channels.Delivery.Attachments do
   @spec validate_requirements(term()) :: :ok | {:error, :invalid_requirements}
   def validate_requirements(%TransportRequirements{} = requirements) do
     valid? =
-      requirements.transfer_mode in [:upload_then_publish, :send_with_attachments] and
+      requirements.transfer_mode in [
+        :upload_then_publish,
+        :send_with_attachments,
+        :source_references
+      ] and
         is_integer(requirements.max_attachments_per_message) and
         requirements.max_attachments_per_message > 0 and
         requirements.failure_policy in [:continue, :abort] and
@@ -180,6 +184,16 @@ defmodule Zaq.Channels.Delivery.Attachments do
 
   defp exceeds?(size, limit) when is_integer(size) and is_integer(limit), do: size > limit
   defp exceeds?(_size, _limit), do: false
+
+  defp delivery_batches(metadata, %{transfer_mode: :source_references} = requirements) do
+    case validate_group(metadata, requirements) do
+      :ok -> {:ok, [metadata]}
+      {:error, reason} -> {:error, {:attachment_limit_exceeded, 0, reason}}
+    end
+  end
+
+  defp delivery_batches(metadata, requirements),
+    do: pack(metadata, &validate_group(&1, requirements))
 
   defp pack(attachments, validate) do
     attachments

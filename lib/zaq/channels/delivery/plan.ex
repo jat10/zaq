@@ -65,6 +65,7 @@ defmodule Zaq.Channels.Delivery.Plan do
     groups = Map.new(plan.groups, &{&1.id, &1.attachment_refs})
 
     Enum.all?(steps, &valid_step?(&1, groups, plan.requirements)) and
+      (plan.requirements.transfer_mode != :source_references or length(plan.groups) == 1) and
       unique?(Enum.map(steps, & &1.id)) and
       Enum.all?(plan.groups, &valid_group_steps?(&1, steps, plan.requirements.transfer_mode))
   end
@@ -114,7 +115,7 @@ defmodule Zaq.Channels.Delivery.Plan do
         valid_uploads? =
           case mode do
             :upload_then_publish -> Enum.sort(upload_refs) == Enum.sort(group.attachment_refs)
-            :send_with_attachments -> uploads == []
+            mode when mode in [:send_with_attachments, :source_references] -> uploads == []
             _ -> false
           end
 

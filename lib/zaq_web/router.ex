@@ -50,14 +50,6 @@ defmodule ZaqWeb.Router do
 
   scope "/channels", ZaqWeb do
     pipe_through :channels_node_only
-
-    get "/widget-files/:widget_id/:conversation_id/:message_id/:attachment_index",
-        WidgetFileController,
-        :show
-
-    options "/widget-files/:widget_id/:conversation_id/:message_id/:attachment_index",
-            WidgetFileController,
-            :options
   end
 
   # The package installs its own session/CSRF pipeline; never fetch the BO session here.
@@ -129,9 +121,9 @@ defmodule ZaqWeb.Router do
   scope "/bo", ZaqWeb do
     pipe_through [:browser, :bo_node_only, :bo_auth]
 
-    get "/delivered-files/:conversation_id/:message_id/:attachment_index",
-        DeliveredFileController,
-        :show
+    get "/chat/attachments/:conversation_id/:message_id/:attachment_index",
+        Plugs.AttachmentDownload,
+        []
 
     # File serving — raw content with correct Content-Type (opens in browser tab)
     get "/files/ref/:token", FileController, :show_ref

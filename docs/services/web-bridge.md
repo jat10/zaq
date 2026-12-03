@@ -74,52 +74,123 @@ and `params` (map, default `%{}`). Types are `:conversation_init` / `"conversati
 and `:conversation_history` / `"conversation.history.request"`. Delivered-file reads
 use `:attachment_download` / `"attachment.download"`, require a conversation ID,
 and accept only `params.message_id` and integer `params.attachment_index` (0–127).
-The ZAQ file API constructs that fixed command after session verification. Adapter wire
+Authenticated HTTP transports construct that fixed command through the existing BO BridgeClient or widget Runtime/Protocol. Adapter wire
 `widget.init` maps to the shared init type; there is no widget-only command struct.
 Executable action/module/function/MFA, actor, bypass and delivery keys are forbidden
 inside params, including nested values. Commands never enter the Agent pipeline.
 
 ### Delivered file access
 
-`DeliveredAttachments.read/2` resolves the exact stored message attachment through
-Engine before refreshing its current source metadata and reading content. Widget
-scope comes from the verified adapter Context; BO identity comes from the current
-session user. Only a freshly resolved BO `super_admin` receives the existing
-explicit source bypass. Regular BO users are not inferred to be People by email.
-Both role API reads require confidential Events.
+`DeliveredAttachments` resolves the exact stored conversation/message/attachment
+through Engine, refreshes source metadata, verifies signed provider identity and
+uses the current source actor. `read/2` retains the buffered contract for existing
+internal consumers; browser transfers request a streaming delivery preference through
+ordinary materialization. The source selects incremental or source-local full acquisition
+without changing the bounded HTTP transport. Buffered fallback retains the provider's
+full-file memory behavior. Events carrying delivery preferences are confidential.
 
-BO downloads use `/bo/delivered-files/:conversation_id/:message_id/:attachment_index`
-inside the existing authenticated pipeline. Responses use attachment disposition,
-`private, no-store` and `nosniff`. Missing identity, inaccessible conversations,
-revoked source grants and unavailable files fail closed. URLs contain message
-identity, never source locators or bearer handles.
+BO downloads use `/bo/chat/attachments/:conversation_id/:message_id/:attachment_index`
+inside the existing BO node/session/password pipeline. The thin plug reuses
+`Chat.BridgeClient.dispatch_command/3`. BO chat is an operator testing surface:
+its authenticated user and conversation checks remain required, and its existing
+source-permission bypass applies. BO users are not inferred to be People; the
+People-portal download path is separate and deferred. A confidential
+`:bo_session_status` read reuses `BOActor.current_user/1`; the HTTP owner compares
+the original cookie nonce through `BOSession.valid?/2`. Its request-local monotonic
+cache lasts at most one second and is cleared on exit. Nonce rotation, deletion
+or a password block stops further output after that bound.
 
-`Web.Attachments.project/2` exposes only name, MIME type, size, message identity,
-attachment position and download availability. Existing BO attachment cards use
-these fields; legacy metadata without a durable source remains visible without a
-download target. Widget history uses the same safe projection.
+Widgets POST to their installed widget path followed by
+`/:widget_id/files/:conversation_id/:message_id/:attachment_index`. The package
+owns this HTTP route inside its existing scoped cookie/CSRF pipeline. The native
+form body contains the current signed identity `token`, its bound `page_id` and
+CSRF token. The route checks the exact iframe origin and creates a fresh
+HTTP-request-owned `Runtime` session. `Runtime.dispatch/2` and `Protocol` construct
+the shared command and a private request sink before calling the configured host
+`sink_mfa`. No LiveView Session is copied to a task. Widget/channel source grants
+remain required; query fields cannot supply identity, source or bypass authority.
 
-Widget downloads use the ZAQ-owned
-`/channels/widget-files/:widget_id/:conversation_id/:message_id/:attachment_index`
-route. The controller sends a confidential `:download_widget_attachment` Event to
-Channels. WebBridge authenticates a fresh request-owned session with the package's
-existing `Runtime.authenticate/3`, derives Context from its verified sender and
-connector, and calls the fixed command through `from_adapter/3`. It rechecks
-`Runtime.authorized?/1` after source retrieval. No LiveView Session is transported
-or deserialized, and the package has no file-serving endpoint.
+`Web.Attachments.project/2` exposes only name, MIME type, optional size, saved
+message identity, original attachment index and availability. It emits no host
+file URL, provider locator, signed handle or stream reference. Legacy descriptors
+without durable source identity remain visible without a download action. The
+browser chooses the installed widget transport path from its own iframe origin.
 
-The widget receives an absolute `download_url` built only from
-`system.global.base_url` and stored message identity. It calls that supplied URL
-with the current identity token in `Authorization` and its bound page ID in
-`X-Widget-Page-Id`. Bearer-only CORS supports a separately hosted widget; downloads
-omit cookies and allow no credentialed CORS. URL possession grants no access.
-The client rejects invalid URLs and redirects and uses the response's download
-filename. Server filename and MIME type prefer the materialized representation.
-The existing package revision already supplies session verification; the prepared
-descriptor/client updates still require publication and an immutable host pin.
-Full web file execution is gated by PR5 source preservation (`zaq-9j8.19`), BO
-connection selection (`zaq-9j8.20`) and the compatible widget release. Historical
-descriptor retrieval does not establish completed delivery acceptance.
+Native selected Records reach WebBridge through `Channels.Api` →
+`Delivery.Dispatch` → `Attachments.build_plan` → `Delivery.Executor` →
+`WebBridge.execute_delivery_step`. The declared `:source_references` mode publishes
+cards rather than uploading file bytes. Successful executed parts flow through
+`DeliveryConfirmation`; only this trusted source-reference result retains durable
+source identity in Engine. Other channel delivery modes retain their existing
+provider-file confirmation semantics. Canonical widget history binds descriptors
+to the exact completed input/answer. BO confirmation additionally reloads the
+current BO actor and authorizes its existing conversation; no People association
+is required. Repeated confirmation is idempotent; conflicting or empty later
+evidence cannot replace or erase an already confirmed BO source list.
+
+Live completion and restored history share the safe browser projection. BO
+ChatLive passes it to the existing attachment component with the conversation and
+stored assistant UUID needed by its authenticated download target. Browser/prose
+fields cannot select source descriptors or grant access.
+
+BO attachment cards send only stored message/index references to ChatLive's
+`preview_attachment` event. The current server-held conversation and descriptors
+select the file; the existing confidential attachment command rechecks message
+and source access. Trusted Context `attachment_preview` is boolean/default false.
+Known image/PDF metadata avoids eager acquisition; text/converted previews reuse
+`FilePreviewData` and the existing ingestion preview modal. Full-content previews
+may buffer as that component already does; ordinary downloads remain streamed.
+Media raw views use the same authenticated attachment route with a preview
+representation, without putting handles or locators in URLs. The HTTP consumer
+checks the acquired MIME before inline output and retains no-store/nosniff;
+HTML and SVG are never inline previews.
+
+BO and widget attachment strips fit one to three cards into the available row,
+including narrow containers. Additional cards scroll horizontally with focusable
+controls and truncated display names; accessible names retain the full filename.
+
+The HTTP process retains session authority and consumes private
+`response.attachment.*` frames. A source task carries only already constructed
+trusted command/context through NodeRouter. Each active source watches the original
+HTTP owner and dispatch task, including across nodes. A source offers metadata,
+then at most one unacknowledged 64 KiB binary chunk. The HTTP owner checks its
+session before each write and acknowledges only after `Plug.Conn.chunk/2`
+succeeds. File bytes never enter shared widget PubSub or chat WebSocket messages;
+callbacks, enumerables and open I/O stay on the provider node.
+
+Headers are committed only on the first chunk or successful empty completion.
+Responses use attachment disposition, safe filenames/MIME, `private, no-store`
+and `nosniff`; source stat sizes are not advertised as Content-Length. Export
+representation metadata takes precedence, including empty responses. Pre-byte
+failures return a safe unavailable response; later failures abort the transfer.
+The outer dispatcher alone signals completion; normal nested source exit cannot
+truncate an active transfer. Every terminal path cancels announced sources and
+settles the dispatcher, even if source startup never completed.
+
+The first-byte/read and acknowledgement deadlines are 30 seconds. There is no
+additional file-size or total-duration cap. Widget expiry/revocation/runtime/page
+binding are checked per chunk: renewing the chat's LiveView credential does not
+extend an already running HTTP session. No later chunk passes that original proof's expiry check; idle source work is
+released on the next frame or the bounded receive deadline. Source grants are
+checked before each download, matching the existing
+contract; an already authorized transfer does not poll provider ACLs per chunk.
+There is no automatic retry, range or resume after bytes have been emitted.
+
+The browser uses native form/Content-Disposition saving, without `fetch().blob()`
+or a file-sized JavaScript buffer. A private target keeps denied HTML away from
+chat and displays safe failure feedback; errors after native saving begins belong
+to the browser download manager. The page does not claim observable completion or
+progress. Temporary form credentials are cleared after submission and target
+cleanup releases retained handles. Embedders using sandboxed iframes must permit
+forms and downloads.
+
+The compatible widget source revision must be reviewed, published and pinned
+before deployment; the intentional local path supports development. The original
+Drive package remains functional through source-local buffered acquisition and
+the same streamed delivery. Its optional incremental extension still needs its
+own review/publication before pinning. Delivery acceptance, actual human UX approval,
+consolidated E2E, independent review and final coverage remain tracked separately
+under `zaq-pi3`; historical descriptor retrieval is not completed delivery acceptance.
 
 ### Initialization and restoration
 

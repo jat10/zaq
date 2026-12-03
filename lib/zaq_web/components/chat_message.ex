@@ -46,6 +46,7 @@ defmodule ZaqWeb.Components.ChatMessage do
   alias ZaqWeb.Components.AgentTracePanel
   alias ZaqWeb.Components.BOModal
   alias ZaqWeb.Components.DesignSystem.Button, as: DSButton
+  alias ZaqWeb.Components.DesignSystem.IngestionFileIcon
   alias ZaqWeb.Helpers.Markdown
   alias ZaqWeb.Helpers.SizeFormat
 
@@ -107,35 +108,53 @@ defmodule ZaqWeb.Components.ChatMessage do
   end
 
   attr :attachments, :list, required: true
+  attr :preview_event, :string, default: nil
 
   defp attachment_list(assigns) do
     ~H"""
-    <div :if={@attachments != []} class="zaq-layout-stack-tight mt-3">
+    <div
+      :if={@attachments != []}
+      class="zaq-chat-attachments mt-3"
+      data-count={min(length(@attachments), 4)}
+      tabindex="0"
+      role="region"
+      aria-label="Attached files"
+    >
       <div
         :for={attachment <- @attachments}
-        class="zaq-layout-inline gap-2"
+        class="zaq-card-default zaq-chat-attachment"
         data-testid="chat-attachment"
       >
-        <span class="zaq-text-body-sm">
-          {attachment_value(attachment, "name") || "Attachment"}
-        </span>
-        <span
-          class="zaq-text-caption"
-          style="color: var(--zaq-text-color-body-tertiary);"
+        <button
+          :if={@preview_event && attachment_value(attachment, "preview_message_id")}
+          type="button"
+          class="zaq-chat-attachment__preview"
+          phx-click={@preview_event}
+          phx-value-message_id={attachment_value(attachment, "preview_message_id")}
+          phx-value-attachment_index={attachment_value(attachment, "preview_attachment_index")}
+          aria-label={"Preview #{attachment_value(attachment, "name") || "attachment"}"}
         >
-          {attachment_details(attachment)}
-        </span>
-        <a
+          <.attachment_info attachment={attachment} />
+        </button>
+        <div
+          :if={!(@preview_event && attachment_value(attachment, "preview_message_id"))}
+          class="zaq-chat-attachment__preview"
+        >
+          <.attachment_info attachment={attachment} />
+        </div>
+        <DSButton.button
           :if={attachment_value(attachment, "download_url")}
           href={attachment_value(attachment, "download_url")}
-          class="zaq-text-body-sm"
           download
-        >
-          Download
-        </a>
-        <span :if={attachment_value(attachment, "downloadable") == false} class="zaq-text-caption">
-          File unavailable
-        </span>
+          target="_blank"
+          rel="noopener"
+          variant={:tertiary}
+          icon="hero-arrow-down-tray"
+          icon_only
+          class="zaq-chat-attachment__download shrink-0"
+          aria-label={"Download #{attachment_value(attachment, "name") || "attachment"}"}
+          title="Download file"
+        />
       </div>
     </div>
     """
@@ -150,11 +169,46 @@ defmodule ZaqWeb.Components.ChatMessage do
     |> Enum.join(" · ")
   end
 
+  attr :attachment, :map, required: true
+
+  defp attachment_info(assigns) do
+    ~H"""
+    <span class="zaq-chat-attachment__icon" aria-hidden="true">
+      <IngestionFileIcon.file_icon
+        name={attachment_value(@attachment, "name") || "Attachment"}
+        class="zaq-chat-attachment__file-icon"
+      />
+    </span>
+    <div class="zaq-chat-attachment__details">
+      <span class="zaq-text-body-sm zaq-chat-attachment__name">
+        {attachment_value(@attachment, "name") || "Attachment"}
+      </span>
+      <span class="zaq-text-caption zaq-chat-attachment__metadata">
+        {attachment_details(@attachment)}
+      </span>
+      <span :if={attachment_value(@attachment, "downloadable") == false} class="zaq-text-caption">
+        File unavailable
+      </span>
+    </div>
+    """
+  end
+
   defp attachment_value(attachment, "download_url") when is_map(attachment),
     do: Map.get(attachment, "download_url") || Map.get(attachment, :download_url)
 
   defp attachment_value(attachment, "downloadable") when is_map(attachment),
     do: Map.get(attachment, "downloadable", Map.get(attachment, :downloadable))
+
+  defp attachment_value(attachment, "preview_message_id") when is_map(attachment),
+    do: Map.get(attachment, "preview_message_id", Map.get(attachment, :preview_message_id))
+
+  defp attachment_value(attachment, "preview_attachment_index") when is_map(attachment),
+    do:
+      Map.get(
+        attachment,
+        "preview_attachment_index",
+        Map.get(attachment, :preview_attachment_index)
+      )
 
   defp attachment_value(attachment, key) when is_map(attachment) do
     Map.get(attachment, key) || Map.get(attachment, String.to_existing_atom(key))
@@ -179,6 +233,7 @@ defmodule ZaqWeb.Components.ChatMessage do
     default: nil
 
   attr :error_type, :atom, default: nil
+  attr :attachment_preview_event, :string, default: nil
   attr :source_click_event, :string, default: nil
   attr :source_click_target, :string, default: nil
   attr :source_preview_path, :any, default: nil
@@ -359,7 +414,7 @@ defmodule ZaqWeb.Components.ChatMessage do
               </div>
             <% end %>
 
-            <.attachment_list attachments={@attachments} />
+            <.attachment_list attachments={@attachments} preview_event={@attachment_preview_event} />
 
             <%!-- Source references (flat rows) --%>
             <div

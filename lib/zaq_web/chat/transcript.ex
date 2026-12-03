@@ -85,6 +85,7 @@ defmodule ZaqWeb.Chat.Transcript do
                 is_error={Map.get(item, :error, false)}
                 error_type={Map.get(item, :error_type)}
                 source_click_event="open_preview_modal"
+                attachment_preview_event="preview_attachment"
               >
                 <:actions>
                   <ZaqWeb.Components.ChatMessage.message_info_button
