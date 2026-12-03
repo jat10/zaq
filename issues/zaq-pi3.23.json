@@ -26,11 +26,15 @@
     {
       "text": "User-confirmed TXT theme regression now has a component regression case through the real shared summary: generic SVG must use currentColor and no fixed black class. Real light/dark CSS inspection pending final validation. User screenshot and directions also expanded shared reuse from icon-only to existing ingestion grid-card shell and shared file summary; preserved ingestion component expectations.",
       "timestamp": "2026-12-03T18:24:48Z"
+    },
+    {
+      "text": "Preserved existing file_icon_color helper return contract after existing regression coverage exposed its fixed-string expectation. Theme behavior now belongs directly to the reused file_icon renderer: generic/TXT SVG always adds the semantic fallback class, whose SVG selector overrides legacy fixed-color utility classes. Shared summary does not request legacy color utilities. Existing assertions stay unchanged; new real-render theme regression remains in place. No approval to alter existing test behavior was needed or assumed.",
+      "timestamp": "2026-12-03T18:39:19Z"
     }
   ],
   "priority": 2,
   "status": "closed",
   "title": "[zaq-pi3.23] [PR6 finding 3] Reuse file-icon presentation and diagnose missing BO attachment icons",
   "type": "bug",
-  "updated_at": "2026-12-03T18:24:48Z"
+  "updated_at": "2026-12-03T18:39:19Z"
 }
