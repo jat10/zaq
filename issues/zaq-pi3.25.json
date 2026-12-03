@@ -56,11 +56,15 @@
     {
       "text": "User screenshot reproduced missing visible count: BO More control retained icon_only after a prior formatting-sensitive edit. Removed icon/icon_only and render ⋯ +remaining directly in the DS button label. New component assertion verifies visible DOM text (not merely aria-label/title) so the count cannot be hidden again.",
       "timestamp": "2026-12-03T18:37:17Z"
+    },
+    {
+      "text": "Final button label correction from user: visible label is ONLY +N (remaining files), no ellipsis. BO assertion now checks exact trimmed visible text; widget asserts visible button content and absence of ellipsis. Final layout remains THREE inline files and FOUR-column full-height drawer, count control beside inline grid.",
+      "timestamp": "2026-12-03T18:38:01Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:37:17Z"
+  "updated_at": "2026-12-03T18:38:01Z"
 }
