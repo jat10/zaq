@@ -36,9 +36,16 @@ skew. Presentation uses the current attempt's counts and parts together with dur
 confirmation, without exposing earlier attempt failures as current ones.
 
 Confirmed continuation messages use the existing confirmation/association
-transaction and the original execution's verified transcript targets. They have
-their own provider identity and canonical body while retaining the original
-answer association privately. Replayed reports create no duplicate messages.
+transaction after verifying the original input/answer and exact provider,
+connector and channel placements. A delivered thread resolves through the existing
+Direct/Shared target builder and transcript creation path under that scope's root.
+Existing children are reused, including when the input is already threaded;
+unthreaded continuations retain the input targets. Primary answer placement is
+unchanged. Children inherit the root permission resource without adding membership
+grants. Continuations have their own provider identity and canonical body while
+retaining the original answer association privately. Fixed targets are stored with
+confirmation, so reporting and recovery retries create no duplicate messages,
+placements or thread transcripts. Replicated email history retains its own policy.
 Authorized history reads expose safe grouped presentation facts on the original
 message, including after canonical placement, without adding a pending bubble.
 
