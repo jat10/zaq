@@ -60,11 +60,15 @@
     {
       "text": "Final button label correction from user: visible label is ONLY +N (remaining files), no ellipsis. BO assertion now checks exact trimmed visible text; widget asserts visible button content and absence of ellipsis. Final layout remains THREE inline files and FOUR-column full-height drawer, count control beside inline grid.",
       "timestamp": "2026-12-03T18:38:01Z"
+    },
+    {
+      "text": "Final visual inspection caught a mobile specificity issue: base two-thirds drawer width overrode the feature full-width rule. Increased the scoped selector to match the existing panel sizing specificity. Added actual narrow panel-width and nonzero drawer filename-width checks to temporary browser inspection. Kept four drawer columns and existing shell. Temporary review screenshots now start at first row rather than preserving focus-induced scroll position.",
+      "timestamp": "2026-12-03T18:49:59Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:38:01Z"
+  "updated_at": "2026-12-03T18:49:59Z"
 }
