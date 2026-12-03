@@ -9,7 +9,7 @@
   "parent": "zaq-pi3",
   "priority": 2,
   "status": "open",
-  "title": "Reuse file-icon presentation and diagnose missing BO attachment icons",
+  "title": "[zaq-pi3.23] [PR6 finding 3] Reuse file-icon presentation and diagnose missing BO attachment icons",
   "type": "bug",
-  "updated_at": "2026-12-03T17:14:10Z"
+  "updated_at": "2026-12-03T17:14:12Z"
 }
