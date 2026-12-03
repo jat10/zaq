@@ -9,7 +9,7 @@
   "parent": "zaq-pi3",
   "priority": 2,
   "status": "open",
-  "title": "Unify authorized attachment persistence for BO and widget",
+  "title": "[zaq-pi3.21] [PR6 finding 1] Unify authorized attachment persistence for BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:14:04Z"
+  "updated_at": "2026-12-03T17:14:06Z"
 }
