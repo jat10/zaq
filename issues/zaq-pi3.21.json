@@ -26,11 +26,15 @@
     {
       "text": "Revised extraction validated: existing CanonicalStorageTest properties/examples plus BO/widget paths included in 146 passing focused checks (7 properties, 139 tests); mix q passed. No new module remains.",
       "timestamp": "2026-12-03T17:39:10Z"
+    },
+    {
+      "text": "Final-state checkpoint: 235 focused checks pass (8 properties, 227 tests) with common writes in existing Conversations context. No DeliveryAttachments module remains. Covers canonical descriptor sanitization, atomic source binding, absent/empty list behavior, replay and immutable identity; shared write allowlist cannot overwrite other canonical fields. BO/widget guards and transaction owners remain separate.",
+      "timestamp": "2026-12-03T19:01:16Z"
     }
   ],
   "priority": 2,
   "status": "closed",
   "title": "[zaq-pi3.21] [PR6 finding 1] Unify authorized attachment persistence for BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:39:10Z"
+  "updated_at": "2026-12-03T19:01:16Z"
 }
