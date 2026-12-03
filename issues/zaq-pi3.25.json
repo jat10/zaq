@@ -72,11 +72,15 @@
     {
       "text": "User instruction: stop further changes to web_widget and finish ZAQ. No further widget edits/builds will be made; existing widget working-tree changes are preserved. ZAQ implementation, mix q, 235 focused checks and temporary browser validation pass. Finishing validation/report only, with known existing settings E2E failure and strict package warnings disclosed. No commit/push authorized.",
       "timestamp": "2026-12-03T19:05:17Z"
+    },
+    {
+      "text": "Final handoff: user stopped further widget changes/builds; existing widget work preserved. ZAQ source is implemented. mix q and 235 focused checks pass. Final BO-only actual-component inspection passes all 39 count/viewport combinations including mobile full-width drawer, visible +N only, three inline/four drawer columns, hover/theme/focus. Full ZAQ precommit: 12810/12821 passed, 11 failures in unchanged test cases (capabilities, Office conversion, Action callback, legacy defaults); no existing assertions changed. Existing E2E: 344 passed, 161 failed, 2 skipped, 93 not run; tracked Edit/Cancel settings failures plus temporary-directory browser launch errors and timeout. Not green; .25 remains open for validation and UX/E2E gates .17 -\u003e .18. Detailed per-issue report: tmp/pr6-validation.md. No commit/push, no Lynx, no new production module.",
+      "timestamp": "2026-12-03T19:11:35Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Reuse attachment cards with inline count and four-column drawer",
   "type": "task",
-  "updated_at": "2026-12-03T19:05:17Z"
+  "updated_at": "2026-12-03T19:11:35Z"
 }
