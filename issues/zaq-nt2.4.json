@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-03T17:04:22Z",
+  "description": "Current behavior violates the desired law. User clarification pending whether fix is included. Reuse Engine durable persistence through NodeRouter and preserve external adapter semantics. Do not prove a disconnected model as production behavior.",
+  "id": "zaq-nt2.4",
+  "labels": [],
+  "parent": "zaq-nt2",
+  "priority": 2,
+  "status": "open",
+  "title": "Verify web attachment persistence ordering",
+  "type": "task",
+  "updated_at": "2026-12-03T17:04:22Z"
+}
