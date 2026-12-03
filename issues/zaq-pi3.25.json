@@ -36,11 +36,15 @@
     {
       "text": "Download-zone correction: ghost hover matched the card accent, so reuse existing DS secondary icon-button variant instead. Its bordered 32x32 area has the standard BO neutral hover plus accent border/icon, distinct from the card preview accent surface. No custom BO button color override. Widget mirrors the separate bordered download hit area using existing widget theme tokens.",
       "timestamp": "2026-12-03T18:19:31Z"
+    },
+    {
+      "text": "Latest implementation matches user steering: inline first three, full-height existing drawer with all files/normal overflow, shared ingestion grid-card and summary, icon beside name, concise type/size, fixed 32px secondary download button with distinct standard hover zone, preview pointer and semantic elevated/accent card surfaces. TXT fallback now follows theme semantics. No new production module; earlier delivery_attachments file is verified absent. Existing test expectations remain intact; only new cases in this task track the directed behavior.",
+      "timestamp": "2026-12-03T18:24:50Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:19:31Z"
+  "updated_at": "2026-12-03T18:24:50Z"
 }
