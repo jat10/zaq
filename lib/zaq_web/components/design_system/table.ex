@@ -499,6 +499,7 @@ defmodule ZaqWeb.Components.DesignSystem.Table.Grid do
   attr :click, :any, default: nil
   attr :click_values, :map, default: %{}
   attr :class, :any, default: nil
+  attr :rest, :global
   slot :checkbox
   slot :actions
   slot :inner_block, required: true
@@ -520,6 +521,7 @@ defmodule ZaqWeb.Components.DesignSystem.Table.Grid do
       ]}
       phx-click={@card_phx_click}
       {@card_value_attrs}
+      {@rest}
     >
       <div
         :if={@checkbox != []}

@@ -253,6 +253,19 @@ defmodule Zaq.Engine.Api do
   end
 
   def handle_event(
+        %Event{request: %{reference: reference, outgoing: outgoing}} = event,
+        :prepare_delivery_references,
+        _context
+      ) do
+    response =
+      if event.opts[:confidential] == true,
+        do: Delivery.prepare_references(outgoing, reference, actor: event.actor),
+        else: {:error, :confidential_event_required}
+
+    %{event | response: response, next_hop: nil}
+  end
+
+  def handle_event(
         %Event{request: %{receipt: receipt, outgoing: outgoing}} = event,
         :record_delivery_confirmation,
         _context

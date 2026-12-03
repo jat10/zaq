@@ -50,6 +50,60 @@ defmodule ZaqWeb.PreviewContentTest do
     assert pdf.content == nil
   end
 
+  test "media classification agrees with deferred rendering for every supported representation" do
+    for {mime, kind} <- [
+          {"application/pdf", :pdf},
+          {"image/png", :image},
+          {"image/jpeg", :image},
+          {"image/gif", :image},
+          {"image/webp", :image}
+        ] do
+      assert FilePreviewData.media_preview?(mime)
+
+      assert {:ok, preview} =
+               FilePreviewData.from_content(
+                 %{filename: "original.docx", content_type: mime, content: nil},
+                 "/authorized?preview=1"
+               )
+
+      assert preview.kind == kind
+      assert preview.raw_url == "/authorized?preview=1"
+    end
+
+    for mime <- [
+          "text/plain",
+          "text/markdown",
+          "text/html",
+          "image/svg+xml",
+          "application/octet-stream",
+          nil,
+          "application/pdf; charset=utf-8"
+        ] do
+      refute FilePreviewData.media_preview?(mime)
+    end
+  end
+
+  test "converted text uses representation MIME and still requires valid content" do
+    assert {:ok, preview} =
+             FilePreviewData.from_content(
+               %{
+                 filename: "original.docx",
+                 content_type: "text/markdown",
+                 content: "# Converted"
+               },
+               nil
+             )
+
+    assert preview.kind == :markdown
+    assert preview.rendered_html =~ "Converted"
+
+    assert {:error, :preview_unavailable} =
+             FilePreviewData.from_content(
+               %{filename: "original.docx", content_type: "text/markdown", content: nil},
+               nil
+             )
+  end
+
   test "malformed or absent text cannot crash the preview renderer" do
     for input <- [
           %{},

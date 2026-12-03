@@ -101,6 +101,11 @@ Drawer **shell** for slide-over create/edit flows (e.g. Agents). Parent owns `is
 
 Attributes: `placement` (`:left` \| `:right` \| `:top` \| `:bottom`), `size` (`:one_third` \| `:two_thirds`), `padding` (`:default` \| `:flush`), `on_close` (event string or `%JS{}`), optional `return_focus_id`. Uses `DialogOverlay` hook for focus trap and scroll lock.
 
+Opt-in `client_controlled={true}` mounts a hidden shell for parent JS commands.
+Remove/set its `hidden` attribute and dispatch `zaq:dialog-open`/`zaq:dialog-close`;
+`DialogOverlay` activates focus trapping and body scroll lock only while visible.
+Server-controlled defaults remain unchanged.
+
 ### `ZaqWeb.Components.BOTelemetryComponents` — chart-heavy telemetry pages
 
 | Component | When to use |

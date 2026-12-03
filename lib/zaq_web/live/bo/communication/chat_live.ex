@@ -19,6 +19,7 @@ defmodule ZaqWeb.Live.BO.Communication.ChatLive do
   alias Zaq.Ingestion.ContentSource
   alias Zaq.RuntimeDeps
   alias ZaqWeb.Chat.BridgeClient
+  alias ZaqWeb.Live.BO.AI.FilePreviewData
   alias ZaqWeb.Live.BO.Communication.MessageHelpers
   alias ZaqWeb.Live.BO.PreviewHelpers
 
@@ -237,14 +238,7 @@ defmodule ZaqWeb.Live.BO.Communication.ChatLive do
              attachment_preview: true,
              node_router: node_router()
            ) do
-      inline? =
-        file.content_type in [
-          "application/pdf",
-          "image/png",
-          "image/jpeg",
-          "image/gif",
-          "image/webp"
-        ]
+      inline? = FilePreviewData.media_preview?(file.content_type)
 
       raw_url = attachment["download_url"] <> if(inline?, do: "?preview=1", else: "")
       {:noreply, PreviewHelpers.open_preview(socket, Map.put(file, :raw_url, raw_url))}

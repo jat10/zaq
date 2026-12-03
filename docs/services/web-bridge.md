@@ -119,8 +119,12 @@ browser chooses the installed widget transport path from its own iframe origin.
 Native selected Records reach WebBridge through `Channels.Api` →
 `Delivery.Dispatch` → `Attachments.build_plan` → `Delivery.Executor` →
 `WebBridge.execute_delivery_step`. The declared `:source_references` mode publishes
-cards rather than uploading file bytes. Successful executed parts flow through
-`DeliveryConfirmation`; only this trusted source-reference result retains durable
+cards rather than uploading file bytes. Before publication, its existing step
+requires explicit durable reference readiness through the confidential Engine
+action described in [Channels](channels.md#file-configuration-and-transport-requirements).
+BO and widget retain their separate current-identity/message authorization.
+Successful executed parts then flow through
+`DeliveryConfirmation`; only these trusted source-reference paths retain durable
 source identity in Engine. Other channel delivery modes retain their existing
 provider-file confirmation semantics. Canonical widget history binds descriptors
 to the exact completed input/answer. BO confirmation additionally reloads the
@@ -145,9 +149,15 @@ representation, without putting handles or locators in URLs. The HTTP consumer
 checks the acquired MIME before inline output and retains no-store/nosniff;
 HTML and SVG are never inline previews.
 
-BO and widget attachment strips fit one to three cards into the available row,
-including narrow containers. Additional cards scroll horizontally with focusable
-controls and truncated display names; accessible names retain the full filename.
+BO and widget keep the first three files inline in fixed columns, with a
+compact remaining-file count control beside them when additional files exist. Fewer files
+retain the same card width. Narrow inline layouts use two columns to keep cards readable. The existing full-height drawer shows the full set in four
+fixed columns, with normal vertical scrolling when its body overflows. Narrow widths retain three compact columns in a full-width drawer.
+Accessible preview/download names retain the full filename; closing restores
+focus to the attachment trigger. BO reuses the ingestion icon renderer with safe
+MIME/name metadata and the existing Drawer/DialogOverlay shell. Its preview
+presentation classification belongs to FilePreviewData; HTTP still checks the
+acquired representation MIME independently.
 
 The HTTP process retains session authority and consumes private
 `response.attachment.*` frames. A source task carries only already constructed

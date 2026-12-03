@@ -3,6 +3,7 @@ defmodule ZaqWeb.WidgetFileControllerTest do
 
   alias WebWidget.Integration.{BindingStore, SignedIdentity}
   alias WebWidget.Runtime
+  alias Zaq.Accounts.People
   alias Zaq.Channels.{CommunicationBridge, DataSourceBridge, WebBridge}
   alias Zaq.Channels.Materializers.DataSourceDocument
   alias Zaq.Contracts.Record
@@ -314,6 +315,188 @@ defmodule ZaqWeb.WidgetFileControllerTest do
     assert {:ok, %{history_capture: :unavailable}} = Zaq.NodeRouter.dispatch(changed).response
     assert Repo.get!(Message, answer_id).attachments == stored.attachments
     refute_received {:web_response, "response.message.complete", _}
+  end
+
+  test "widget references are durable before the live card without post-publication confirmation",
+       ctx do
+    {outgoing, event} = reference_delivery(ctx)
+
+    Mox.stub(Zaq.NodeRouterMock, :dispatch, fn event ->
+      if event.opts[:action] == :record_delivery_confirmation,
+        do: %{event | response: {:error, :storage_unavailable}},
+        else: Zaq.NodeRouter.dispatch(event)
+    end)
+
+    event = %{event | opts: event.opts ++ [delivery_node_router: Zaq.NodeRouterMock]}
+    assert {:ok, _} = Zaq.NodeRouter.dispatch(event).response
+
+    assert_receive {:web_response, "response.message.complete",
+                    %{payload: %{attachments: [card]}}}
+
+    assert card["downloadable"]
+    answer_id = outgoing.metadata.assistant_message_id
+    stored = Repo.get!(Zaq.Engine.Conversations.Message, answer_id)
+    assert [_] = stored.attachments
+    refute stored.metadata["delivery_confirmation"]
+    path = "/channels/widget/#{ctx.widget.id}/files/#{ctx.conversation_id}/#{answer_id}/0"
+    assert response(download(ctx, %{}, path), 200) == "Exact source bytes ü"
+  end
+
+  test "widget storage failure suppresses cards and retries preserve exact source and descriptors",
+       ctx do
+    {outgoing, event} = reference_delivery(ctx)
+
+    Mox.stub(Zaq.NodeRouterMock, :dispatch, fn event ->
+      %{event | response: {:error, :storage_unavailable}}
+    end)
+
+    blocked = %{event | opts: event.opts ++ [delivery_node_router: Zaq.NodeRouterMock]}
+    assert {:error, %{reason: :content_unavailable}} = Zaq.NodeRouter.dispatch(blocked).response
+    refute_received {:web_response, "response.message.complete", _}
+
+    assert Repo.get!(Zaq.Engine.Conversations.Message, outgoing.metadata.assistant_message_id).attachments ==
+             []
+
+    for _ <- 1..2 do
+      assert {:ok, _} = Zaq.NodeRouter.dispatch(event).response
+      assert_receive {:web_response, "response.message.complete", %{payload: %{attachments: [_]}}}
+
+      assert [_] =
+               Repo.get!(Zaq.Engine.Conversations.Message, outgoing.metadata.assistant_message_id).attachments
+    end
+  end
+
+  test "widget readiness rejects absent or unrelated actors and mismatched answer bindings",
+       ctx do
+    {outgoing, event} = reference_delivery(ctx)
+    {:ok, other} = People.create_person(%{"full_name" => "Other"})
+    bad_input = put_in(event.request.metadata.user_message_id, Ecto.UUID.generate())
+
+    reference = %{
+      message_id: outgoing.metadata.assistant_message_id,
+      attachments: [
+        ctx.record |> DataSourceDocument.with_source_metadata() |> Record.attachment_metadata()
+      ],
+      attachment_delivery: :source_references,
+      delivery_part: %{attempt_id: Ecto.UUID.generate(), group_id: 0, primary?: true}
+    }
+
+    for rejected <- [
+          %{event | actor: nil},
+          %{event | actor: %{person: %{id: other.id}}},
+          bad_input
+        ] do
+      preparation =
+        Zaq.Event.new(%{outgoing: rejected.request, reference: reference}, :engine,
+          actor: rejected.actor,
+          opts: [action: :prepare_delivery_references, confidential: true]
+        )
+
+      assert {:error, _} = Zaq.NodeRouter.dispatch(preparation).response
+      refute_received {:web_response, "response.message.complete", _}
+
+      assert Repo.get!(Zaq.Engine.Conversations.Message, outgoing.metadata.assistant_message_id).attachments ==
+               []
+    end
+
+    assert {:ok, _} = Zaq.NodeRouter.dispatch(event).response
+    assert_receive {:web_response, "response.message.complete", _}
+    answer = Repo.get!(Zaq.Engine.Conversations.Message, outgoing.metadata.assistant_message_id)
+
+    reference = %{
+      message_id: answer.id,
+      attachments: [Map.put(hd(answer.attachments), "name", "conflict.txt")],
+      attachment_delivery: :source_references,
+      delivery_part: %{attempt_id: Ecto.UUID.generate(), group_id: 0, primary?: true}
+    }
+
+    preparation =
+      Zaq.Event.new(%{outgoing: outgoing, reference: reference}, :engine,
+        actor: event.actor,
+        opts: [action: :prepare_delivery_references, confidential: true]
+      )
+
+    assert {:error, :conflicting_delivery_confirmation} =
+             Zaq.NodeRouter.dispatch(preparation).response
+
+    assert {:error, :confidential_event_required} =
+             Zaq.NodeRouter.dispatch(%{
+               preparation
+               | opts: [action: :prepare_delivery_references]
+             }).response
+
+    assert Repo.get!(Zaq.Engine.Conversations.Message, answer.id).attachments ==
+             answer.attachments
+
+    refute_received {:web_response, "response.message.complete", _}
+  end
+
+  test "widget publication failure preserves saved references without claiming confirmation",
+       ctx do
+    {outgoing, event} = reference_delivery(ctx)
+    broken = put_in(event.request.routing_context.attributes, %{})
+    assert {:error, _} = Zaq.NodeRouter.dispatch(broken).response
+    saved = Repo.get!(Zaq.Engine.Conversations.Message, outgoing.metadata.assistant_message_id)
+    assert [_] = saved.attachments
+    refute saved.metadata["delivery_confirmation"]
+    refute_received {:web_response, "response.message.complete", _}
+    assert {:ok, _} = Zaq.NodeRouter.dispatch(event).response
+    assert_receive {:web_response, "response.message.complete", _}
+    assert Repo.get!(Zaq.Engine.Conversations.Message, saved.id).attachments == saved.attachments
+  end
+
+  defp reference_delivery(ctx) do
+    alias Zaq.Channels.Web.Delivery
+    alias Zaq.Engine.Messages.Outgoing
+
+    {:ok, final} =
+      Conversations.finalize_incoming(
+        ctx.binding.user_message_id,
+        ctx.binding.finalization_token,
+        %{answer: "File", error: false},
+        actor: %{person: ctx.person}
+      )
+
+    topic = "widget-reference-order:#{Ecto.UUID.generate()}"
+    Phoenix.PubSub.subscribe(Zaq.PubSub, topic)
+
+    {:ok, delivery} =
+      Delivery.new(%{
+        consumer: :widget,
+        protocol_version: 2,
+        topic: topic,
+        channel_config_id: ctx.widget.id,
+        conversation_id: ctx.conversation_id,
+        events: %{
+          message_complete: "response.message.complete",
+          typing: "response.typing",
+          message_create: "response.message.create"
+        }
+      })
+
+    outgoing =
+      Outgoing.from_pipeline_result(ctx.prepared, %{answer: "File", attachments: [ctx.record]})
+
+    outgoing = %{
+      outgoing
+      | metadata: %{
+          request_id: Ecto.UUID.generate(),
+          conversation_id: ctx.conversation_id,
+          user_message_id: ctx.binding.user_message_id,
+          assistant_message_id: final.assistant_message_id,
+          persisted_assistant_message_id: final.assistant_message_id
+        },
+        routing_context: %{
+          outgoing.routing_context
+          | attributes: %{"web_delivery" => Delivery.reference(delivery)}
+        }
+    }
+
+    {outgoing,
+     Zaq.Event.new(outgoing, :channels,
+       actor: %{person: %{id: ctx.person.id}},
+       opts: [action: :deliver_outgoing]
+     )}
   end
 
   test "revoked selected source is not acquired or published as an attachment", ctx do

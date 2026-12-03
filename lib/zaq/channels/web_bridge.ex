@@ -28,7 +28,8 @@ defmodule Zaq.Channels.WebBridge do
   @behaviour Zaq.Channels.Bridge
   @behaviour Zaq.Channels.CommunicationBridge
 
-  alias Zaq.Channels.{Bridge, CommunicationBridge, DeliveredAttachments}
+  alias Zaq.Channels.{Bridge, CommunicationBridge, DeliveredAttachments, DeliveryConfirmation}
+  alias Zaq.Channels.Delivery.Error, as: DeliveryError
   alias Zaq.Channels.Delivery.Executor
   alias Zaq.Channels.Web.Attachments, as: WebAttachments
   alias Zaq.Channels.Web.{Command, Context, Delivery, Response}
@@ -345,13 +346,14 @@ defmodule Zaq.Channels.WebBridge do
     {:ok, %{outgoing: %{outgoing | attachments: references}, size_bytes: :unresolved}}
   end
 
-  @doc "Publishes one planned web message and confirms reference delivery, never file upload."
+  @doc "Requires durable references before publication; confirms transport only after publication."
   @impl true
-  def execute_delivery_step(%{operation: operation}, inputs, connection)
+  def execute_delivery_step(%{operation: operation} = step, inputs, connection)
       when operation in [:send, :edit] do
     outgoing = inputs.prepared.outgoing
 
     with id when is_binary(id) and id != "" <- persisted_answer_id(outgoing.metadata),
+         :ok <- prepare_delivery_references(outgoing, step, inputs, id),
          {:ok, receipt} <- send_reply(outgoing, connection) do
       {:ok,
        Map.merge(receipt, %{
@@ -363,6 +365,35 @@ defmodule Zaq.Channels.WebBridge do
     else
       {:error, _} = error -> error
       _ -> {:error, :missing_assistant_identity}
+    end
+  end
+
+  defp prepare_delivery_references(%Outgoing{attachments: []}, _step, _inputs, _id), do: :ok
+
+  defp prepare_delivery_references(outgoing, step, inputs, id) do
+    reference = %{
+      message_id: id,
+      attachment_delivery: :source_references,
+      attachments: outgoing.attachments,
+      delivery_part: %{
+        attempt_id: inputs.attempt_id,
+        group_id: step.group_id,
+        primary?: not inputs.continuation?
+      }
+    }
+
+    case DeliveryConfirmation.prepare_references(outgoing, reference, inputs.delivery_opts) do
+      :ok ->
+        :ok
+
+      {:error, reason} ->
+        {:error,
+         %DeliveryError{
+           stage: :publication,
+           outcome: :failed,
+           reason: :content_unavailable,
+           cause: reason
+         }}
     end
   end
 

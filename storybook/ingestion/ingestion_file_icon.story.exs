@@ -4,7 +4,7 @@ defmodule Storybook.Ingestion.IngestionFileIcon do
 
   import ZaqWeb.Components.DesignSystem.IngestionFileIcon, only: [file_icon: 1]
 
-  def description, do: "Extension-based file icons for ingestion file browser."
+  def description, do: "Shared ingestion/chat file icons with provider preference and local MIME/extension fallback."
 
   def render(assigns) do
     ~H"""
@@ -13,6 +13,8 @@ defmodule Storybook.Ingestion.IngestionFileIcon do
       <.file_icon name="b.md" />
       <.file_icon name="c.xlsx" />
       <.file_icon name="d.zip" />
+      <.file_icon name="Google document" mime_type="application/vnd.google-apps.document" />
+      <.file_icon name="Google sheet" mime_type="application/vnd.google-apps.spreadsheet" />
     </div>
     """
   end

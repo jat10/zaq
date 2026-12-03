@@ -640,6 +640,12 @@ defmodule Zaq.Engine.Conversations do
 
   @doc "Confirms source references on an exact completed BO answer through current conversation access."
   def confirm_display_delivery(user, request) do
+    prepare_display_delivery(user, request)
+  end
+
+  @doc "Persists references for an authorized BO input/answer without asserting transport success."
+  @spec prepare_display_delivery(term(), map()) :: {:ok, Message.t()} | {:error, term()}
+  def prepare_display_delivery(user, request) do
     with {:ok, conversation} <- resolve_display_conversation(request[:conversation_id], user),
          "bo" <- conversation.channel_type,
          {:ok, answer_id} <- Ecto.UUID.cast(request[:assistant_message_id]),
@@ -655,6 +661,32 @@ defmodule Zaq.Engine.Conversations do
     else
       _ -> {:error, :invalid_delivery_scope}
     end
+  end
+
+  @doc """
+  Saves normalized delivery descriptors and optional source fields atomically.
+
+  Internal delivery owners must authorize and lock the exact message first and
+  enforce their replay policy within their transaction. This write neither
+  confirms transport nor places messages in transcripts. Absent attachments
+  preserve the stored list.
+  """
+  @spec persist_delivery_attachments(Message.t(), map()) ::
+          {:ok, Message.t()} | {:error, Ecto.Changeset.t()}
+  def persist_delivery_attachments(%Message{} = message, attrs) do
+    attrs =
+      Map.take(attrs, [:attachments, :source_provider, :source_account_key, :external_message_id])
+
+    attrs =
+      case Map.fetch(attrs, :attachments) do
+        {:ok, attachments} ->
+          Map.put(attrs, :attachments, Enum.map(attachments, &Record.attachment_metadata/1))
+
+        :error ->
+          attrs
+      end
+
+    message |> Message.canonical_changeset(attrs) |> Repo.update()
   end
 
   defp confirm_display_references(conversation_id, input_id, answer_id, attachments) do
@@ -680,9 +712,10 @@ defmodule Zaq.Engine.Conversations do
         Repo.rollback(:conflicting_delivery_confirmation)
 
       true ->
-        answer
-        |> Message.canonical_changeset(%{attachments: descriptors})
-        |> Repo.update!()
+        case persist_delivery_attachments(answer, %{attachments: descriptors}) do
+          {:ok, saved} -> saved
+          {:error, changeset} -> Repo.rollback(changeset)
+        end
     end
   end
 

@@ -43,6 +43,18 @@ defmodule Storybook.Chat.AssistantBubble do
   def variations do
     [
       %Variation{
+        id: :attachment_drawer,
+        description: "First three inline; More files beside them opens all ten in the existing full-height drawer",
+        attributes: %{
+          content: "The requested documents are attached.",
+          timestamp: ~N[2026-11-28 10:30:05],
+          attachment_group_id: "storybook-files",
+          attachments: for(index <- 1..10, do: %{"name" => "report-#{index}.pdf",
+            "mime_type" => "application/pdf", "message_id" => "storybook-files",
+            "attachment_index" => index - 1, "size" => 4096})
+        }
+      },
+      %Variation{
         id: :delivered_attachment,
         description: "Delivered file with a session-authorized download",
         attributes: %{

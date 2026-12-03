@@ -120,18 +120,11 @@ defmodule ZaqWeb.Components.DesignSystem.IngestionFileListView do
                     class="zaq-table-name-action-target flex items-center gap-2 min-w-0 w-full text-left cursor-pointer zaq-text-body zaq-link-underline zaq-table-preview-link"
                     title={entry.name}
                   >
-                    <img
-                      :if={record_icon_url(entry)}
-                      src={record_icon_url(entry)}
-                      class="w-4 h-4 shrink-0"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
                     <.file_icon
-                      :if={!record_icon_url(entry)}
                       name={entry.name}
-                      class={"w-4 h-4 shrink-0 #{IngFileIcon.file_icon_color(entry.name)}"}
+                      mime_type={Map.get(entry, :mime_type)}
+                      icon_url={record_icon_url(entry)}
+                      class={"w-4 h-4 shrink-0 #{IngFileIcon.file_icon_color(entry.name, Map.get(entry, :mime_type))}"}
                     />
                     <span class="truncate">{entry.name}</span>
                   </button>

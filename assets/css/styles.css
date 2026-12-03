@@ -127,86 +127,111 @@
   border-radius: var(--zaq-card-radius-default);
 }
 
+.zaq-chat-attachment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--zaq-scale-64);
+  gap: var(--zaq-scale-8);
+  align-items: center;
+  min-width: 0;
+}
+.zaq-chat-attachment-more { padding: var(--zaq-scale-4); width: var(--zaq-scale-64); height: var(--zaq-scale-40); margin-top: var(--zaq-scale-16); }
+
 .zaq-chat-attachments {
-  --zaq-attachment-columns: 3;
+  --zaq-attachment-row-height: var(--zaq-scale-120);
   container-type: inline-size;
+  box-sizing: border-box;
   width: 100%;
-  display: flex;
-  gap: var(--zaq-scale-16);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 30%));
+  column-gap: 5%;
+  row-gap: var(--zaq-scale-16);
+  grid-auto-rows: var(--zaq-attachment-row-height);
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
   padding-block: var(--zaq-scale-8);
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
 }
 
-.zaq-chat-attachments[data-count="1"] { --zaq-attachment-columns: 1; }
-.zaq-chat-attachments[data-count="2"] { --zaq-attachment-columns: 2; }
+
+
+.zaq-chat-attachments--drawer { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--zaq-scale-8); }
 
 .zaq-chat-attachment {
   container-type: inline-size;
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: clamp(var(--zaq-scale-4), 1cqi, var(--zaq-scale-16));
-  flex: 0 0 calc((100% - (var(--zaq-attachment-columns) - 1) * var(--zaq-scale-16)) / var(--zaq-attachment-columns));
   min-width: 0;
-  scroll-snap-align: start;
-  padding: clamp(var(--zaq-scale-4), 2cqi, var(--zaq-scale-16));
-  border: 1px solid var(--zaq-border-color-default);
-  background: var(--zaq-surface-color-raised);
+  background: var(--zaq-surface-color-elevated);
+}
+
+.zaq-chat-attachment:has(button.zaq-chat-attachment__preview):is(:hover, :focus-within) {
+  background: var(--zaq-surface-color-accent);
+  border-color: var(--zaq-border-color-accent);
+}
+
+.zaq-chat-attachment > .zaq-ingestion-file-grid-card-actions {
+  top: auto;
+  right: var(--zaq-scale-8);
+  bottom: var(--zaq-scale-8);
+}
+
+.zaq-chat-attachment__download {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--zaq-scale-32);
+  min-width: var(--zaq-scale-32);
+  height: var(--zaq-scale-32);
+  min-height: var(--zaq-scale-32);
+  padding: var(--zaq-scale-4);
+}
+
+.zaq-chat-attachment__download .zaq-icon-sm {
+  flex: none;
+  width: var(--zaq-scale-16);
+  height: var(--zaq-scale-16);
 }
 
 .zaq-chat-attachment__preview {
-  display: flex;
-  align-items: center;
-  gap: var(--zaq-scale-16);
-  flex: 1;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100%;
   min-width: 0;
+  padding: var(--zaq-scale-16);
   text-align: start;
 }
 
-.zaq-chat-attachment__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: var(--zaq-scale-40);
-  height: var(--zaq-scale-40);
+.zaq-chat-attachment__preview:focus-visible {
+  outline: 2px solid var(--zaq-border-color-accent);
+  outline-offset: -2px;
 }
 
-.zaq-chat-attachment__file-icon {
-  width: var(--zaq-scale-32);
-  height: var(--zaq-scale-40);
+button.zaq-chat-attachment__preview { cursor: pointer; }
+
+svg.zaq-file-icon--generic { color: var(--zaq-text-color-body-tertiary); }
+.zaq-file-summary { min-width: 0; width: 100%; }
+.zaq-file-summary__name { color: var(--zaq-text-color-body-default); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zaq-file-summary__metadata { color: var(--zaq-text-color-body-tertiary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zaq-file-summary--stacked { display: flex; flex-direction: column; align-items: center; gap: var(--zaq-scale-2); text-align: center; }
+.zaq-file-summary--stacked .zaq-file-summary__name { max-width: 100%; padding-inline: var(--zaq-scale-8); }
+.zaq-file-summary--stacked .zaq-file-summary__icon { width: var(--zaq-scale-40); height: var(--zaq-scale-40); }
+.zaq-file-summary--inline { display: grid; grid-template-columns: var(--zaq-scale-32) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) var(--zaq-scale-32); align-items: center; column-gap: var(--zaq-scale-8); height: 100%; }
+.zaq-file-summary--inline .zaq-file-summary__icon { width: var(--zaq-scale-32); height: var(--zaq-scale-40); }
+.zaq-file-summary--inline .zaq-file-summary__metadata { grid-column: 1 / -1; padding-right: var(--zaq-scale-32); }
+
+@media (max-width: 600px) {
+  .zaq-chat-attachments:not(.zaq-chat-attachments--drawer) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zaq-drawer-panel.zaq-chat-attachment-drawer { width: 100vw; }
+  .zaq-chat-attachment-drawer .zaq-drawer-body { padding: var(--zaq-scale-16); }
 }
 
-.zaq-chat-attachment__details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--zaq-scale-4);
-  flex: 1;
-  min-width: 0;
+@container (max-width: 150px) {
+  .zaq-chat-attachment__preview { padding: var(--zaq-scale-8); }
+  .zaq-file-summary--inline { grid-template-columns: var(--zaq-scale-24) minmax(0, 1fr); column-gap: var(--zaq-scale-4); }
+  .zaq-file-summary--inline .zaq-file-summary__icon { width: var(--zaq-scale-24); height: var(--zaq-scale-32); }
 }
 
-.zaq-chat-attachment__name {
-  color: var(--zaq-text-color-body-default);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.zaq-chat-attachment__metadata {
-  color: var(--zaq-text-color-body-tertiary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@container (max-width: 200px) {
-  .zaq-chat-attachment__preview { flex-direction: column; align-items: stretch; gap: var(--zaq-scale-4); }
-  .zaq-chat-attachment__icon, .zaq-chat-attachment__file-icon { width: var(--zaq-scale-24); height: var(--zaq-scale-24); }
-  .zaq-chat-attachment > .zaq-chat-attachment__download { width: var(--zaq-scale-24); min-width: var(--zaq-scale-24); height: var(--zaq-scale-24); padding: var(--zaq-scale-4); }
+@container (max-width: 100px) {
+  .zaq-file-summary--inline { grid-template-rows: var(--zaq-scale-32) minmax(0, 1fr); }
+  .zaq-file-summary--inline .zaq-file-summary__metadata { align-self: stretch; padding-right: 0; padding-bottom: var(--zaq-scale-32); white-space: normal; line-height: 1.2; overflow-wrap: anywhere; }
 }
 
 /* Raised card surface + shadow; accent border/shadow on hover only when this node is a

@@ -32,7 +32,7 @@ defmodule Zaq.Channels.Delivery.Connection do
       {:ok, :virtual} ->
         details =
           Map.merge(
-            %{provider: outgoing.provider, kind: :retrieval, settings: %{}},
+            %{provider: outgoing.provider, kind: :retrieval},
             lookup.fetch_connection_details(outgoing.provider)
           )
 
