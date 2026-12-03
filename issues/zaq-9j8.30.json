@@ -23,11 +23,15 @@
     {
       "text": "FINAL validation: implementation complete in PR5, uncommitted. Final mix q PASS; 403 broad isolated checks PASS, plus final seven bridge-entry tests PASS. Final mix precommit completed in 458.4s, exit 2: 12706/12709 passed (48 doctests, 387 properties, 12271/12274 tests), 1 skipped/167 excluded. Only failures match three Office conversion cases tracked zaq-n2e; their source/tests are untouched. No assertion changes/skips or independent baseline/root-cause claim. Final git diff --check PASS. Report /tmp/zaq-9j8-29-30-report.md; gate /tmp/zaq-9j8-29-30-precommit.log and .exit. Remains open for normal review/landing. PR5 acceptance/UX/E2E/review/coverage gates .9/.10/.11/.12 and PR6 zaq-pi3.24 preserved. No final approval requested while final gate fails; no Lynx, commits, pushes or PR6 edits.",
       "timestamp": "2026-12-03T17:47:34Z"
+    },
+    {
+      "text": "User authorized commit and push. Bridge-owned entry and connection consolidation changes are committed as cab628dc0 and pushed to origin/feat/delivery-execution. Commit quality/message hooks and pre-push formatting passed. No merge or closure of pending PR5/PR6 gates; final suite retains the three tracked zaq-n2e converter failures.",
+      "timestamp": "2026-12-03T18:51:53Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-9j8.30] [PR5 finding 2] Move plan execution entry to the selected bridge while reusing the executor",
   "type": "task",
-  "updated_at": "2026-12-03T17:47:34Z"
+  "updated_at": "2026-12-03T18:51:53Z"
 }
