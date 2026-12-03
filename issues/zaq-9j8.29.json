@@ -9,9 +9,15 @@
   "id": "zaq-9j8.29",
   "labels": [],
   "parent": "zaq-9j8",
+  "comments": [
+    {
+      "text": "Contract audit complete using Serena: Api outgoing_connection is the only production Connection.select caller. Ordinary text must retain its details-only map and provider-not-configured fallback; attachment paths require validated committed origin, bridge outbound selection, settings/opts/destination. EmailBridge.send_reply deliberately owns legacy SMTP text selection and is unchanged. Extend Connection.select as sole outgoing lookup owner using existing trusted bridge_module/communication_bridge_module opts; keep strict explicit-ID validation, virtual BO web, widget persisted scope. Local-only infrastructure: reuse Bridge config/detail APIs and outbound callback; no Action/tool or authorization changes. Add new characterization tests before production edits, then mix q and isolated API/connection/SMTP regressions. No existing test behavior changes planned; E2E unnecessary for this internal refactor, existing .9/.10/.11/.12 gates remain. Reject changes requiring altered text maps, hidden fallback on explicit failure, or new global state.",
+      "timestamp": "2026-12-03T17:24:08Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-9j8.29] [PR5 finding 1] Consolidate delivery connection resolution in one owner",
   "type": "task",
-  "updated_at": "2026-12-03T17:24:07Z"
+  "updated_at": "2026-12-03T17:24:08Z"
 }
