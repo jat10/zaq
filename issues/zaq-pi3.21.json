@@ -22,11 +22,15 @@
     {
       "text": "User requested removal of the new module and approval before creating any further module. Removed DeliveryAttachments; common persistence is now Conversations.persist_delivery_attachments/2 using existing Record normalization and Message changeset. TranscriptHistory delegates the atomic write to the existing context. New regression cases moved into existing CanonicalStorageTest; existing assertions/scenarios untouched. Prior validation applies to previous extraction shape; rerunning focused validation and mix q for this revision.",
       "timestamp": "2026-12-03T17:27:09Z"
+    },
+    {
+      "text": "Revised extraction validated: existing CanonicalStorageTest properties/examples plus BO/widget paths included in 146 passing focused checks (7 properties, 139 tests); mix q passed. No new module remains.",
+      "timestamp": "2026-12-03T17:39:10Z"
     }
   ],
   "priority": 2,
   "status": "closed",
   "title": "[zaq-pi3.21] [PR6 finding 1] Unify authorized attachment persistence for BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:27:09Z"
+  "updated_at": "2026-12-03T17:39:10Z"
 }
