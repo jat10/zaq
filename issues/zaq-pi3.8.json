@@ -3,6 +3,7 @@
   "blocked_by": [
     "zaq-n3o.7",
     "zaq-pi3.16",
+    "zaq-pi3.24",
     "zaq-pi3.7"
   ],
   "blocks": [
@@ -17,5 +18,5 @@
   "status": "open",
   "title": "[zaq-pi3.8] Validate PR6 acceptance and update owning documentation",
   "type": "task",
-  "updated_at": "2026-12-01T17:56:38Z"
+  "updated_at": "2026-12-03T17:14:23Z"
 }
