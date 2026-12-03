@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-03T19:29:56Z",
+  "description": "User explicitly requested switching running ZAQ host web_widget dependency to ../web_widget-zaq-pi3. Confirmed localhost:4321 test-widget-new embeds localhost:4000 widget 11; ZAQ served bundle matched deps/web_widget rather than local edited checkout. Action reuse assessment: not applicable, only Mix dependency selection changes; no operations or domain contracts change. Delivery is an uncommitted local configuration edit; retain unrelated working changes.",
+  "id": "zaq-wxd",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Use local web_widget checkout for widget UI development",
+  "type": "task",
+  "updated_at": "2026-12-03T19:29:56Z"
+}
