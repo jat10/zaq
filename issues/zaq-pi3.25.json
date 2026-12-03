@@ -28,11 +28,15 @@
     {
       "text": "User hover direction: download button must retain BO design-system hover colors; preview/card must use pointer cursor. BO continues DSButton variant tertiary with only sizing/layout overrides, no custom color CSS, and reuses ingestion grid-card hover border. Added explicit pointer on the actual preview button. Browser checks will compare hover behavior against the DS button contract.",
       "timestamp": "2026-12-03T18:14:26Z"
+    },
+    {
+      "text": "User color correction: card resting surface now uses existing BO elevated semantic token, active preview hover/focus uses BO accent surface/border tokens. Download uses existing DSButton ghost variant for accent hover; no private button token references or hard-coded color overrides. Scoped attachment styling preserves unrelated ingestion behavior while reusing its grid-card shell and shared summary renderer.",
+      "timestamp": "2026-12-03T18:16:11Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:14:26Z"
+  "updated_at": "2026-12-03T18:16:11Z"
 }
