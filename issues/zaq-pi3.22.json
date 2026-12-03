@@ -13,11 +13,15 @@
     {
       "text": "Reuse assessment verified: extend existing FilePreviewData with media_preview?/1 and reuse in from_content/2 and ChatLive raw-URL construction. Keep Channels acquisition decision local and HTTP acquired-MIME security allowlist independent (including text). No Action/module/route/modal introduced. New tests cover all five media MIMEs with absent bytes and representation/source extension mismatch, converted markdown, text requirements and unsafe/unknown MIME classification. Existing controller tests protect hostile HTML/SVG inline rejection and metadata-only acquisition.",
       "timestamp": "2026-12-03T17:39:52Z"
+    },
+    {
+      "text": "Validation: new classification test failed before implementation; 35 focused checks passed (1 property, 34 tests) across preview builders, delivered content acquisition and BO HTTP security/preview integration. mix q passed after alias ordering correction. No HTTP allowlist, Channels-to-Web dependency or existing behavioral assertion changed.",
+      "timestamp": "2026-12-03T17:44:37Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.22] [PR6 finding 2] Consolidate attachment preview classification without security drift",
   "type": "task",
-  "updated_at": "2026-12-03T17:39:52Z"
+  "updated_at": "2026-12-03T17:44:37Z"
 }
