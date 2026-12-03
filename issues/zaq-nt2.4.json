@@ -3,13 +3,13 @@
   "blocked_by": [],
   "blocks": [],
   "created": "2026-12-03T17:04:22Z",
-  "description": "Current behavior violates the desired law. User clarification pending whether fix is included. Reuse Engine durable persistence through NodeRouter and preserve external adapter semantics. Do not prove a disconnected model as production behavior.",
+  "description": "User explicitly requests keeping persistence fix separate. Add durable real Dispatch/Engine-unavailable reproduction and success control. Do not claim desired false property proven; reuse current test fixtures. Action reuse: existing Dispatch and Engine persistence paths, no production behavior change.",
   "id": "zaq-nt2.4",
   "labels": [],
   "parent": "zaq-nt2",
   "priority": 2,
   "status": "open",
-  "title": "Verify web attachment persistence ordering",
+  "title": "[zaq-nt2.4] Record web persistence counterexample",
   "type": "task",
-  "updated_at": "2026-12-03T17:04:22Z"
+  "updated_at": "2026-12-03T17:05:20Z"
 }
