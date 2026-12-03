@@ -10,11 +10,15 @@
     {
       "text": "Reproduced existing three-failure signature during final precommit for zaq-9j8.29/.30 in feat/delivery-execution: RecordSourceTest genuine extensionless DOCX, OfficeMarkdownTest installed converters, ConvertDocumentToMarkdownTest default ignore mode. DOCX converter reports Could not find the body element. Suite 12706/12709 passed, only these three failures; 458.4s, seed 465643. Ingestion/converter source/tests unchanged from HEAD; no independent baseline rerun or new root-cause attribution. No fixes, skips or assertion changes. Log /tmp/zaq-9j8-29-30-precommit.log; report /tmp/zaq-9j8-29-30-report.md.",
       "timestamp": "2026-12-03T17:47:35Z"
+    },
+    {
+      "text": "Same three Office-conversion failure cases reproduced in final precommit for zaq-9j8.29 upsert reuse follow-up: ConvertDocumentToMarkdownTest default ignore, OfficeMarkdownTest installed converters, RecordSourceTest extensionless DOCX. 12716/12719 passed, only three failures; 433.9s, seed 353673. Converter/ingestion source and expectations remain unchanged; no new root-cause attribution or independent baseline run. Log /tmp/zaq-9j8-29-upsert-precommit.log; report /tmp/zaq-9j8-29-upsert-report.md.",
+      "timestamp": "2026-12-03T18:27:33Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[validation] Repair Office conversion failures observed during PR5 precommit",
   "type": "bug",
-  "updated_at": "2026-12-03T17:47:35Z"
+  "updated_at": "2026-12-03T18:27:33Z"
 }
