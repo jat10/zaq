@@ -44,11 +44,15 @@
     {
       "text": "LATEST USER DIRECTION: show FOUR files inline (supersedes three); put the More files control on the SAME LINE beside the cards. Using an accessible compact secondary ellipsis icon with remaining-count title/aria-label. Inline uses four fixed columns (two on narrow screens to keep four files readable); drawer remains full height, all files, three 30% columns, normal vertical overflow. This supersedes the earlier 30% inline-width constraint, which cannot fit four cards on one row. No new module. New task regression cases updated to the explicit user-directed threshold five and include counts 4/5 plus 24.",
       "timestamp": "2026-12-03T18:30:33Z"
+    },
+    {
+      "text": "LATEST USER DIRECTIONS supersede prior column/count constraints: More files control displays remaining count (+N) rather than ellipsis, on same row beside the first FOUR inline files. Drawer also uses FOUR columns, full height and normal vertical scrolling. Removed prior three-column/30% drawer rule. Tiny cards wrap type/size separately above the fixed 32px download zone while keeping filename beside icon. Inline narrow-screen layout remains two columns to keep four visible files readable.",
+      "timestamp": "2026-12-03T18:34:04Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:32:44Z"
+  "updated_at": "2026-12-03T18:34:04Z"
 }
