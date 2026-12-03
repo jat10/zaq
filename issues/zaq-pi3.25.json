@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Jad",
   "blocked_by": [
     "zaq-pi3.22",
     "zaq-pi3.23"
@@ -13,8 +13,8 @@
   "labels": [],
   "parent": "zaq-pi3",
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:14:24Z"
+  "updated_at": "2026-12-03T17:50:44Z"
 }
