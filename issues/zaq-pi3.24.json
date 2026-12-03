@@ -15,11 +15,15 @@
     {
       "text": "Action reuse implementation: extend existing WebBridge publish-step and DeliveryConfirmation reporter with an explicit readiness request through confidential Engine prepare_delivery_references. Engine History.Delivery preserves BOActor versus widget literal-Person/connector authorization. Conversations shares descriptor writes; HistoryIngress reuses confirmation locks, exact input/answer checks and TranscriptHistory fixed-target association with source_references_prepared provenance. No confirmed receipt/recovery job exists until actual publication. No new module/table/plan operation. Failure and retry regressions added before implementation; initial five reproduced the defect. Focused 144 checks passed; added actor/binding/conflict and widget publication-failure cases now require final rerun. Docs distinguish readiness from confirmation.",
       "timestamp": "2026-12-03T17:34:53Z"
+    },
+    {
+      "text": "Validation: 146 focused checks passed (7 properties, 139 tests), including BO/widget immediate authenticated downloads with post-publication confirmation deliberately unavailable, explicit readiness failure suppression, retries, publication failure recovery, widget absent/unrelated actor and wrong binding/conflicting descriptors, external-provider API lifecycle and executor regressions. mix q passed. Nil actor source-acquisition failure retains existing text-only continue policy; readiness itself rejects absent identity. No existing test expectations changed. New feature E2E remains gated by .17 -\u003e .18.",
+      "timestamp": "2026-12-03T17:39:13Z"
     }
   ],
   "priority": 1,
   "status": "in_progress",
   "title": "[zaq-pi3.24] [PR6 finding 4] Persist web attachment references before publishing downloadable cards",
   "type": "bug",
-  "updated_at": "2026-12-03T17:34:53Z"
+  "updated_at": "2026-12-03T17:39:13Z"
 }
