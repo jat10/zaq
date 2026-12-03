@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-03T17:03:51Z",
+  "description": "User requests verification of selection replay, persistence before web publication, and stream cancellation. Prove production pure/concurrent logic where supported; do not claim external database/network effects are verified. Action reuse: reuse existing AttachDocuments selection, Engine confirmation and Materialization.Stream; proof infrastructure is test-only, no new Actions.",
+  "id": "zaq-nt2",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Add Lynx proofs for attachment invariants",
+  "type": "epic",
+  "updated_at": "2026-12-03T17:03:51Z"
+}
