@@ -9,9 +9,15 @@
   "id": "zaq-pi3.21",
   "labels": [],
   "parent": "zaq-pi3",
+  "comments": [
+    {
+      "text": "Boundary analysis: Conversations owns BOActor/current conversation checks and answer/input row lock; HistoryIngress owns connector source/fingerprint locks, transaction, recovery job and association; TranscriptHistory owns exact execution pairing and transcript targets. Both store descriptors on Message.attachments. Action reuse: extend Engine-local MessageDelivery with descriptor normalization/persistence through Message.canonical_changeset; keep BO conflict policy and widget source attrs in callers. This internal post-authorization mutation is not independently exposable as an agent Action. Preserve all existing expectations; add regression coverage for normalization, source attributes, replay and BO binding/authorization. Dependency graph verified: .21 -\u003e .24; .22/.23 -\u003e .25. Existing .17 -\u003e .18 UX/E2E gates remain open. No Lynx or Git mutations authorized.",
+      "timestamp": "2026-12-03T17:18:31Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.21] [PR6 finding 1] Unify authorized attachment persistence for BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:18:29Z"
+  "updated_at": "2026-12-03T17:18:31Z"
 }
