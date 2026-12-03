@@ -33,11 +33,15 @@
     {
       "text": "FINAL upsert follow-up: remaining reuse gap implemented in feat/delivery-execution with prior work preserved. Connection.for_upsert/2 and select/3 share origin ID/default resolution; exact-provider upsert errors/BO fallback remain separate from final bridge-alias validation/outbound selection. Api private duplicate helpers removed. Final mix q PASS; 258 isolated checks PASS (254 tests, 4 properties), plus final 20 connection contract checks PASS (18 tests, 2 properties). All prior connection tests/helpers verified byte-for-byte unchanged. Final mix precommit completed in 433.9s, exit 2: 12716/12719 passed (48 doctests, 388 properties, 12280/12283 tests), 1 skipped/167 excluded; seed 353673. Only failures are the three Office-conversion cases matching existing zaq-n2e; their source/expectations untouched, no independent baseline/root-cause claim. Final git diff --check PASS. Report /tmp/zaq-9j8-29-upsert-report.md; gate /tmp/zaq-9j8-29-upsert-precommit.log and .exit. Existing PR5 acceptance/UX/E2E/review/coverage gates remain open. No final approval requested while gate fails. No Lynx, commits, pushes, PR6 changes or existing-test behavior changes.",
       "timestamp": "2026-12-03T18:27:31Z"
+    },
+    {
+      "text": "User explicitly authorized commit and push. Committed all reviewed PR5 .29/.30 ownership changes, including upsert reuse, as cab628dc0 (refactor(channels): unify delivery connections and bridge execution) and pushed to origin/feat/delivery-execution. Commit qf and Conventional Commit hooks passed; pre-push formatting passed. Earlier final precommit remains 12716/12719 passed with three tracked zaq-n2e converter failures; no gate waiver, merge or feature-finalization approval inferred. Existing acceptance/UX/E2E/review/coverage gates remain open.",
+      "timestamp": "2026-12-03T18:51:51Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-9j8.29] [PR5 finding 1] Consolidate delivery connection resolution in one owner",
   "type": "task",
-  "updated_at": "2026-12-03T18:27:31Z"
+  "updated_at": "2026-12-03T18:51:51Z"
 }
