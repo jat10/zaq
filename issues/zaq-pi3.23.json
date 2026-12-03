@@ -9,9 +9,15 @@
   "id": "zaq-pi3.23",
   "labels": [],
   "parent": "zaq-pi3",
+  "comments": [
+    {
+      "text": "Reuse plan (user explicitly directed reuse of ingestion): extend existing IngestionFileIcon.file_icon with MIME and existing provider-icon preference, wire ingestion grid/list and chat through it; keep canonical safe descriptor keys unchanged. Connected ingestion provider icon URLs stay in ingestion; chat uses existing safe MIME/name for local SVG fallback, with Google-native MIME classification even without extensions. No new module/Action. Browser inspection of current shared component with real built CSS and synthetic Google/PDF/DOCX metadata found visible 24x24 SVGs; generic native-doc fallback and narrow shrink-wrapped attachment containers reproduced, total blank SVG not reproduced. Screenshot /tmp/pi3-icons-before.png. Exact-file request withdrawn per user direction; do not claim an exact provider/browser reproduction.",
+      "timestamp": "2026-12-03T17:44:44Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.23] [PR6 finding 3] Reuse file-icon presentation and diagnose missing BO attachment icons",
   "type": "bug",
-  "updated_at": "2026-12-03T17:44:42Z"
+  "updated_at": "2026-12-03T17:44:44Z"
 }
