@@ -20,11 +20,15 @@
     {
       "text": "USER UX CORRECTIONS (2026-12-03): always show the first three files inline, then a More files button/icon opens the drawer containing the full set. Reuse the existing full-height ZAQ drawer; REMOVE the former three-visible-row/3x3 cap. Three columns and 30% card width remain. Normal drawer-body vertical scrolling handles overflow. Apply same behavior to widget. These explicit directions supersede the earlier issue row-cap and hidden-all-for-4+ specifications. New regression cases authored in this task are updated to the directed inline-first-three/full-height behavior; no pre-task test expectations are changed.",
       "timestamp": "2026-12-03T18:04:10Z"
+    },
+    {
+      "text": "Additional user direction: stop custom chat card chrome and reuse ingestion grid card. BO now uses existing Table.Grid.grid_card shell, with file_summary shared in existing IngestionFileGridView (no new module). The same file icon/name/details renderer serves ingestion and chat; chat uses the requested inline icon/name variant with concise type/size and a fixed 32px download control in the existing actions slot. Ingestion status/watch actions remain in their existing owner. 76 component/ingestion tests pass; fixing declaration warnings before quality gate. User screenshot confirmed native MIME icons now render; remaining feedback concerns card reuse/layout/download sizing.",
+      "timestamp": "2026-12-03T18:11:43Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:04:10Z"
+  "updated_at": "2026-12-03T18:11:43Z"
 }
