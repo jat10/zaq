@@ -32,11 +32,15 @@
     {
       "text": "User color correction: card resting surface now uses existing BO elevated semantic token, active preview hover/focus uses BO accent surface/border tokens. Download uses existing DSButton ghost variant for accent hover; no private button token references or hard-coded color overrides. Scoped attachment styling preserves unrelated ingestion behavior while reusing its grid-card shell and shared summary renderer.",
       "timestamp": "2026-12-03T18:16:11Z"
+    },
+    {
+      "text": "Download-zone correction: ghost hover matched the card accent, so reuse existing DS secondary icon-button variant instead. Its bordered 32x32 area has the standard BO neutral hover plus accent border/icon, distinct from the card preview accent surface. No custom BO button color override. Widget mirrors the separate bordered download hit area using existing widget theme tokens.",
+      "timestamp": "2026-12-03T18:19:31Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:16:11Z"
+  "updated_at": "2026-12-03T18:19:31Z"
 }
