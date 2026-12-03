@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-03T17:04:17Z",
+  "description": "Add test-only proof project and pin Lean/Lynx; execute documentation and smoke proof. Keep normal application test builds independent of Lean. Action reuse: local-only test infrastructure.",
+  "id": "zaq-nt2.1",
+  "labels": [],
+  "parent": "zaq-nt2",
+  "priority": 2,
+  "status": "open",
+  "title": "Set up isolated Lynx verification and law scope",
+  "type": "task",
+  "updated_at": "2026-12-03T17:04:17Z"
+}
