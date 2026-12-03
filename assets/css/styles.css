@@ -127,6 +127,88 @@
   border-radius: var(--zaq-card-radius-default);
 }
 
+.zaq-chat-attachments {
+  --zaq-attachment-columns: 3;
+  container-type: inline-size;
+  width: 100%;
+  display: flex;
+  gap: var(--zaq-scale-16);
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  padding-block: var(--zaq-scale-8);
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+
+.zaq-chat-attachments[data-count="1"] { --zaq-attachment-columns: 1; }
+.zaq-chat-attachments[data-count="2"] { --zaq-attachment-columns: 2; }
+
+.zaq-chat-attachment {
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--zaq-scale-4), 1cqi, var(--zaq-scale-16));
+  flex: 0 0 calc((100% - (var(--zaq-attachment-columns) - 1) * var(--zaq-scale-16)) / var(--zaq-attachment-columns));
+  min-width: 0;
+  scroll-snap-align: start;
+  padding: clamp(var(--zaq-scale-4), 2cqi, var(--zaq-scale-16));
+  border: 1px solid var(--zaq-border-color-default);
+  background: var(--zaq-surface-color-raised);
+}
+
+.zaq-chat-attachment__preview {
+  display: flex;
+  align-items: center;
+  gap: var(--zaq-scale-16);
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+
+.zaq-chat-attachment__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--zaq-scale-40);
+  height: var(--zaq-scale-40);
+}
+
+.zaq-chat-attachment__file-icon {
+  width: var(--zaq-scale-32);
+  height: var(--zaq-scale-40);
+}
+
+.zaq-chat-attachment__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zaq-scale-4);
+  flex: 1;
+  min-width: 0;
+}
+
+.zaq-chat-attachment__name {
+  color: var(--zaq-text-color-body-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zaq-chat-attachment__metadata {
+  color: var(--zaq-text-color-body-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container (max-width: 200px) {
+  .zaq-chat-attachment__preview { flex-direction: column; align-items: stretch; gap: var(--zaq-scale-4); }
+  .zaq-chat-attachment__icon, .zaq-chat-attachment__file-icon { width: var(--zaq-scale-24); height: var(--zaq-scale-24); }
+  .zaq-chat-attachment > .zaq-chat-attachment__download { width: var(--zaq-scale-24); min-width: var(--zaq-scale-24); height: var(--zaq-scale-24); padding: var(--zaq-scale-4); }
+}
+
 /* Raised card surface + shadow; accent border/shadow on hover only when this node is a
    direct child of a real interactive control (e.g. dashboard link wrapping the metric card). */
 .zaq-card-hover {

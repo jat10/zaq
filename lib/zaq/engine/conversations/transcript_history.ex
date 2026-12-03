@@ -507,7 +507,13 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
     delivery
     |> Map.get(:attachments, [])
     |> Enum.take(128)
-    |> Enum.map(&(sanitize_descriptor(&1) |> Map.delete("attributes")))
+    |> Enum.map(fn descriptor ->
+      safe = sanitize_descriptor(descriptor)
+
+      if delivery[:attachment_delivery] == :source_references,
+        do: safe,
+        else: Map.delete(safe, "attributes")
+    end)
   end
 
   # Runs inside HistoryIngress's locked confirmation transaction. Bind the

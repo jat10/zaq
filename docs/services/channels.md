@@ -1530,6 +1530,17 @@ message. Metadata planning performs no materialization, decoding, encoding,
 uploading or sending. Plans contain no Records, acquired bytes, prepared requests
 or operation outcomes and never travel in `Outgoing`.
 
+WebBridge advertises `:source_references`: one publication carries the selected
+file references on the stored assistant UUID, without upload steps or eager byte
+acquisition. Its count ceiling matches the bounded 128-descriptor message
+projection. References stay in one group; exceeding the declared message limit
+rejects the plan rather than publishing continuations with the same UUID.
+Preparation verifies each Record's provenance, refreshes source metadata and
+current source access through `DataSourceBridge.get_file/3`, and retains the closed
+durable source descriptor. A failed source check follows the shared abort/continue
+policy and never confirms that file. Actual content acquisition occurs later in
+the independently authenticated download request.
+
 Packing enforces positive count and known byte limits using available raw-size
 lower bounds. Missing Record sizes remain unknown. IMAP attachment Records retain
 MIME encoded size; their durable `email:imap` communication-media source marks
@@ -1568,11 +1579,11 @@ connector scope. Attachment attempts use `Delivery.Dispatch` and freeze the
 selected committed outbound connector, normalize one runtime snapshot through
 `Bridge.capability_snapshot_for_connection/2`, resolve shared requirements once,
 and pass a separate Plan to the selected bridge's `execute_delivery/4` entry.
-Empty attachments retain ordinary text
-delivery. Web and WebWidget retain their existing text route without advertising
-attachment delivery. The locked Jido adapters expose
-file-send support without structured file requirements; web snapshots
-do not advertise attachment delivery. Missing declarations remain unavailable or
+Empty attachments retain ordinary text delivery. BO uses its existing built-in web
+connection rather than inventing a channel connector; widget delivery selects its
+committed connector. Both execute the shared plan through
+`WebBridge.execute_delivery_step/3`. The locked Jido adapters expose file-send
+support without structured file requirements. Missing declarations remain unavailable or
 unsupported rather than inferred from provider names or generic text editing.
 
 ### Execution outcome contracts
@@ -1725,14 +1736,18 @@ source authorization and existing materialization. The confidential Channels
 `:read_delivered_attachment` Event accepts delivered conversation/message/index
 identity, with actor or widget scope supplied by the authenticated transport.
 Clients cannot choose provider credentials, source paths or permission bypass.
-The ZAQ widget file controller uses the confidential
-`:download_widget_attachment` Event. WebBridge obtains and rechecks a fresh
-request-owned session through the existing widget Runtime, then reuses fixed web
-command ingress. The widget package only presents descriptors and consumes the
-ZAQ-supplied URL. Materialized filename/MIME metadata takes precedence over source
-metadata in the HTTP response.
-See [WebBridge delivered file access](web-bridge.md#delivered-file-access) for BO
-and widget contracts and pending delivery/release gates.
+Browser downloads use the same fixed web command through existing BO BridgeClient
+or authenticated widget Runtime/Protocol. The widget owns its scoped native POST
+transport; the BO route reuses the shared HTTP consumer with BO session checks.
+`Materialization.materialize/5` forwards a trusted delivery preference through its
+existing fixed confidential source actions. The owning source chooses incremental
+acquisition when supported, otherwise full acquisition followed by the same delivery.
+Full buffered content stays on the source node. Provider callbacks and I/O remain
+source-local; private bounded
+chunks go only to the owning HTTP process, with an acknowledgement after each
+successful write. Buffered materialization remains available to its existing
+consumers. See [WebBridge delivered file access](web-bridge.md#delivered-file-access)
+for authentication, revocation, streaming lifetime and release gates.
 
 The published Mattermost/SDK revisions in `mix.exs` provide file requirements,
 pure upload preparation, upload, publication and attachment-preserving edits.

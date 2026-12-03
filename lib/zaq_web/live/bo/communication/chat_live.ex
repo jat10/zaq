@@ -217,6 +217,45 @@ defmodule ZaqWeb.Live.BO.Communication.ChatLive do
     {:noreply, PreviewHelpers.open_preview(socket, path)}
   end
 
+  def handle_event("preview_attachment", params, socket) when is_map(params) do
+    socket = PreviewHelpers.close_preview(socket)
+
+    with {:ok, index} <- attachment_index(params["attachment_index"]),
+         attachment when is_map(attachment) <-
+           selected_attachment(socket, params["message_id"], index),
+         {:ok, %{filename: name, content_type: mime} = file}
+         when is_binary(name) and is_binary(mime) <-
+           BridgeClient.dispatch_command(
+             %{
+               type: :attachment_download,
+               request_id: generate_id(),
+               conversation_id: socket.assigns.current_conversation_id,
+               params: %{message_id: params["message_id"], attachment_index: index}
+             },
+             bo_actor(socket.assigns.current_user),
+             consumer: :bo,
+             attachment_preview: true,
+             node_router: node_router()
+           ) do
+      inline? =
+        file.content_type in [
+          "application/pdf",
+          "image/png",
+          "image/jpeg",
+          "image/gif",
+          "image/webp"
+        ]
+
+      raw_url = attachment["download_url"] <> if(inline?, do: "?preview=1", else: "")
+      {:noreply, PreviewHelpers.open_preview(socket, Map.put(file, :raw_url, raw_url))}
+    else
+      _ -> {:noreply, put_flash(socket, :error, "File unavailable.")}
+    end
+  end
+
+  def handle_event("preview_attachment", _params, socket),
+    do: {:noreply, put_flash(socket, :error, "File unavailable.")}
+
   def handle_event("close_preview_modal", _params, socket) do
     {:noreply, PreviewHelpers.close_preview(socket)}
   end
@@ -602,6 +641,26 @@ defmodule ZaqWeb.Live.BO.Communication.ChatLive do
     }
   end
 
+  defp selected_attachment(socket, message_id, index) do
+    socket.assigns.messages
+    |> Enum.flat_map(&Map.get(&1, :attachments, []))
+    |> Enum.find(fn attachment ->
+      attachment["preview_message_id"] == message_id and
+        attachment["preview_attachment_index"] == index and is_binary(attachment["download_url"])
+    end)
+  end
+
+  defp attachment_index(index) when is_integer(index) and index in 0..127, do: {:ok, index}
+
+  defp attachment_index(index) when is_binary(index) do
+    case Integer.parse(index) do
+      {value, ""} when value in 0..127 -> {:ok, value}
+      _ -> {:error, :invalid_attachment_index}
+    end
+  end
+
+  defp attachment_index(_), do: {:error, :invalid_attachment_index}
+
   defp extract_sources(result) do
     Map.get(result, :sources) ||
       Map.get(result.metadata, :sources) ||
@@ -627,6 +686,12 @@ defmodule ZaqWeb.Live.BO.Communication.ChatLive do
       sources: normalized_sources,
       message_info: MessageHelpers.message_info_from_runtime(result.metadata),
       tool_steps: MessageHelpers.tool_steps(result.metadata),
+      attachments:
+        MessageHelpers.downloadable_attachments(%{
+          id: persisted_answer_id(result.metadata),
+          conversation_id: metadata_get(result.metadata, :conversation_id),
+          attachments: metadata_get(result.metadata, :attachments)
+        }),
       live: true,
       db_id: if(error, do: nil, else: persisted_answer_id(result.metadata))
     }

@@ -16,11 +16,13 @@ defmodule Zaq.Engine.Conversations do
   alias Zaq.Engine.Conversations.{
     Conversation,
     ConversationShare,
+    DeliveryEvidence,
     ExecutionHistory,
     ExecutionLifecycle,
     ExecutionRecord,
     Message,
     MessageAuthor,
+    MessageDelivery,
     MessageRating,
     MessageTraceArtifact,
     TitleGenerator,
@@ -34,6 +36,7 @@ defmodule Zaq.Engine.Conversations do
   alias Zaq.Accounts.{People, Person, PersonChannel, User}
   alias Zaq.Agent.CitationNormalizer
   alias Zaq.Agent.StreamEvents
+  alias Zaq.Contracts.Record
   alias Zaq.Engine.ChannelConfig
   alias Zaq.Engine.ChannelHistoryUpdates
   alias Zaq.Engine.History.{CommunicationPolicy, Facts}
@@ -632,6 +635,54 @@ defmodule Zaq.Engine.Conversations do
       attachment_at(message.attachments, index)
     else
       _ -> {:error, :not_found}
+    end
+  end
+
+  @doc "Confirms source references on an exact completed BO answer through current conversation access."
+  def confirm_display_delivery(user, request) do
+    with {:ok, conversation} <- resolve_display_conversation(request[:conversation_id], user),
+         "bo" <- conversation.channel_type,
+         {:ok, answer_id} <- Ecto.UUID.cast(request[:assistant_message_id]),
+         {:ok, input_id} <- Ecto.UUID.cast(request[:user_message_id]),
+         {:ok, part} <-
+           DeliveryEvidence.reference(request[:delivery_part]),
+         true <- part.primary?,
+         attachments when is_list(attachments) and length(attachments) in 1..128 <-
+           request[:attachments] do
+      Repo.transaction(fn ->
+        confirm_display_references(conversation.id, input_id, answer_id, attachments)
+      end)
+    else
+      _ -> {:error, :invalid_delivery_scope}
+    end
+  end
+
+  defp confirm_display_references(conversation_id, input_id, answer_id, attachments) do
+    answer =
+      MessageDelivery.answers_query()
+      |> where(
+        [answer: a, input: i, conversation: c],
+        a.id == ^answer_id and i.id == ^input_id and
+          c.id == ^conversation_id
+      )
+      |> select([answer: a], a)
+      |> lock([answer: a], fragment("FOR UPDATE OF ?", a))
+      |> Repo.one()
+
+    if is_nil(answer), do: Repo.rollback(:invalid_execution_response)
+    descriptors = Enum.map(attachments, &Record.attachment_metadata/1)
+
+    cond do
+      answer.attachments == descriptors ->
+        answer
+
+      answer.attachments != [] ->
+        Repo.rollback(:conflicting_delivery_confirmation)
+
+      true ->
+        answer
+        |> Message.canonical_changeset(%{attachments: descriptors})
+        |> Repo.update!()
     end
   end
 

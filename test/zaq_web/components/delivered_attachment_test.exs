@@ -26,7 +26,7 @@ defmodule ZaqWeb.Components.DeliveredAttachmentTest do
     }
 
     [attachment] = MessageHelpers.downloadable_attachments(message)
-    assert attachment["download_url"] == "/bo/delivered-files/conversation/message/0"
+    assert attachment["download_url"] == "/bo/chat/attachments/conversation/message/0"
     refute Jason.encode!(attachment) =~ "private"
 
     html =
@@ -36,9 +36,12 @@ defmodule ZaqWeb.Components.DeliveredAttachmentTest do
         attachments: [attachment]
       )
 
-    assert html =~ ~s(href="/bo/delivered-files/conversation/message/0")
+    assert html =~ ~s(href="/bo/chat/attachments/conversation/message/0")
     assert html =~ "proof.pdf"
     assert html =~ "Download"
+    download = html |> LazyHTML.from_fragment() |> LazyHTML.query("a[download]")
+    assert LazyHTML.attribute(download, "target") == ["_blank"]
+    assert LazyHTML.attribute(download, "rel") == ["noopener"]
     refute html =~ "private"
   end
 
@@ -58,5 +61,34 @@ defmodule ZaqWeb.Components.DeliveredAttachmentTest do
       )
 
     assert html =~ "File unavailable"
+  end
+
+  test "preview uses message identity and keeps the native download outside its button" do
+    html =
+      render_component(&ChatMessage.assistant_bubble/1,
+        content: "Files",
+        timestamp: nil,
+        attachment_preview_event: "preview_attachment",
+        attachments: [
+          %{
+            "name" => "proof.txt",
+            "preview_message_id" => "message",
+            "preview_attachment_index" => 0,
+            "download_url" => "/bo/chat/attachments/conversation/message/0"
+          }
+        ]
+      )
+
+    document = LazyHTML.from_fragment(html)
+    preview = LazyHTML.query(document, "button[phx-click='preview_attachment']")
+    assert LazyHTML.attribute(preview, "phx-value-message_id") == ["message"]
+    assert LazyHTML.attribute(preview, "phx-value-attachment_index") == ["0"]
+    assert LazyHTML.attribute(preview, "aria-label") == ["Preview proof.txt"]
+    assert LazyHTML.query(preview, "a") |> Enum.empty?()
+    assert LazyHTML.attribute(LazyHTML.query(document, "a[download]"), "target") == ["_blank"]
+
+    assert LazyHTML.attribute(LazyHTML.query(document, ".zaq-chat-attachments"), "tabindex") == [
+             "0"
+           ]
   end
 end

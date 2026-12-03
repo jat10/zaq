@@ -93,6 +93,19 @@ defmodule Zaq.Storage.Api do
   end
 
   def handle_event(
+        %Event{request: %{delivery: delivery} = request} = event,
+        :materialize_document,
+        _context
+      ) do
+    response =
+      if event.opts[:confidential] == true,
+        do: Storage.materialize_document(Map.delete(request, :delivery), opts(event), delivery),
+        else: {:error, :confidential_event_required}
+
+    %{event | response: response}
+  end
+
+  def handle_event(
         %Event{request: %{file_id: file_id} = request} = event,
         :materialize_document,
         _context

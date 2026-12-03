@@ -88,6 +88,9 @@ defmodule Zaq.Channels.DataSourceBridge do
   """
   @callback download_document(map(), map(), TrustedContext.t()) ::
               {:ok, map()} | {:error, term()}
+  @callback stream_document(map(), map(), TrustedContext.t(), map()) :: term()
+  @callback streaming_acquisition?(map(), map()) :: boolean()
+  @callback document_delivery_metadata(map(), map()) :: %{optional(:content_type) => String.t()}
   @doc """
   Lists source permissions. Set `metadata.incomplete_permission_projection?` when
   the provider omits permissions or the bridge drops malformed entries. Such a
@@ -141,6 +144,9 @@ defmodule Zaq.Channels.DataSourceBridge do
                       delete_file: 3,
                       search_files: 3,
                       download_document: 3,
+                      stream_document: 4,
+                      streaming_acquisition?: 2,
+                      document_delivery_metadata: 2,
                       list_permissions: 3,
                       replace_permissions: 3,
                       update_permissions: 3,
@@ -464,7 +470,8 @@ defmodule Zaq.Channels.DataSourceBridge do
   def get_file(provider, params \\ %{}, context \\ %{}) when is_map(params) and is_map(context) do
     trusted_context = TrustedContext.normalize(context)
 
-    with {:ok, bridge} <- Bridge.resolve_bridge(provider),
+    with {:ok, bridge} <-
+           Bridge.resolve_bridge(provider, TrustedContext.event_builder_opts(context)),
          {:ok, config} <- resolve_data_source_config(provider, params),
          true <- supports_callback?(bridge, :get_file, 3) || {:error, :unsupported} do
       bridge.get_file(
@@ -551,12 +558,13 @@ defmodule Zaq.Channels.DataSourceBridge do
   def download_document(provider, params \\ %{}, context \\ %{})
       when is_map(params) and is_map(context) do
     {fields, params} = Map.pop(params, "required_record_fields", [])
-    context = TrustedContext.normalize(context)
 
     with :ok <- validate_download_fields(fields),
-         {:ok, bridge} <- Bridge.resolve_bridge(provider),
+         {:ok, bridge} <-
+           Bridge.resolve_bridge(provider, TrustedContext.event_builder_opts(context)),
          {:ok, config} <- resolve_data_source_config(provider, params),
          true <- supports_callback?(bridge, :download_document, 3) || {:error, :unsupported} do
+      context = TrustedContext.normalize(context)
       acquire_download(bridge, config, params, context, Enum.uniq(fields))
     end
   end
@@ -719,6 +727,69 @@ defmodule Zaq.Channels.DataSourceBridge do
       )
     else
       _ -> claims
+    end
+  end
+
+  @doc "Acquires and delivers document content on this Channels node using the actual bridge capability."
+  def download_document(provider, params, context, delivery) do
+    with {:ok, bridge} <-
+           Bridge.resolve_bridge(provider, TrustedContext.event_builder_opts(context)),
+         {:ok, config} <- resolve_data_source_config(provider, params),
+         true <- supports_callback?(bridge, :download_document, 3) || {:error, :unsupported},
+         {:ok, incremental?} <- streaming_acquisition(bridge, config, params) do
+      acquire = fn -> acquire_document(bridge, config, provider, params, context) end
+
+      incremental =
+        incremental_acquisition(incremental?, bridge, config, provider, params, context)
+
+      Zaq.Materialization.acquire_and_deliver(delivery, context, acquire, incremental)
+    end
+  end
+
+  defp acquire_document(bridge, config, provider, params, context) do
+    with {:ok, %{record: current}} <- get_file(provider, params, context),
+         {:ok, payload} <-
+           bridge.download_document(config, params, TrustedContext.normalize(context))
+           |> seal_response(config) do
+      metadata = %{filename: current.name, content_type: current.mime_type}
+
+      representation =
+        if supports_callback?(bridge, :document_delivery_metadata, 2),
+          do: bridge.document_delivery_metadata(config, params),
+          else: %{}
+
+      metadata = Map.merge(metadata, representation)
+
+      {:ok, Map.put(payload, :delivery_metadata, metadata)}
+    end
+  end
+
+  defp incremental_acquisition(false, _bridge, _config, _provider, _params, _context), do: nil
+
+  defp incremental_acquisition(true, bridge, config, provider, params, context),
+    do: fn sink ->
+      acquire_incremental_document(bridge, config, provider, params, context, sink)
+    end
+
+  defp acquire_incremental_document(bridge, config, provider, params, context, sink) do
+    with {:ok, %{record: record}} <- get_file(provider, params, context) do
+      bridge.stream_document(
+        config,
+        params,
+        TrustedContext.normalize(context),
+        Map.put(sink, :record, record)
+      )
+    end
+  end
+
+  defp streaming_acquisition(bridge, config, params) do
+    if supports_callback?(bridge, :streaming_acquisition?, 2) do
+      case bridge.streaming_acquisition?(config, params) do
+        value when is_boolean(value) -> {:ok, value}
+        _ -> {:error, :invalid_acquisition_capability}
+      end
+    else
+      {:ok, false}
     end
   end
 

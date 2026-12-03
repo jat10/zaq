@@ -48,7 +48,7 @@ defmodule Zaq.Channels.DeliveryConfirmation do
 
     metadata =
       metadata
-      |> Map.take([:user_message_id, :persisted_assistant_message_id])
+      |> Map.take([:user_message_id, :persisted_assistant_message_id, :conversation_id])
       |> Map.put(:assistant_message_id, answer_id)
 
     delivered = %{
@@ -77,7 +77,8 @@ defmodule Zaq.Channels.DeliveryConfirmation do
         :action,
         :source_scope,
         :conversation_id,
-        :audience
+        :audience,
+        :attachment_delivery
       ])
       |> Map.put(:delivery_part, %{
         attempt_id: attempt_id,
@@ -96,7 +97,10 @@ defmodule Zaq.Channels.DeliveryConfirmation do
     for index <- Enum.take(Map.get(part, :delivered_attachment_refs, []), 128),
         record = Enum.at(outgoing.attachments, index),
         not is_nil(record) do
-      descriptor = record |> Record.attachment_metadata() |> Map.drop(["id", "attributes"])
+      descriptor =
+        if part.receipt[:attachment_delivery] == :source_references,
+          do: Record.attachment_metadata(Map.get(refs, index, %{})),
+          else: record |> Record.attachment_metadata() |> Map.drop(["id", "attributes"])
 
       actual =
         Map.get(Map.get(part, :delivered_file_metadata, %{}), index, %{})
@@ -125,13 +129,22 @@ defmodule Zaq.Channels.DeliveryConfirmation do
           Map.take(outgoing.metadata || %{}, [
             :user_message_id,
             :assistant_message_id,
-            :persisted_assistant_message_id
+            :persisted_assistant_message_id,
+            :conversation_id
           ])
     }
 
+    event_opts = [action: :record_delivery_confirmation]
+
+    event_opts =
+      if receipt[:attachment_delivery] == :source_references,
+        do: Keyword.put(event_opts, :confidential, true),
+        else: event_opts
+
     event =
       Event.new(%{receipt: receipt, outgoing: outgoing}, :engine,
-        opts: [action: :record_delivery_confirmation]
+        actor: Keyword.get(opts, :actor),
+        opts: event_opts
       )
 
     case router.dispatch(event) do

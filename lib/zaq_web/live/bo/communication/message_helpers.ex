@@ -51,7 +51,7 @@ defmodule ZaqWeb.Live.BO.Communication.MessageHelpers do
 
     message
     |> message_attachments()
-    |> Attachments.project(message_id)
+    |> attachment_descriptors(message_id)
     |> Enum.map(fn descriptor ->
       display = Map.take(descriptor, ~w(name mime_type size downloadable))
 
@@ -63,12 +63,35 @@ defmodule ZaqWeb.Live.BO.Communication.MessageHelpers do
             &URI.encode_www_form/1
           )
 
-        Map.put(display, "download_url", "/bo/delivered-files/" <> path)
+        display
+        |> Map.put("download_url", "/bo/chat/attachments/" <> path)
+        |> Map.put("preview_message_id", message_id)
+        |> Map.put("preview_attachment_index", descriptor["attachment_index"])
       else
         display
       end
     end)
   end
+
+  defp attachment_descriptors(attachments, message_id) when is_list(attachments) do
+    attachments
+    |> Enum.take(128)
+    |> Enum.with_index()
+    |> Enum.flat_map(fn
+      {%{"message_id" => ^message_id, "attachment_index" => index, "downloadable" => downloadable} =
+           descriptor, index}
+      when is_boolean(downloadable) ->
+        [Map.take(descriptor, ~w(name mime_type size downloadable attachment_index))]
+
+      {descriptor, index} ->
+        descriptor
+        |> List.wrap()
+        |> Attachments.project(message_id)
+        |> Enum.map(&Map.put(&1, "attachment_index", index))
+    end)
+  end
+
+  defp attachment_descriptors(_, _), do: []
 
   def positive_rater_attrs(current_user) do
     if current_user,

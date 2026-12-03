@@ -116,10 +116,11 @@ defmodule ZaqWeb.WidgetFileControllerTest do
         %{provider: "web_widget", channel_config_id: widget.id, provenance: "historical_fixture"}
       )
 
-    path = "/channels/widget-files/#{widget.id}/#{binding.conversation_id}/#{stored.message_id}/0"
+    path = "/channels/widget/#{widget.id}/files/#{binding.conversation_id}/#{stored.message_id}/0"
 
     %{
       widget: widget,
+      entry_id: entry.id,
       proof: proof,
       page_id: page_id,
       path: path,
@@ -128,14 +129,267 @@ defmodule ZaqWeb.WidgetFileControllerTest do
       spec: spec,
       runtime_config: runtime_config,
       conversation_id: binding.conversation_id,
-      message_id: stored.message_id
+      message_id: stored.message_id,
+      binding: binding,
+      prepared: prepared,
+      person: person,
+      disk: disk,
+      volume: volume,
+      namespace: namespace,
+      record: record
     }
   end
 
-  test "ZAQ serves exact bytes through real session, WebBridge and source authorization without a BO cookie",
+  test "native selected Records generate a shared plan, execute WebBridge, restore cards and download the exact answer file",
        ctx do
-    task = Task.async(fn -> get(authenticated(ctx), ctx.path) end)
-    conn = Task.await(task)
+    alias Zaq.Channels.Web.{Command, Context, Delivery}
+    alias Zaq.Engine.Conversations.Message
+    alias Zaq.TestSupport.{IntegrationAgent, MultiAgentOpenAIStub, OpenAIStub}
+
+    handler = fn _conn, body ->
+      request = MultiAgentOpenAIStub.decode_request!(body)
+      results = MultiAgentOpenAIStub.tool_results(request)
+
+      data =
+        case length(results) do
+          0 ->
+            MultiAgentOpenAIStub.tool_call_sse(
+              "list_documents",
+              %{
+                provider: "disk",
+                config_id: to_string(ctx.disk.id),
+                path: "#{ctx.volume}/#{ctx.namespace}"
+              },
+              call_id: "list"
+            )
+
+          1 ->
+            [listing] = results
+            assert listing.output["ok"]
+            [file] = listing.output["result"]["records"]
+
+            MultiAgentOpenAIStub.tool_call_sse(
+              "attach_documents",
+              %{operation: "add", records: [file]},
+              call_id: "attach"
+            )
+
+          2 ->
+            assert Enum.all?(results, & &1.output["ok"])
+            MultiAgentOpenAIStub.text_sse("Attached proof.txt.", "gpt-4.1-mini")
+        end
+
+      {200, data}
+    end
+
+    {child, endpoint} = OpenAIStub.server(handler, self())
+    start_supervised!(child)
+
+    agent =
+      IntegrationAgent.create!(
+        endpoint,
+        ctx.namespace,
+        "Attach the requested file.",
+        ~w(data_source.list_documents data_source.attach_document)
+      )
+
+    outgoing =
+      Zaq.Agent.Executor.run(%{ctx.prepared | content: "Attach proof.txt.", person: ctx.person},
+        agent_id: to_string(agent.id),
+        scope: ctx.namespace
+      )
+
+    assert [%Record{name: "proof.txt", content: nil}] = outgoing.attachments
+    refute outgoing.metadata.error
+
+    {:ok, finalized} =
+      Conversations.finalize_incoming(
+        ctx.binding.user_message_id,
+        ctx.binding.finalization_token,
+        %{answer: outgoing.body, error: false},
+        actor: %{person: ctx.person}
+      )
+
+    answer_id = finalized.assistant_message_id
+    topic = "web-plan:#{Ecto.UUID.generate()}"
+    Phoenix.PubSub.subscribe(Zaq.PubSub, topic)
+
+    {:ok, delivery} =
+      Delivery.new(%{
+        consumer: :widget,
+        protocol_version: 2,
+        topic: topic,
+        channel_config_id: ctx.widget.id,
+        conversation_id: ctx.conversation_id,
+        events: %{
+          message_complete: "response.message.complete",
+          typing: "response.typing",
+          message_create: "response.message.create"
+        }
+      })
+
+    outgoing = %{
+      outgoing
+      | metadata:
+          Map.merge(outgoing.metadata, %{
+            request_id: "native-card",
+            user_message_id: ctx.binding.user_message_id,
+            assistant_message_id: answer_id,
+            persisted_assistant_message_id: answer_id,
+            conversation_id: ctx.conversation_id
+          }),
+        routing_context: %{
+          outgoing.routing_context
+          | attributes: %{"web_delivery" => Delivery.reference(delivery)}
+        }
+    }
+
+    event =
+      Zaq.Event.new(outgoing, :channels,
+        actor: %{person: %{id: ctx.person.id}},
+        opts: [action: :deliver_outgoing]
+      )
+
+    traced_delivery(fn ->
+      result = Zaq.NodeRouter.dispatch(event).response
+      assert {:ok, %{attachment_delivery: :source_references, message_id: ^answer_id}} = result
+    end)
+
+    assert_receive {:web_response, "response.message.complete", response}
+    assert [public] = response.payload.attachments
+    assert public["message_id"] == answer_id
+    assert public["attachment_index"] == 0
+    assert public["downloadable"]
+    refute Jason.encode!(public) =~ "materialization"
+    refute Map.has_key?(public, "attributes")
+
+    assert [%{"name" => "proof.txt", "attributes" => %{"materialization_source" => _}}] =
+             Repo.get!(Message, answer_id).attachments
+
+    {:ok, command} =
+      Command.new(%{
+        request_id: "reload",
+        type: :conversation_history,
+        conversation_id: ctx.conversation_id
+      })
+
+    {:ok, context} =
+      Context.new(nil, consumer: :widget, channel_config_id: ctx.widget.id, sender_id: "reader")
+
+    history = WebBridge.from_adapter(ctx.widget, command, context: context)
+    restored = Enum.find(history.payload.messages, &(&1.message_id == answer_id))
+    assert restored.attachments == [public]
+    path = "/channels/widget/#{ctx.widget.id}/files/#{ctx.conversation_id}/#{answer_id}/0"
+    assert response(download(ctx, %{}, path), 200) == "Exact source bytes ü"
+    stored = Repo.get!(Message, answer_id)
+    stored_part = stored.metadata["delivery_part"]
+
+    receipt = %{
+      confirmation: :confirmed,
+      message_id: answer_id,
+      attachment_delivery: :source_references,
+      attachments: stored.attachments,
+      delivery_part: %{
+        attempt_id: stored_part["attempt_id"],
+        group_id: stored_part["group_id"],
+        primary?: true
+      }
+    }
+
+    confirmation =
+      Zaq.Event.new(%{receipt: receipt, outgoing: outgoing}, :engine,
+        actor: %{person: %{id: ctx.person.id}},
+        opts: [action: :record_delivery_confirmation, confidential: true]
+      )
+
+    for _ <- 1..2 do
+      assert {:ok, %{history_capture: :stored}} = Zaq.NodeRouter.dispatch(confirmation).response
+    end
+
+    changed =
+      put_in(confirmation.request.receipt.attachments, [
+        %{"kind" => "file", "name" => "other.txt"}
+      ])
+
+    assert {:ok, %{history_capture: :unavailable}} = Zaq.NodeRouter.dispatch(changed).response
+    assert Repo.get!(Message, answer_id).attachments == stored.attachments
+    refute_received {:web_response, "response.message.complete", _}
+  end
+
+  test "revoked selected source is not acquired or published as an attachment", ctx do
+    alias Zaq.Channels.Delivery.{Attachments, Executor}
+    alias Zaq.Channels.TransportRequirements
+    alias Zaq.Channels.Web.Delivery
+    alias Zaq.Engine.Messages.Outgoing
+    {:ok, _} = Storage.replace_document_grants(ctx.folder.id, [], skip_permissions: true)
+    topic = "denied-file:#{Ecto.UUID.generate()}"
+    Phoenix.PubSub.subscribe(Zaq.PubSub, topic)
+    delivery = Delivery.bo(topic)
+
+    outgoing = %Outgoing{
+      provider: :web,
+      channel_id: "bo",
+      body: "File selected",
+      attachments: [ctx.record],
+      metadata: %{request_id: "denied", assistant_message_id: ctx.message_id},
+      routing_context: %Zaq.Engine.Messages.Incoming.RoutingContext{
+        attributes: %{"web_delivery" => Delivery.reference(delivery)}
+      }
+    }
+
+    {:ok, snapshot} = WebBridge.capability_snapshot(%{provider: :web})
+
+    {:ok, requirements} =
+      TransportRequirements.resolve(snapshot, %{kind: :retrieval, settings: %{}})
+
+    {:ok, plan} = Attachments.build_plan(outgoing, requirements)
+
+    assert {:ok, result} =
+             Executor.execute(outgoing, plan, WebBridge, %{},
+               context: %{actor: %{person: ctx.person}}
+             )
+
+    assert [%{attachment_refs: [0]}] = result.failures
+    assert [%{delivered_attachment_refs: []}] = result.steps
+    assert_receive {:web_response, :pipeline_result, response}
+    refute Map.has_key?(response.payload, :attachments)
+    refute_received {:web_response, :pipeline_result, _}
+  end
+
+  defp traced_delivery(fun) do
+    owner = self()
+    collector = spawn(fn -> collect_delivery_calls(owner) end)
+    session = :trace.session_create(:undefined, collector, [])
+
+    functions = [
+      {Zaq.Channels.Delivery.Attachments, :build_plan, 3},
+      {Zaq.Channels.WebBridge, :execute_delivery_step, 3}
+    ]
+
+    for function <- functions, do: :trace.function(session, function, true, [:local])
+    :trace.process(session, self(), true, [:call, :set_on_spawn])
+    :trace.process(session, Process.whereis(Zaq.TaskSupervisor), true, [:call, :set_on_spawn])
+
+    try do
+      fun.()
+      for function <- functions, do: assert_receive({:delivery_call, ^function}, 2_000)
+    after
+      :trace.session_destroy(session)
+      Process.exit(collector, :kill)
+    end
+  end
+
+  defp collect_delivery_calls(owner) do
+    receive do
+      {:trace, _, :call, {module, name, args}} ->
+        send(owner, {:delivery_call, {module, name, length(args)}})
+        collect_delivery_calls(owner)
+    end
+  end
+
+  test "widget-owned POST streams exact binary bytes through real session, WebBridge and source authorization",
+       ctx do
+    conn = download(ctx)
     assert response(conn, 200) == "Exact source bytes ü"
     assert get_resp_header(conn, "content-type") == ["text/plain"]
     assert get_resp_header(conn, "cache-control") == ["private, no-store"]
@@ -146,23 +400,35 @@ defmodule ZaqWeb.WidgetFileControllerTest do
     assert get_resp_header(conn, "set-cookie") == []
   end
 
+  test "preview reuses the authorized POST and permits only its nested same-origin error/content frame",
+       ctx do
+    conn = download(ctx, %{"preview" => "1", "content_type" => "text/html"})
+    assert response(conn, 200) == "Exact source bytes ü"
+    assert get_resp_header(conn, "content-type") == ["text/plain"]
+    assert [disposition] = get_resp_header(conn, "content-disposition")
+    assert disposition =~ "inline;"
+    assert [csp] = get_resp_header(conn, "content-security-policy")
+    assert csp =~ "frame-ancestors 'self' https://parent.example"
+    assert {:ok, _} = Storage.replace_document_grants(ctx.folder.id, [], skip_permissions: true)
+    denied = download(ctx, %{"preview" => "1"})
+    assert response(denied, 404) =~ "File unavailable"
+    assert get_resp_header(denied, "content-disposition") == []
+  end
+
   test "URL possession, missing credentials, forged token and wrong page are refused before source reads",
        ctx do
     File.rm_rf!(ctx.root)
 
-    for conn <- [
-          build_conn(),
-          authenticated(ctx) |> delete_req_header("authorization"),
-          authenticated(ctx) |> put_req_header("authorization", "Bearer invalid"),
-          authenticated(ctx) |> put_req_header("x-widget-page-id", "wrong-page")
-        ] do
-      assert response(get(conn, ctx.path), 403) == "File unavailable"
+    for fields <- [%{"token" => nil}, %{"token" => "invalid"}, %{"page_id" => "wrong-page"}] do
+      conn = download(ctx, fields)
+      assert response(conn, 403) =~ "File unavailable"
+      assert get_resp_header(conn, "content-disposition") == []
     end
   end
 
   test "download bytes remain binary without text or JSON conversion", ctx do
     File.write!(Path.join(ctx.root, "proof.txt"), <<0, 255, 10>>)
-    assert response(get(authenticated(ctx), ctx.path), 200) == <<0, 255, 10>>
+    assert response(download(ctx), 200) == <<0, 255, 10>>
   end
 
   test "expired and revoked identity fails closed", ctx do
@@ -184,13 +450,7 @@ defmodule ZaqWeb.WidgetFileControllerTest do
       |> JOSE.JWT.sign(%{"alg" => "HS256", "typ" => "JWT"}, claims)
       |> JOSE.JWS.compact()
 
-    assert response(
-             get(
-               authenticated(ctx) |> put_req_header("authorization", "Bearer " <> expired),
-               ctx.path
-             ),
-             403
-           ) == "File unavailable"
+    assert response(download(ctx, %{"token" => expired}), 403) =~ "File unavailable"
 
     assert {:ok, _, true} =
              BindingStore.revoke_user(
@@ -202,23 +462,18 @@ defmodule ZaqWeb.WidgetFileControllerTest do
                now
              )
 
-    assert response(get(authenticated(ctx), ctx.path), 403) == "File unavailable"
+    assert response(download(ctx), 403) =~ "File unavailable"
   end
 
   test "foreign sender, widget, conversation, message and index cannot select a file", ctx do
-    {:ok, other_proof} =
+    {:ok, proof} =
       SignedIdentity.sign(ctx.runtime_config.token, ctx.widget.id, %{user_id: "someone-else"},
         issuer: "parent",
         audience: "widget"
       )
 
-    assert response(
-             get(
-               authenticated(%{ctx | proof: other_proof, page_id: Ecto.UUID.generate()}),
-               ctx.path
-             ),
-             404
-           ) == "File unavailable"
+    assert response(download(ctx, %{"token" => proof, "page_id" => Ecto.UUID.generate()}), 404) =~
+             "File unavailable"
 
     for path <- [
           String.replace(ctx.path, "/#{ctx.widget.id}/", "/#{ctx.widget.id + 100_000}/"),
@@ -227,18 +482,21 @@ defmodule ZaqWeb.WidgetFileControllerTest do
           String.replace_suffix(ctx.path, "/0", "/1"),
           String.replace_suffix(ctx.path, "/0", "/-1")
         ] do
-      assert response(get(authenticated(ctx), path), 404) == "File unavailable"
+      conn = download(ctx, %{}, path)
+      assert conn.status in [403, 404]
+      assert get_resp_header(conn, "content-disposition") == []
     end
   end
 
   test "source revocation and deletion are enforced on each request", ctx do
     assert {:ok, _} = Storage.replace_document_grants(ctx.folder.id, [], skip_permissions: true)
-    assert response(get(authenticated(ctx), ctx.path), 404) == "File unavailable"
+    assert response(download(ctx), 404) =~ "File unavailable"
     File.rm_rf!(ctx.root)
-    assert response(get(authenticated(ctx), ctx.path), 404) == "File unavailable"
+    assert response(download(ctx), 404) =~ "File unavailable"
   end
 
-  test "restored descriptors contain an absolute ZAQ URL independent of widget hosting", ctx do
+  test "history restores only message-bound references without ZAQ URLs or source capabilities",
+       ctx do
     alias Zaq.Channels.Web.{Command, Context}
 
     {:ok, command} =
@@ -254,7 +512,10 @@ defmodule ZaqWeb.WidgetFileControllerTest do
     response = WebBridge.from_adapter(ctx.widget, command, context: context)
     file_message = Enum.find(response.payload.messages, &(&1.message_id == ctx.message_id))
     assert [descriptor] = file_message.attachments
-    assert descriptor["download_url"] == "https://zaq.example.test" <> ctx.path
+    assert descriptor["message_id"] == ctx.message_id
+    assert descriptor["attachment_index"] == 0
+    assert descriptor["downloadable"]
+    refute Map.has_key?(descriptor, "download_url")
     refute Jason.encode!(descriptor) =~ "materialization"
     refute Map.has_key?(descriptor, "attributes")
   end
@@ -264,48 +525,121 @@ defmodule ZaqWeb.WidgetFileControllerTest do
     config = %{ctx.runtime_config | token: String.duplicate("replacement-key", 4)}
     {:ok, {spec, []}} = WebBridge.build_runtime_specs(config)
     start_supervised!(spec)
-    assert response(get(authenticated(ctx), ctx.path), 403) == "File unavailable"
+    assert response(download(ctx), 403) =~ "File unavailable"
   end
 
-  test "browser query parameters cannot supply actor, source or permission bypass", ctx do
-    query = "?sender_id=someone-else&skip_permissions=true&file_id=private&provider=disk"
-    assert response(get(authenticated(ctx), ctx.path <> query), 200) == "Exact source bytes ü"
+  test "browser query parameters cannot supply actor, source, credentials or permission bypass",
+       ctx do
+    query =
+      "?sender_id=someone-else&skip_permissions=true&file_id=private&provider=disk&token=forged"
+
+    assert response(download(ctx, %{}, ctx.path <> query), 200) == "Exact source bytes ü"
     assert {:ok, _} = Storage.replace_document_grants(ctx.folder.id, [], skip_permissions: true)
-    assert response(get(authenticated(ctx), ctx.path <> query), 404) == "File unavailable"
+    assert response(download(ctx, %{}, ctx.path <> query), 404) =~ "File unavailable"
+
+    assert response(download(ctx, %{"token" => nil}, ctx.path <> query), 403) =~
+             "File unavailable"
   end
 
-  test "attachment requests remain confidential at the Channels boundary", ctx do
+  test "the source stream boundary requires a confidential event", ctx do
     event =
-      Zaq.Event.new(%{"widget_id" => to_string(ctx.widget.id), "proof" => ctx.proof}, :channels,
-        opts: [action: :download_widget_attachment]
+      Zaq.Event.new(
+        %{
+          file_id: ctx.entry_id,
+          delivery: %{prefer_stream: true, sink: %{owner: self(), reference: make_ref()}}
+        },
+        :storage,
+        opts: [action: :materialize_document]
       )
 
     assert %{response: {:error, :confidential_event_required}} = Zaq.NodeRouter.dispatch(event)
   end
 
-  test "separately hosted widget uses bearer-only CORS without granting cookie access", ctx do
-    preflight =
-      build_conn()
-      |> put_req_header("origin", "https://widget.example")
-      |> put_req_header("access-control-request-method", "GET")
-      |> options(ctx.path)
+  test "new transport requires scoped cookie, CSRF and exact iframe origin instead of CORS",
+       ctx do
+    assert response(download(ctx, %{}, ctx.path, "https://foreign.example"), 403) =~
+             "File unavailable"
 
-    assert response(preflight, 204) == ""
-    assert get_resp_header(preflight, "access-control-allow-origin") == ["*"]
-    assert get_resp_header(preflight, "access-control-allow-credentials") == []
+    assert_raise Plug.CSRFProtection.InvalidCSRFTokenError, fn ->
+      download(ctx, %{"_csrf_token" => "forged"})
+    end
+
+    assert_raise Plug.CSRFProtection.InvalidCSRFTokenError, fn ->
+      download(ctx, %{"_csrf_token" => nil})
+    end
 
     conn =
-      authenticated(ctx) |> put_req_header("origin", "https://widget.example") |> get(ctx.path)
+      post(build_conn(), "https://www.example.com" <> ctx.path, %{
+        "token" => ctx.proof,
+        "page_id" => ctx.page_id
+      })
 
-    assert response(conn, 200) == "Exact source bytes ü"
-    assert get_resp_header(conn, "access-control-allow-origin") == ["*"]
+    assert conn.status in [403, 409]
+    assert get_resp_header(conn, "access-control-allow-origin") == []
   end
 
-  defp authenticated(ctx),
-    do:
-      build_conn()
-      |> put_req_header("authorization", "Bearer " <> ctx.proof)
-      |> put_req_header("x-widget-page-id", ctx.page_id)
+  test "PR20 dedicated ZAQ file routes are absent", ctx do
+    for method <- ["GET", "OPTIONS"] do
+      assert Phoenix.Router.route_info(
+               ZaqWeb.Router,
+               method,
+               "/channels/widget-files/#{ctx.widget.id}/#{ctx.conversation_id}/#{ctx.message_id}/0",
+               "localhost"
+             ) == :error
+    end
+  end
+
+  test "same-person tabs receive independent HTTP bytes without file events on shared chat PubSub",
+       ctx do
+    {:ok, session} = Runtime.authenticate(to_string(ctx.widget.id), ctx.proof, ctx.page_id)
+
+    {:ok, _, bound} =
+      Runtime.initialize(
+        %{
+          type: "widget.init",
+          request_id: "download-isolation",
+          conversation_id: ctx.conversation_id
+        },
+        session
+      )
+
+    assert {:ok, _} = Runtime.subscribe(bound)
+
+    {:ok, second_proof} =
+      SignedIdentity.sign(ctx.runtime_config.token, ctx.widget.id, %{user_id: "reader"},
+        issuer: "parent",
+        audience: "widget"
+      )
+
+    first = Task.async(fn -> response(download(ctx), 200) end)
+
+    second =
+      Task.async(fn ->
+        response(
+          download(ctx, %{"token" => second_proof, "page_id" => Ecto.UUID.generate()}),
+          200
+        )
+      end)
+
+    assert Task.await(first) == "Exact source bytes ü"
+    assert Task.await(second) == "Exact source bytes ü"
+    refute_received {:web_widget_response, _}
+    refute_received {:web_attachment_stream, _, _, _}
+  end
+
+  defp download(ctx, fields \\ %{}, path \\ nil, origin \\ "https://www.example.com") do
+    page = get(build_conn(), "https://www.example.com/channels/widget/#{ctx.widget.id}/session")
+    csrf = json_response(page, 200)["csrf_token"]
+
+    body =
+      Map.merge(%{"token" => ctx.proof, "page_id" => ctx.page_id, "_csrf_token" => csrf}, fields)
+
+    page
+    |> recycle()
+    |> put_req_header("origin", origin)
+    |> put_private(:plug_skip_csrf_protection, false)
+    |> post("https://www.example.com" <> (path || ctx.path), body)
+  end
 
   defp await_clock_after(cutoff) do
     if System.system_time(:second) <= cutoff do
