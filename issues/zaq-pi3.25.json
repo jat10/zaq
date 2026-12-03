@@ -12,9 +12,15 @@
   "id": "zaq-pi3.25",
   "labels": [],
   "parent": "zaq-pi3",
+  "comments": [
+    {
+      "text": "Reuse assessment: keep ChatMessage card/preview/download content, use existing Drawer/\u003c/\u003eDialogOverlay with an opt-in client-controlled closed state; preserve current server-controlled defaults. Widget reuses native dialog and DeliveredFile in owning web_widget-zaq-pi3 worktree (HEAD/pin 7766fa4); no deps edits. Three 30% tracks, 5% gaps; 1-3 inline, 4+ drawer; 120px rows capped at three visible rows with vertical scrolling. Narrow screens keep 3 columns with full-width drawer/compact cards; trigger Attached files (N). Responsive/wording choices await .17 UX approval; .18 remains blocked. No new module/Action/auth route/descriptor field. Publishing and dependency-pin update require later authorization.",
+      "timestamp": "2026-12-03T17:50:46Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:50:44Z"
+  "updated_at": "2026-12-03T17:50:46Z"
 }
