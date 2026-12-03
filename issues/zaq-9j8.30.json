@@ -9,7 +9,7 @@
   "parent": "zaq-9j8",
   "priority": 2,
   "status": "open",
-  "title": "Move plan execution entry to the selected bridge while reusing the executor",
+  "title": "[zaq-9j8.30] [PR5 finding 2] Move plan execution entry to the selected bridge while reusing the executor",
   "type": "task",
-  "updated_at": "2026-12-03T17:19:58Z"
+  "updated_at": "2026-12-03T17:20:00Z"
 }
