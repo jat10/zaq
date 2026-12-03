@@ -7,9 +7,15 @@
   "id": "zaq-9j8.20",
   "labels": [],
   "parent": "zaq-9j8",
+  "comments": [
+    {
+      "text": "Consolidation in zaq-9j8.29 adds a passing real-DataCase reproduction for config-free BO text and planned attachment selection, atom/string web, with no persisted config or fabricated settings. Shared owner is Delivery.Connection; evidence in test/zaq/channels/delivery/connection_test.exs and /tmp/zaq-9j8-29-targeted.log. Keep this issue open for owner review and downstream PR6 integration as requested.",
+      "timestamp": "2026-12-03T17:30:12Z"
+    }
+  ],
   "priority": 1,
   "status": "open",
   "title": "[PR5 integration] Support BO virtual connections in attachment selection",
   "type": "bug",
-  "updated_at": "2026-12-03T17:20:06Z"
+  "updated_at": "2026-12-03T17:30:12Z"
 }
