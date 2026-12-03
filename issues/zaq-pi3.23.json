@@ -30,11 +30,15 @@
     {
       "text": "Preserved existing file_icon_color helper return contract after existing regression coverage exposed its fixed-string expectation. Theme behavior now belongs directly to the reused file_icon renderer: generic/TXT SVG always adds the semantic fallback class, whose SVG selector overrides legacy fixed-color utility classes. Shared summary does not request legacy color utilities. Existing assertions stay unchanged; new real-render theme regression remains in place. No approval to alter existing test behavior was needed or assumed.",
       "timestamp": "2026-12-03T18:39:19Z"
+    },
+    {
+      "text": "Final-state checkpoint: included in 235 passing focused checks and component browser inspection. Shared ingestion icon and summary renderer handle native MIME, ordinary files and generic fallback; generic/TXT SVG gets theme-aware semantic currentColor while legacy helper return assertions remain unchanged. No raw/icon-provider metadata was added to public descriptors. User screenshot showed supported icons; exact original total-invisibility claim remains unproven, separate from corrected TXT theme issue.",
+      "timestamp": "2026-12-03T19:01:23Z"
     }
   ],
   "priority": 2,
   "status": "closed",
   "title": "[zaq-pi3.23] [PR6 finding 3] Reuse file-icon presentation and diagnose missing BO attachment icons",
   "type": "bug",
-  "updated_at": "2026-12-03T18:39:19Z"
+  "updated_at": "2026-12-03T19:01:23Z"
 }
