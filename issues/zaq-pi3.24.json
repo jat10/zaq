@@ -9,7 +9,7 @@
   "parent": "zaq-pi3",
   "priority": 1,
   "status": "open",
-  "title": "Persist web attachment references before publishing downloadable cards",
+  "title": "[zaq-pi3.24] [PR6 finding 4] Persist web attachment references before publishing downloadable cards",
   "type": "bug",
-  "updated_at": "2026-12-03T17:14:13Z"
+  "updated_at": "2026-12-03T17:14:14Z"
 }
