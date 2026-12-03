@@ -15,8 +15,9 @@ defmodule Zaq.Channels.Api do
     credential themselves.
   - Resolve provider bridge modules through `Zaq.Channels.Bridge`.
   - Delegate transport-specific behavior to bridge callbacks.
-  - Wire selected attachment attempts to the shared resolver, planner, executor
-    and existing Engine delivery reporting; keep transient delivery state local.
+  - Resolve outgoing connections through the shared owner and hand attachment
+    plans to the selected bridge through Dispatch, retaining existing Engine
+    reporting and transient delivery state locally.
   - Derive public tool-step snapshots from canonical invocation facts on final
     delivery copies, after Engine finalization has consumed private evidence.
 
@@ -203,7 +204,7 @@ defmodule Zaq.Channels.Api do
     with {:ok, outgoing} <- outgoing_from_event(event),
          {:ok, bridge} <- resolve_bridge(bridge_module, outgoing.provider),
          {:ok, connection_details} <-
-           outgoing_connection(bridge_module, bridge, outgoing, event.opts) do
+           Connection.select(outgoing, bridge, event.opts) do
       formatted_outgoing =
         outgoing
         |> publish_tool_steps()
@@ -275,7 +276,7 @@ defmodule Zaq.Channels.Api do
          :ok <- validate_update_intent(upsert_update_intent(outgoing)),
          {:ok, bridge} <- resolve_bridge(bridge_module, outgoing.provider),
          true <- supports_callback?(bridge, :upsert_message, 3) || {:error, :unsupported},
-         {:ok, config, details} <- upsert_connection(bridge_module, outgoing) do
+         {:ok, config, details} <- Connection.for_upsert(outgoing, bridge_module) do
       formatted_outgoing =
         outgoing
         |> maybe_attach_status_message_id()
@@ -1134,72 +1135,6 @@ defmodule Zaq.Channels.Api do
   defp file_execution?(outgoing, bridge),
     do: outgoing.attachments != [] and supports_callback?(bridge, :execute_delivery_step, 3)
 
-  defp outgoing_connection(bridge_module, bridge, outgoing, opts) do
-    if file_execution?(outgoing, bridge),
-      do: Connection.select(outgoing, bridge, opts),
-      else: delivery_connection(bridge_module, outgoing, opts)
-  end
-
-  defp delivery_connection(bridge_module, %Outgoing{provider: provider}, _opts)
-       when provider in [:web, "web"],
-       do: {:ok, bridge_module.fetch_connection_details(provider)}
-
-  defp delivery_connection(
-         bridge_module,
-         %Outgoing{provider: provider, routing_context: %{channel_config_id: id}},
-         _opts
-       )
-       when is_integer(id) and id > 0 do
-    with {:ok, config} <- Bridge.fetch_channel_config_by_id(id),
-         platform = to_string(Bridge.provider_to_bridge_key(config.provider) || config.provider),
-         true <-
-           (config.kind in [:retrieval, "retrieval"] and
-              (platform == to_string(provider) or config.provider == to_string(provider))) ||
-             {:error, :connector_mismatch} do
-      {:ok, bridge_module.fetch_connection_details_for_config(config)}
-    end
-  end
-
-  defp delivery_connection(
-         _bridge_module,
-         %Outgoing{routing_context: %{channel_config_id: id}},
-         _opts
-       )
-       when not is_nil(id), do: {:error, :invalid_connector_id}
-
-  defp delivery_connection(bridge_module, %Outgoing{provider: provider}, _opts) do
-    case bridge_module.fetch_channel_config(provider) do
-      {:ok, config} ->
-        {:ok, bridge_module.fetch_connection_details_for_config(config)}
-
-      {:error, {:channel_not_configured, _}} ->
-        {:ok, bridge_module.fetch_connection_details(provider)}
-
-      error ->
-        error
-    end
-  end
-
-  defp upsert_connection(bridge_module, %Outgoing{
-         provider: provider,
-         routing_context: %{channel_config_id: id}
-       })
-       when is_integer(id) and id > 0 do
-    with {:ok, config} <- bridge_module.fetch_channel_config(provider, id) do
-      {:ok, config, bridge_module.fetch_connection_details_for_config(config)}
-    end
-  end
-
-  defp upsert_connection(_bridge_module, %Outgoing{routing_context: %{channel_config_id: id}})
-       when not is_nil(id), do: {:error, :invalid_connector_id}
-
-  defp upsert_connection(bridge_module, %Outgoing{provider: provider}) do
-    with {:ok, config} <-
-           normalize_upsert_config(provider, bridge_module.fetch_channel_config(provider)) do
-      {:ok, config, bridge_module.fetch_connection_details_for_config(config)}
-    end
-  end
-
   defp supports_callback?(bridge, fun, arity)
        when is_atom(bridge) and is_atom(fun) and is_integer(arity) do
     Code.ensure_loaded?(bridge) and function_exported?(bridge, fun, arity)
@@ -1361,9 +1296,4 @@ defmodule Zaq.Channels.Api do
   defp normalize_delivery_response(:ok), do: {:ok, %{}}
   defp normalize_delivery_response({:ok, receipt} = response) when is_map(receipt), do: response
   defp normalize_delivery_response(response), do: response
-
-  defp normalize_upsert_config(provider, {:error, _reason}) when provider in [:web, "web"],
-    do: {:ok, %{provider: "web"}}
-
-  defp normalize_upsert_config(_provider, config), do: config
 end

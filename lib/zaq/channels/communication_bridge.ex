@@ -24,6 +24,7 @@ defmodule Zaq.Channels.CommunicationBridge do
   """
 
   alias Zaq.Channels.Bridge
+  alias Zaq.Channels.Delivery.Executor
   alias Zaq.ConnectorConfig.FileSettings
   alias Zaq.Engine.Messages.{ConversationIdentity, Incoming}
   alias Zaq.Engine.Messages.Incoming.RoutingContext
@@ -62,6 +63,20 @@ defmodule Zaq.Channels.CommunicationBridge do
   # message's id/anchor) back to the caller; bridges without receipts return `:ok`,
   # which `Zaq.Channels.Api` normalizes to `{:ok, %{}}`.
   @callback send_reply(term(), map()) :: :ok | {:ok, receipt :: map()} | {:error, term()}
+
+  @doc """
+  Accepts a separate plan and selected connection for one delivery attempt.
+
+  The bridge delegates to the shared Executor with its own module as the step
+  callback owner. Requirements-error tuples retain the executor's text fallback
+  contract. This entry does not report to Engine or invoke completion callbacks.
+  """
+  @callback execute_delivery(
+              Outgoing.t(),
+              Zaq.Channels.Delivery.Plan.t() | {:error, term()},
+              map(),
+              keyword()
+            ) :: Zaq.Channels.Delivery.Executor.response()
 
   @doc "Encodes an upload request without provider I/O, returning its exact size_bytes."
   @callback prepare_upload_request([map()], map()) :: {:ok, map()} | {:error, term()}
@@ -120,6 +135,7 @@ defmodule Zaq.Channels.CommunicationBridge do
   @callback incoming_routing(map()) :: %{incoming?: boolean(), topics: [String.t()]}
 
   @optional_callbacks delivery_observation: 2,
+                      execute_delivery: 4,
                       outbound_connection: 1,
                       complete_delivery: 2,
                       prepare_upload_request: 2,
@@ -149,6 +165,13 @@ defmodule Zaq.Channels.CommunicationBridge do
 
   defmacro __using__(_opts) do
     quote do
+      @doc "Executes one plan through this bridge's callbacks using the shared executor."
+      @impl Zaq.Channels.CommunicationBridge
+      def execute_delivery(outgoing, plan, connection, opts),
+        do: Executor.execute(outgoing, plan, __MODULE__, connection, opts)
+
+      defoverridable execute_delivery: 4
+
       defdelegate route_incoming_message(msg, pipeline_opts, actor, opts \\ []),
         to: Zaq.Channels.CommunicationBridge
 
