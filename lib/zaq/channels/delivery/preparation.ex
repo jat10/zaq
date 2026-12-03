@@ -7,7 +7,8 @@ defmodule Zaq.Channels.Delivery.Preparation do
   local router/config dependencies are supplied to redemption. Nil identity never
   creates a bypass. Materialized Records are treated as already authorized bytes.
 
-  Acquired content is transient and separate from source Records and delivery
+  Source-reference transports refresh signed source metadata and permission
+  without reading bytes. Other acquired content is transient and separate from source Records and delivery
   plans. Successful and failed acquisitions are cached by original attachment index
   within one attempt. Fixed groups reuse the existing byte validations; bridges
   encode requests through optional pure callbacks. Prepared sizes are checked
@@ -19,7 +20,9 @@ defmodule Zaq.Channels.Delivery.Preparation do
   """
 
   alias Zaq.Agent.Tools.General.DecodeBase64
+  alias Zaq.Channels.DataSourceBridge
   alias Zaq.Channels.Delivery.{Attachments, Error, Plan}
+  alias Zaq.Channels.Materializers.DataSourceDocument
   alias Zaq.Channels.TransportRequirements
   alias Zaq.Contracts.Record
   alias Zaq.Engine.Messages.Outgoing
@@ -51,8 +54,9 @@ defmodule Zaq.Channels.Delivery.Preparation do
         }
 
   @type attachment :: %{
-          content: binary(),
-          size: non_neg_integer(),
+          optional(:content) => binary(),
+          optional(:reference) => map(),
+          size: non_neg_integer() | nil,
           name: String.t(),
           mime_type: String.t()
         }
@@ -361,6 +365,8 @@ defmodule Zaq.Channels.Delivery.Preparation do
     %Error{stage: :preparation, outcome: :failed, reason: code, cause: reason}
   end
 
+  defp byte_consumer?(_step, %{requirements: %{transfer_mode: :source_references}}), do: false
+
   defp byte_consumer?(step, %{requirements: %{transfer_mode: :upload_then_publish}}),
     do: step.operation == :upload
 
@@ -377,6 +383,38 @@ defmodule Zaq.Channels.Delivery.Preparation do
   @spec acquire(Record.t(), TransportRequirements.t(), map()) ::
           {:ok, attachment()} | {:error, term()}
   def acquire(record, requirements, context \\ %{})
+
+  def acquire(%Record{} = record, %{transfer_mode: :source_references} = requirements, context)
+      when is_map(context) do
+    with :ok <- Attachments.validate_requirements(requirements),
+         :ok <- Attachments.validate_metadata(record),
+         {:ok, source} <- DataSourceDocument.source_metadata(record),
+         locator = source["locator"],
+         {:ok, %{record: current}} <-
+           DataSourceBridge.get_file(
+             locator["provider"],
+             %{"config_id" => to_string(locator["config_id"]), "file_id" => locator["file_id"]},
+             trusted_context(context)
+           ),
+         {:ok, ^source} <- DataSourceDocument.source_metadata(current) do
+      current = DataSourceDocument.with_source_metadata(current)
+
+      {:ok,
+       %{
+         name: current.name || "attachment",
+         mime_type: current.mime_type || "application/octet-stream",
+         size: current.size,
+         reference: Record.attachment_metadata(current)
+       }}
+    else
+      {:error, _} = error -> error
+      _ -> {:error, :attachment_source_mismatch}
+    end
+  rescue
+    _ -> {:error, :attachment_preparation_exception}
+  catch
+    _, _ -> {:error, :attachment_preparation_exit}
+  end
 
   def acquire(record, requirements, context) when is_map(context) do
     with :ok <- Attachments.validate_requirements(requirements),

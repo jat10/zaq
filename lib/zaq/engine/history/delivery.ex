@@ -7,6 +7,8 @@ defmodule Zaq.Engine.History.Delivery do
   caller to resend an already accepted message.
   """
 
+  alias Zaq.Accounts.BOActor
+  alias Zaq.Engine.Conversations
   alias Zaq.Engine.History.CommunicationPolicy
   alias Zaq.Engine.HistoryIngress
   alias Zaq.Engine.Messages.Outgoing
@@ -14,8 +16,41 @@ defmodule Zaq.Engine.History.Delivery do
   @doc "Records a confirmed delivery when its original history scope is available."
   def capture(response, outgoing, opts \\ [])
 
-  # A reserved UUID is not a stored Message. Unknown legacy evidence still
-  # follows the existing canonical lookup/association path below.
+  def capture(
+        {:ok,
+         %{
+           confirmation: :confirmed,
+           attachment_delivery: :source_references,
+           attachments: [_ | _]
+         } = receipt},
+        %Outgoing{provider: provider} = outgoing,
+        opts
+      )
+      when provider in [:web, "web"] do
+    metadata = outgoing.metadata || %{}
+
+    request = %{
+      conversation_id: metadata[:conversation_id],
+      assistant_message_id: metadata[:assistant_message_id],
+      user_message_id: metadata[:user_message_id],
+      delivery_part: receipt[:delivery_part],
+      attachments: receipt[:attachments]
+    }
+
+    result =
+      with {:ok, user} <- BOActor.current_user(opts[:actor]),
+           do: Conversations.confirm_display_delivery(user, request)
+
+    status =
+      case result do
+        {:ok, _} -> %{history_capture: :stored}
+        {:error, reason} -> unavailable(reason)
+      end
+
+    {:ok, Map.merge(receipt, status)}
+  end
+
+  # A reserved UUID is not a stored Message; confirmation needs the stored answer.
   def capture(
         {:ok, %{confirmation: :confirmed} = receipt},
         %Outgoing{metadata: %{persisted_assistant_message_id: nil}},
@@ -64,7 +99,8 @@ defmodule Zaq.Engine.History.Delivery do
           Map.merge(request, %{
             delivery_part: part,
             thread_id: outgoing.thread_id,
-            attachments: Map.get(receipt, :attachments, [])
+            attachments: Map.get(receipt, :attachments, []),
+            attachment_delivery: receipt[:attachment_delivery]
           })
 
         _ ->

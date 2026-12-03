@@ -59,16 +59,6 @@ defmodule Zaq.Channels.Api do
   @supported_update_intents [:status, :reasoning, :tool_call, :stream_delta]
 
   @impl true
-  def handle_event(%Event{} = event, :download_widget_attachment, _context) do
-    response =
-      if Keyword.get(event.opts, :confidential) == true,
-        do: WebBridge.download_attachment(event.request),
-        else: {:error, :confidential_event_required}
-
-    %{event | response: response}
-  end
-
-  @impl true
   def handle_event(%Event{} = event, :read_delivered_attachment, _context) do
     response =
       if Keyword.get(event.opts, :confidential) == true,
@@ -83,7 +73,6 @@ defmodule Zaq.Channels.Api do
     %{event | response: response}
   end
 
-  @impl true
   def handle_event(%Event{} = event, :channel_installation, _context) do
     response =
       if Keyword.get(event.opts, :confidential) == true,
@@ -103,7 +92,7 @@ defmodule Zaq.Channels.Api do
 
     response =
       with true <- event.actor == web_context.actor || {:error, :unauthorized},
-           :ok <- authorize_history_transport(payload, web_context, event.opts),
+           :ok <- authorize_command_transport(payload, web_context, event.opts),
            true <-
              (Code.ensure_loaded?(web_bridge) and
                 function_exported?(web_bridge, :from_listener, 3)) ||
@@ -216,6 +205,26 @@ defmodule Zaq.Channels.Api do
 
   def handle_event(%Event{} = event, :hydrate_attachments, _context),
     do: %{event | response: {:error, :invalid_attachment_batch}}
+
+  def handle_event(
+        %Event{request: %{delivery: delivery} = request} = event,
+        :materialize_record,
+        _context
+      ) do
+    response =
+      if event.opts[:confidential] == true do
+        bridge = communication_bridge_module(event)
+        opts = Keyword.put(event.opts, :actor, event.actor)
+
+        Zaq.Materialization.acquire_and_deliver(delivery, TrustedContext.from_event(event), fn ->
+          bridge.materialize_record(Map.delete(request, :delivery), opts)
+        end)
+      else
+        {:error, :confidential_event_required}
+      end
+
+    %{event | response: response}
+  end
 
   def handle_event(%Event{request: request} = event, :materialize_record, _context)
       when is_map(request) do
@@ -643,6 +652,28 @@ defmodule Zaq.Channels.Api do
   end
 
   def handle_event(
+        %Event{request: %{provider: provider, params: params, delivery: delivery}} = event,
+        :data_source_download_document,
+        _context
+      ) do
+    response =
+      if event.opts[:confidential] == true do
+        data_source = Keyword.get(event.opts, :data_source_bridge_module, DataSourceBridge)
+
+        data_source.download_document(
+          provider,
+          params,
+          materialization_context(event),
+          delivery
+        )
+      else
+        {:error, :confidential_event_required}
+      end
+
+    %{event | response: response}
+  end
+
+  def handle_event(
         %Event{request: %{provider: provider, params: params}} = event,
         :data_source_download_document,
         _context
@@ -656,7 +687,7 @@ defmodule Zaq.Channels.Api do
           data_source_module.download_document(
             provider,
             params,
-            TrustedContext.from_event(event)
+            materialization_context(event)
           )
     }
   end
@@ -1166,17 +1197,14 @@ defmodule Zaq.Channels.Api do
     Code.ensure_loaded?(bridge) and function_exported?(bridge, fun, arity)
   end
 
-  defp authorize_history_transport(
-         %Command{type: :conversation_history},
-         %Context{consumer: :bo},
-         opts
-       ) do
+  defp authorize_command_transport(%Command{type: type}, %Context{consumer: consumer}, opts)
+       when type == :attachment_download or (type == :conversation_history and consumer == :bo) do
     if Keyword.get(opts, :confidential) == true,
       do: :ok,
       else: {:error, :confidential_event_required}
   end
 
-  defp authorize_history_transport(_payload, _context, _opts), do: :ok
+  defp authorize_command_transport(_payload, _context, _opts), do: :ok
 
   defp bridge_module(%Event{opts: opts}) when is_list(opts) do
     Keyword.get(opts, :bridge_module) || Keyword.get(opts, :communication_bridge_module, Bridge)
@@ -1322,4 +1350,11 @@ defmodule Zaq.Channels.Api do
   defp normalize_delivery_response(:ok), do: {:ok, %{}}
   defp normalize_delivery_response({:ok, receipt} = response) when is_map(receipt), do: response
   defp normalize_delivery_response(response), do: response
+
+  defp materialization_context(event) do
+    event
+    |> TrustedContext.from_event()
+    |> Map.from_struct()
+    |> Map.merge(Map.new(Keyword.take(event.opts, [:config, :node_router])))
+  end
 end

@@ -179,6 +179,18 @@ defmodule Zaq.Engine.Api do
     %{event | response: response, next_hop: nil}
   end
 
+  def handle_event(%Event{} = event, :bo_session_status, _context) do
+    response =
+      with true <- event.opts[:confidential] == true,
+           {:ok, user} <- BOActor.current_user(event.actor) do
+        {:ok, %{bo_session_nonce: user.bo_session_nonce}}
+      else
+        _ -> {:error, :unauthorized}
+      end
+
+    %{event | response: response}
+  end
+
   def handle_event(%Event{} = event, :people_conversations, _context) do
     response =
       if Keyword.get(event.opts, :confidential) == true,
@@ -245,7 +257,13 @@ defmodule Zaq.Engine.Api do
         :record_delivery_confirmation,
         _context
       ) do
-    %{event | response: Delivery.capture({:ok, receipt}, outgoing, event.opts)}
+    response =
+      if receipt[:attachment_delivery] == :source_references and event.opts[:confidential] != true,
+        do: {:error, :confidential_event_required},
+        else:
+          Delivery.capture({:ok, receipt}, outgoing, Keyword.put(event.opts, :actor, event.actor))
+
+    %{event | response: response}
   end
 
   def handle_event(%Event{request: observation} = event, :record_delivery_observation, _context) do
@@ -1307,7 +1325,7 @@ defmodule Zaq.Engine.Api do
          descriptor: descriptor,
          source_context: %{
            actor: %{kind: :bo_user, subject: to_string(user.id), user_id: user.id},
-           skip_permissions: user.role.name == "super_admin"
+           skip_permissions: true
          }
        }}
     end

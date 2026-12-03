@@ -217,9 +217,10 @@ defmodule Zaq.Engine.IncomingMessageRouter do
         event
         |> Map.put(:next_hop, EventHop.new(:agent, agent_hop_type, DateTime.utc_now()))
         |> Map.put(:name, EventNames.message_received(event.request, :agent_requested))
-        |> Map.put(:opts,
-          action: :run_pipeline,
-          pipeline_opts: Keyword.get(event.opts, :pipeline_opts, [])
+        |> Map.put(
+          :opts,
+          [action: :run_pipeline, pipeline_opts: Keyword.get(event.opts, :pipeline_opts, [])] ++
+            Keyword.take(event.opts, [:skip_permissions])
         )
         |> put_routing_assign(resolution, person_resolved?)
         |> put_conversation_binding(binding)

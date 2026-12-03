@@ -311,6 +311,85 @@ defmodule Zaq.Channels.JidoConnectBridge do
   end
 
   @impl true
+  def document_delivery_metadata(config, params) do
+    selected = maybe_apply_default_export_mime_type(config, params)
+
+    case read_stringish(selected, [:export_mime_type, "export_mime_type"]) do
+      value when is_binary(value) -> %{content_type: value}
+      _ -> %{}
+    end
+  end
+
+  @impl true
+  def streaming_acquisition?(%{provider: "google_drive"}, _params) do
+    Code.ensure_loaded?(Jido.Connect.Google.Drive.Client) and
+      function_exported?(Jido.Connect.Google.Drive.Client, :stream_download_file, 3) and
+      function_exported?(Jido.Connect.Google.Drive.Client, :stream_export_file, 3)
+  end
+
+  def streaming_acquisition?(_config, _params), do: false
+
+  @impl true
+  def stream_document(
+        %{provider: "google_drive"} = config,
+        params,
+        _context,
+        %{record: record, reference: reference} = sink
+      ) do
+    if Code.ensure_loaded?(Jido.Connect.Google.Drive.Client) and
+         function_exported?(Jido.Connect.Google.Drive.Client, :stream_download_file, 3) do
+      stream_drive_document(config, params, sink, record, reference)
+    else
+      {:error, :streaming_unsupported}
+    end
+  end
+
+  def stream_document(_config, _params, _context, _sink), do: {:error, :streaming_unsupported}
+
+  defp stream_drive_document(config, params, sink, record, reference) do
+    params = maybe_apply_default_export_mime_type(config, params)
+    metadata_key = {__MODULE__, :download_metadata, reference}
+    metadata = %{filename: record.name || "attachment", content_type: record.mime_type}
+    callback = &stream_drive_chunk(sink, metadata_key, metadata, &1, &2)
+
+    try do
+      with {:ok, %{file_content: summary}} <-
+             invoke_intent(config, :download_items, params, %{file_content_sink: callback}),
+           do: stream_metadata_once(sink, metadata_key, stream_representation(metadata, summary))
+    after
+      Process.delete(metadata_key)
+    end
+  end
+
+  defp stream_drive_chunk(sink, metadata_key, metadata, bytes, representation) do
+    with :ok <-
+           stream_metadata_once(
+             sink,
+             metadata_key,
+             stream_representation(metadata, representation)
+           ),
+         do: Zaq.Materialization.Stream.chunk(sink, bytes)
+  end
+
+  defp stream_representation(metadata, representation) do
+    representation
+    |> Map.take([:filename, :content_type])
+    |> Map.reject(fn {_key, value} -> is_nil(value) end)
+    |> then(&Map.merge(metadata, &1))
+  end
+
+  defp stream_metadata_once(sink, key, metadata) do
+    if Process.get(key) do
+      :ok
+    else
+      with :ok <- Zaq.Materialization.deliver_metadata(sink, metadata) do
+        Process.put(key, true)
+        :ok
+      end
+    end
+  end
+
+  @impl true
   def export_options(config, params) when is_map(config) and is_map(params) do
     case invoke_intent(config, :get_export_options, params) do
       {:ok, payload} ->
@@ -1696,7 +1775,8 @@ defmodule Zaq.Channels.JidoConnectBridge do
     end
   end
 
-  defp invoke_intent(config, intent, params) when is_map(config) and is_map(params) do
+  defp invoke_intent(config, intent, params, metadata \\ %{})
+       when is_map(config) and is_map(params) do
     with {:ok, runtime} <- runtime_ctx(config),
          {:ok, action} <- resolve_action(config.provider, intent, params) do
       runtime = normalize_runtime_profile(runtime, action)
@@ -1708,7 +1788,7 @@ defmodule Zaq.Channels.JidoConnectBridge do
           actor: %{},
           connection: runtime.connection,
           claims: %{},
-          metadata: %{}
+          metadata: metadata
         },
         credential_lease: runtime.lease
       ]

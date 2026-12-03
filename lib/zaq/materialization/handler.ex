@@ -29,4 +29,8 @@ defmodule Zaq.Materialization.Handler do
   @callback materialization_options() :: [String.t()]
 
   @optional_callbacks materialization_options: 0
+
+  @doc "Routes trusted delivery preferences to the owning source action; acquisition strategy is decided there."
+  @callback do_materialize(map(), map(), map(), map()) :: term()
+  @optional_callbacks do_materialize: 4
 end

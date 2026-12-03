@@ -28,7 +28,6 @@ defmodule Zaq.Channels.WebBridge do
   @behaviour Zaq.Channels.Bridge
   @behaviour Zaq.Channels.CommunicationBridge
 
-  alias WebWidget.Runtime, as: WidgetRuntime
   alias Zaq.Channels.{Bridge, CommunicationBridge, DeliveredAttachments}
   alias Zaq.Channels.Delivery.Executor
   alias Zaq.Channels.Web.Attachments, as: WebAttachments
@@ -308,13 +307,63 @@ defmodule Zaq.Channels.WebBridge do
           streaming: :native,
           typing: if(config.provider in [:web_widget, "web_widget"], do: :native, else: false),
           edit_messages: :native,
+          file: :native,
           mode: "websocket"
         })
       else
         resolved
       end
 
-    {:ok, %{resolved: resolved}}
+    limits =
+      Map.new(
+        [
+          :max_attachment_bytes,
+          :max_attachment_bytes_per_message,
+          :max_encoded_message_bytes,
+          :max_upload_request_bytes
+        ],
+        &{&1, %{value: :not_applicable}}
+      )
+
+    limits = Map.put(limits, :max_attachments_per_message, %{value: 128})
+
+    {:ok,
+     %{
+       resolved: resolved,
+       file_delivery: %{
+         transfer_mode: :source_references,
+         supports_attachment_edits: true,
+         limits: limits
+       }
+     }}
+  end
+
+  @doc "Prepares selected source references without reading or uploading file content."
+  @impl true
+  def prepare_delivery_message(outgoing, files, _connection) do
+    references = Enum.map(files, & &1.reference)
+    {:ok, %{outgoing: %{outgoing | attachments: references}, size_bytes: :unresolved}}
+  end
+
+  @doc "Publishes one planned web message and confirms reference delivery, never file upload."
+  @impl true
+  def execute_delivery_step(%{operation: operation}, inputs, connection)
+      when operation in [:send, :edit] do
+    outgoing = inputs.prepared.outgoing
+
+    with id when is_binary(id) and id != "" <- persisted_answer_id(outgoing.metadata),
+         {:ok, receipt} <- send_reply(outgoing, connection) do
+      {:ok,
+       Map.merge(receipt, %{
+         confirmation: :confirmed,
+         message_id: id,
+         action: operation,
+         attachment_delivery: :source_references
+       })}
+    else
+      {:error, _} = error -> error
+      _ -> {:error, :missing_assistant_identity}
+    end
   end
 
   @doc "Generates a bounded installation snippet through the confidential installation read."
@@ -358,43 +407,6 @@ defmodule Zaq.Channels.WebBridge do
   end
 
   def from_adapter(_, _, _), do: {:error, :unauthorized}
-
-  @doc "Reads an attachment through a fresh HTTP-owned widget session and the fixed web command."
-  def download_attachment(request) when is_map(request) do
-    with {id, ""} when id > 0 <- Integer.parse(request["widget_id"] || ""),
-         {:ok, %{provider: "web_widget", kind: "retrieval"} = config} <-
-           Bridge.fetch_channel_config_by_id(id),
-         {index, ""} when index in 0..127 <- Integer.parse(request["attachment_index"] || ""),
-         {:ok, command} <-
-           Command.new(%{
-             type: :attachment_download,
-             request_id: Ecto.UUID.generate(),
-             conversation_id: request["conversation_id"],
-             params: %{message_id: request["message_id"], attachment_index: index}
-           }) do
-      download_with_session(config, command, request["proof"], request["page_id"])
-    else
-      _ -> {:error, :file_unavailable}
-    end
-  end
-
-  def download_attachment(_request), do: {:error, :file_unavailable}
-
-  defp download_with_session(config, command, proof, page_id) do
-    with {:ok, session} <- WidgetRuntime.authenticate(to_string(config.id), proof, page_id),
-         true <- session.page_id == page_id and is_map(session.binding_claims),
-         {:ok, context} <-
-           Context.new(nil,
-             consumer: :widget,
-             channel_config_id: config.id,
-             sender_id: session.sender_id
-           ) do
-      result = from_adapter(config, command, context: context)
-      if WidgetRuntime.authorized?(session), do: result, else: {:error, :unauthorized}
-    else
-      _ -> {:error, :unauthorized}
-    end
-  end
 
   @impl Zaq.Channels.Bridge
   def start_runtime({:provider, _} = target), do: super(target)
@@ -873,7 +885,11 @@ defmodule Zaq.Channels.WebBridge do
         else: request
 
     trusted = Map.new(Keyword.take(sink_opts, [:config, :node_router])) |> Map.put(:actor, actor)
-    DeliveredAttachments.read(request, trusted)
+
+    case context.attachment_sink do
+      nil -> DeliveredAttachments.read(request, trusted, preview: context.attachment_preview)
+      sink -> start_attachment_stream(request, trusted, sink)
+    end
   end
 
   defp handle_command(command, %Context{consumer: :widget} = context, sink_opts, _actor) do
@@ -967,6 +983,27 @@ defmodule Zaq.Channels.WebBridge do
     end
   end
 
+  defp start_attachment_stream(request, trusted, sink) do
+    case Task.Supervisor.start_child(Zaq.TaskSupervisor, fn ->
+           sink = Map.put(sink, :dispatcher, self())
+           result = run_attachment_stream(request, trusted, sink)
+           Zaq.Materialization.Stream.finish(sink, result)
+         end) do
+      {:ok, dispatcher} -> {:ok, %{attachment_stream: Map.put(sink, :dispatcher, dispatcher)}}
+      _ -> {:error, :file_unavailable}
+    end
+  end
+
+  defp run_attachment_stream(request, trusted, sink) do
+    Zaq.Materialization.Stream.run(sink, fn sink ->
+      DeliveredAttachments.stream(request, trusted, sink)
+    end)
+  rescue
+    _ -> {:error, :file_unavailable}
+  catch
+    _, _ -> {:error, :file_unavailable}
+  end
+
   defp widget_binding(context, person_id) do
     id = widget_scope(context).channel_config_id
 
@@ -990,39 +1027,8 @@ defmodule Zaq.Channels.WebBridge do
     end
   end
 
-  defp widget_history_messages(messages, request, sink_opts) do
-    router = Keyword.get(sink_opts, :node_router, NodeRouter)
-
-    event =
-      Event.new(%{}, :engine,
-        opts: [action: :system_config_get_global_base_url, confidential: true]
-      )
-
-    base_url =
-      case router.dispatch(event) do
-        %{response: value} when is_binary(value) -> value
-        _ -> nil
-      end
-
-    Enum.map(messages, fn message ->
-      case widget_history_message(message) do
-        %{attachments: attachments} = projected ->
-          %{
-            projected
-            | attachments:
-                WebAttachments.with_download_urls(
-                  attachments,
-                  base_url,
-                  request.channel_config_id,
-                  request.conversation_id
-                )
-          }
-
-        projected ->
-          projected
-      end
-    end)
-  end
+  defp widget_history_messages(messages, _request, _sink_opts),
+    do: Enum.map(messages, &widget_history_message/1)
 
   defp widget_history_message(%{timestamp: %{value: time}} = message) do
     message
@@ -1189,6 +1195,8 @@ defmodule Zaq.Channels.WebBridge do
       total_tokens: message.total_tokens,
       latency_ms: message.latency_ms,
       metadata: message.metadata,
+      conversation_id: message.conversation_id,
+      attachments: WebAttachments.project(message.attachments, message.id),
       trace: message.trace,
       ratings: Enum.map(message.ratings, &rating_projection/1),
       inserted_at: message.inserted_at
@@ -1474,6 +1482,7 @@ defmodule Zaq.Channels.WebBridge do
       user_message_id: metadata_value(metadata, :user_message_id)
     }
     |> put_tool_steps(metadata)
+    |> put_delivered_attachments(outgoing, metadata)
   end
 
   defp final_payload(outgoing, metadata, :bo) do
@@ -1498,6 +1507,21 @@ defmodule Zaq.Channels.WebBridge do
     }
     |> put_tool_steps(metadata)
     |> project_persisted_answer(metadata)
+    |> put_delivered_attachments(outgoing, metadata)
+  end
+
+  defp put_delivered_attachments(payload, outgoing, metadata) do
+    case outgoing.attachments do
+      [_ | _] = attachments ->
+        Map.put(
+          payload,
+          :attachments,
+          WebAttachments.project(attachments, persisted_answer_id(metadata))
+        )
+
+      _ ->
+        payload
+    end
   end
 
   defp put_tool_steps(payload, metadata) do

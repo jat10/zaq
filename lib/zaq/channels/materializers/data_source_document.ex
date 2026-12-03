@@ -80,15 +80,13 @@ defmodule Zaq.Channels.Materializers.DataSourceDocument do
   def materialization_options, do: Zaq.Materialization.document_mime_options()
 
   @impl true
-  def materialize(locator, context, options \\ %{})
-
-  def materialize(locator, context, options),
+  def materialize(locator, context, options \\ %{}),
     do: Zaq.Materialization.materialize_with_handler(__MODULE__, locator, context, options)
 
   @impl true
-  def do_materialize(locator, context, options)
+  def do_materialize(locator, context, options, delivery \\ nil)
 
-  def do_materialize(locator, context, options)
+  def do_materialize(locator, context, options, delivery)
       when is_map(locator) and is_map(context) and is_map(options) do
     with {:ok, provider, params} <- validate_locator(locator) do
       params = merge_options(params, options)
@@ -99,12 +97,14 @@ defmodule Zaq.Channels.Materializers.DataSourceDocument do
         TrustedContext.event_builder_opts(context,
           event_opts: data_source_event_opts(context)
         )
+        |> Keyword.put(:delivery, delivery)
       )
       |> Map.fetch!(:response)
     end
   end
 
-  def do_materialize(_locator, _context, _options), do: {:error, :invalid_materialization_locator}
+  def do_materialize(_locator, _context, _options, _delivery),
+    do: {:error, :invalid_materialization_locator}
 
   defp validate_locator(locator) do
     provider = string(locator, "provider")

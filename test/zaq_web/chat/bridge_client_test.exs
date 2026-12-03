@@ -19,6 +19,54 @@ defmodule ZaqWeb.Chat.BridgeClientTest do
     end
   end
 
+  test "BO attachments reuse command dispatch with a confidential request-owned sink" do
+    sink = %{owner: self(), reference: make_ref()}
+    actor = %{user_id: 123}
+
+    assert {:ok, :accepted} =
+             BridgeClient.dispatch_command(
+               %{
+                 type: :attachment_download,
+                 request_id: "attachment",
+                 conversation_id: "conversation",
+                 params: %{message_id: "message", attachment_index: 0}
+               },
+               actor,
+               consumer: :bo,
+               attachment_sink: sink,
+               node_router: ReplyRouter
+             )
+
+    assert_receive {:dispatched, event}
+    assert event.opts[:confidential]
+    assert event.request.context.attachment_sink == sink
+    assert event.actor == actor
+  end
+
+  test "preview preference is a validated trusted context field, separate from browser command params" do
+    assert {:ok, :accepted} =
+             BridgeClient.dispatch_command(
+               %{
+                 type: :attachment_download,
+                 request_id: "preview",
+                 conversation_id: "conversation",
+                 params: %{message_id: "message", attachment_index: 0}
+               },
+               %{user_id: 123},
+               consumer: :bo,
+               attachment_preview: true,
+               node_router: ReplyRouter
+             )
+
+    assert_receive {:dispatched, event}
+    assert event.request.context.attachment_preview
+    assert event.request.context.attachment_sink == nil
+    assert event.opts[:confidential]
+
+    assert {:error, {:invalid_field, :attachment_preview}} =
+             Context.new(%{user_id: 123}, consumer: :bo, attachment_preview: %{})
+  end
+
   test "returns channels unavailable when dispatch does not return an event" do
     actor = %{id: 42, full_name: "BO User"}
 

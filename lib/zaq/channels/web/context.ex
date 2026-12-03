@@ -20,6 +20,8 @@ defmodule Zaq.Channels.Web.Context do
                 :sender_id,
                 :channel_config_id,
                 :profile_context,
+                :attachment_sink,
+                attachment_preview: false,
                 content_filter: [],
                 history: %{}
               ]
@@ -33,6 +35,8 @@ defmodule Zaq.Channels.Web.Context do
           sender_id: String.t() | nil,
           channel_config_id: pos_integer() | nil,
           profile_context: map() | nil,
+          attachment_sink: %{owner: pid(), reference: reference()} | nil,
+          attachment_preview: boolean(),
           content_filter: [String.t()],
           history: map()
         }
@@ -49,8 +53,12 @@ defmodule Zaq.Channels.Web.Context do
     sender_id = normalize_optional_string(Keyword.get(opts, :sender_id))
     channel_config_id = Keyword.get(opts, :channel_config_id)
     profile_context = Keyword.get(opts, :profile_context)
+    attachment_sink = Keyword.get(opts, :attachment_sink)
+    attachment_preview = Keyword.get(opts, :attachment_preview, false)
 
     with :ok <- validate_consumer(consumer),
+         true <- is_boolean(attachment_preview) || {:error, {:invalid_field, :attachment_preview}},
+         :ok <- validate_attachment_sink(attachment_sink),
          true <-
            (is_nil(profile_context) or is_map(profile_context)) ||
              {:error, {:invalid_field, :profile_context}},
@@ -78,6 +86,8 @@ defmodule Zaq.Channels.Web.Context do
          sender_id: sender_id,
          channel_config_id: channel_config_id,
          profile_context: profile_context,
+         attachment_sink: attachment_sink,
+         attachment_preview: attachment_preview,
          content_filter: content_filter,
          history: history
        }}
@@ -97,11 +107,20 @@ defmodule Zaq.Channels.Web.Context do
       history: context.history,
       sender_id: context.sender_id,
       channel_config_id: context.channel_config_id,
-      profile_context: context.profile_context
+      profile_context: context.profile_context,
+      attachment_sink: context.attachment_sink,
+      attachment_preview: context.attachment_preview
     )
   end
 
   def validate(_context), do: {:error, :invalid_web_context}
+
+  defp validate_attachment_sink(nil), do: :ok
+
+  defp validate_attachment_sink(%{owner: owner, reference: reference} = sink)
+       when is_pid(owner) and is_reference(reference) and map_size(sink) == 2, do: :ok
+
+  defp validate_attachment_sink(_), do: {:error, :invalid_attachment_sink}
 
   defp validate_widget_options(:bo, _capabilities, _agent, _filters, _history), do: :ok
 

@@ -83,8 +83,7 @@ defmodule Zaq.MixProject do
       {:phoenix_storybook, "~> 1.0"},
       {:phoenix_live_view, "~> 1.2"},
       # Supervised-host candidate; switch to main after upstream merge and host acceptance.
-      {:web_widget,
-       github: "www-zaq-ai/web_widget", ref: "42b7ef71fd43bb62562c05e9f29581e8152a89cb"},
+      {:web_widget, github: "jat10/web_widget", branch: "zaq-pi3/widget-file-delivery"},
       {:lazy_html, ">= 0.1.0"},
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
