@@ -48,11 +48,15 @@
     {
       "text": "LATEST USER DIRECTIONS supersede prior column/count constraints: More files control displays remaining count (+N) rather than ellipsis, on same row beside the first FOUR inline files. Drawer also uses FOUR columns, full height and normal vertical scrolling. Removed prior three-column/30% drawer rule. Tiny cards wrap type/size separately above the fixed 32px download zone while keeping filename beside icon. Inline narrow-screen layout remains two columns to keep four visible files readable.",
       "timestamp": "2026-12-03T18:34:04Z"
+    },
+    {
+      "text": "FINAL USER CLARIFICATION: keep THREE inline files; same-row control shows ellipsis plus remaining count (⋯ +N); drawer has FOUR columns, full height/all files/normal overflow. This supersedes the immediately prior first-four-inline request. Desktop inline keeps three stable 30% tracks; drawer uses four fixed tracks. Narrow inline uses two columns for readability. Updated only new regression cases authored during this task.",
+      "timestamp": "2026-12-03T18:35:40Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:34:04Z"
+  "updated_at": "2026-12-03T18:35:40Z"
 }
