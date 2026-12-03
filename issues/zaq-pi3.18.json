@@ -15,11 +15,15 @@
     {
       "text": "Update pending consolidated E2E scenarios to latest user directions: first three inline, More files opens full set in full-height 3-column drawer, no 3x3 cap, shared ingestion grid card/icon presentation, fixed download controls, concise type/size and long names. Counts include 1/2/3/4/6/7/9/10/12/13/15 plus user screenshot 24; BO and widget desktop/narrow, focus/close/preview/download/reload and unauthorized/failed readiness suppression. New authoring remains blocked by .17 explicit completed-UX approval; no feature E2E authored in this iteration.",
       "timestamp": "2026-12-03T18:13:45Z"
+    },
+    {
+      "text": "Use latest user clarification for eventual gated E2E: THREE inline files, same-row ellipsis + remaining count, FOUR-column full-height drawer/all files/no row cap. Preserve all failure/auth/live/history scenarios and test counts through24. No new journey authoring before .17 UX approval.",
+      "timestamp": "2026-12-03T18:35:44Z"
     }
   ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-pi3.18] Implement consolidated attachment browser acceptance",
   "type": "task",
-  "updated_at": "2026-12-03T18:13:45Z"
+  "updated_at": "2026-12-03T18:35:44Z"
 }
