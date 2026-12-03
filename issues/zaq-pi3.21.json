@@ -18,11 +18,15 @@
     {
       "text": "Implemented common Engine-local DeliveryAttachments.normalize/1 and persist/2. Chosen over extending MessageDelivery because that module explicitly owns content-free private observations; descriptor persistence has a distinct cohesive responsibility. BO retains row lock and conflict check; widget calls common persistence with source attrs in its existing locked transaction. Validation: new tests failed before implementation; focused BO/widget/TranscriptHistory/HistoryIngress/helper suites pass, 84 checks (5 properties, 79 tests); mix q passed (0 issues). Existing test behavior unchanged. Final review/UX/E2E gates tracked separately; no commit/push.",
       "timestamp": "2026-12-03T17:20:56Z"
+    },
+    {
+      "text": "User requested removal of the new module and approval before creating any further module. Removed DeliveryAttachments; common persistence is now Conversations.persist_delivery_attachments/2 using existing Record normalization and Message changeset. TranscriptHistory delegates the atomic write to the existing context. New regression cases moved into existing CanonicalStorageTest; existing assertions/scenarios untouched. Prior validation applies to previous extraction shape; rerunning focused validation and mix q for this revision.",
+      "timestamp": "2026-12-03T17:27:09Z"
     }
   ],
   "priority": 2,
   "status": "closed",
   "title": "[zaq-pi3.21] [PR6 finding 1] Unify authorized attachment persistence for BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:20:59Z"
+  "updated_at": "2026-12-03T17:27:09Z"
 }
