@@ -40,11 +40,15 @@
     {
       "text": "Latest implementation matches user steering: inline first three, full-height existing drawer with all files/normal overflow, shared ingestion grid-card and summary, icon beside name, concise type/size, fixed 32px secondary download button with distinct standard hover zone, preview pointer and semantic elevated/accent card surfaces. TXT fallback now follows theme semantics. No new production module; earlier delivery_attachments file is verified absent. Existing test expectations remain intact; only new cases in this task track the directed behavior.",
       "timestamp": "2026-12-03T18:24:50Z"
+    },
+    {
+      "text": "LATEST USER DIRECTION: show FOUR files inline (supersedes three); put the More files control on the SAME LINE beside the cards. Using an accessible compact secondary ellipsis icon with remaining-count title/aria-label. Inline uses four fixed columns (two on narrow screens to keep four files readable); drawer remains full height, all files, three 30% columns, normal vertical overflow. This supersedes the earlier 30% inline-width constraint, which cannot fit four cards on one row. No new module. New task regression cases updated to the explicit user-directed threshold five and include counts 4/5 plus 24.",
+      "timestamp": "2026-12-03T18:30:33Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T18:24:50Z"
+  "updated_at": "2026-12-03T18:30:33Z"
 }
