@@ -1,6 +1,9 @@
 defmodule Zaq.Channels.Delivery.Executor do
   @moduledoc """
-  Executes a Channel-local metadata plan through single-operation bridge callbacks.
+  Executes a Channel-local metadata plan delegated by its selected bridge.
+
+  Calls single-operation bridge callbacks without re-entering the bridge's plan
+  entry. Legacy step-only bridges may call this shared runtime directly.
 
   Outgoing, Plan, the selected connection and trusted runtime context stay separate.
   Abort completes uploads and preflights every publication before sending.

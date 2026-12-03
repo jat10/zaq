@@ -1555,11 +1555,20 @@ preparation checks fixed message and upload groups with
 `Attachments.validate_group/2` and `validate_upload_group/2`, then validate exact
 encoded requests without treating unresolved limits as known unlimited capacity.
 
-The existing `:deliver_outgoing` route connects these primitives through
-`Delivery.Connection` and `Delivery.Dispatch`. Attachment attempts freeze the
+The `:deliver_outgoing` and `:upsert_message` routes share origin lookup and connector-ID
+validation in `Delivery.Connection`. `for_upsert/2` returns the origin configuration
+and details using exact provider scope and existing scoped-lookup errors. It never
+selects an outbound transport. `select/3` retains delivery's bridge-alias validation
+and missing/disabled/archived errors, then selects the outbound transport for planned
+attachments. Explicit connector IDs are validated without provider-default
+fallback. Ordinary text retains the bridge's details map and its unconfigured-provider
+fallback; email text keeps `EmailBridge.send_reply/2` SMTP selection. BO web uses a
+virtual connection without persisted configuration, while widgets retain their exact
+connector scope. Attachment attempts use `Delivery.Dispatch` and freeze the
 selected committed outbound connector, normalize one runtime snapshot through
 `Bridge.capability_snapshot_for_connection/2`, resolve shared requirements once,
-and pass a separate Plan to the executor. Empty attachments retain ordinary text
+and pass a separate Plan to the selected bridge's `execute_delivery/4` entry.
+Empty attachments retain ordinary text
 delivery. Web and WebWidget retain their existing text route without advertising
 attachment delivery. The locked Jido adapters expose
 file-send support without structured file requirements; web snapshots
@@ -1572,6 +1581,21 @@ unsupported rather than inferred from provider names or generic text editing.
 dependencies and cycles before effects. Acquired content and encoded requests
 still require the existing size validations. Executor inputs remain separate:
 Outgoing, Plan, the selected connection and trusted runtime dependencies.
+
+`CommunicationBridge.execute_delivery/4` is an optional bridge callback accepting
+Outgoing, Plan (or a requirements-error tuple), the frozen connection and trusted
+execution options. `use CommunicationBridge` supplies an overridable implementation
+that pins the bridge module and delegates to `Delivery.Executor.execute/5`.
+WebBridge exposes the same entry for downstream web attachment support. This thin
+entry expresses ownership of one bridge's attempt; scheduling and failure policies
+remain shared. Dispatch alone reports and completes the attempt. Executor invokes
+only step callbacks, so execution cannot recurse through the plan entry.
+
+Legacy bridges with step callbacks but no plan entry retain direct shared-executor
+fallback. Bridges without step callbacks retain `send_reply/2`; adding the plan
+entry does not grant file capabilities. PR6 must preserve this entry while adding
+its web step callbacks. Web persistence before publication remains downstream
+work in `zaq-pi3.24`.
 
 `Delivery.Result` retains outcomes in plan order, including confirmed publication
 receipts, actual delivered attachment indices, uploaded-only references and

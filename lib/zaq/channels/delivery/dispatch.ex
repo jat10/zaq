@@ -1,5 +1,11 @@
 defmodule Zaq.Channels.Delivery.Dispatch do
-  @moduledoc "Wires the existing outgoing API to one selected attachment execution and its reports."
+  @moduledoc """
+  Plans one selected attachment attempt and hands execution to its bridge.
+
+  Owns terminal reporting, completion and public response projection. Bridges
+  delegate preparation and scheduling to the shared executor; legacy step-only
+  bridges enter that executor directly until they adopt the plan callback.
+  """
 
   alias Zaq.Channels.Bridge
   alias Zaq.Channels.Delivery.{Attachments, Error, Executor, Result}
@@ -52,7 +58,7 @@ defmodule Zaq.Channels.Delivery.Dispatch do
 
     case Attachments.build_plan(outgoing, requirements, existing) do
       {:ok, plan} ->
-        Executor.execute(outgoing, plan, bridge, connection, opts)
+        execute_delivery(outgoing, plan, bridge, connection, opts)
 
       {:error, cause} ->
         {:error,
@@ -61,7 +67,13 @@ defmodule Zaq.Channels.Delivery.Dispatch do
   end
 
   defp execute(outgoing, {:error, _} = failure, bridge, connection, opts),
-    do: Executor.execute(outgoing, failure, bridge, connection, opts)
+    do: execute_delivery(outgoing, failure, bridge, connection, opts)
+
+  defp execute_delivery(outgoing, plan, bridge, connection, opts) do
+    if function_exported?(bridge, :execute_delivery, 4),
+      do: bridge.execute_delivery(outgoing, plan, connection, opts),
+      else: Executor.execute(outgoing, plan, bridge, connection, opts)
+  end
 
   defp text_options(opts, {:ok, snapshot}, connection) do
     if FileSettings.supported?(snapshot, :text) do

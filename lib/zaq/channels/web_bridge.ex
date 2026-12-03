@@ -29,6 +29,7 @@ defmodule Zaq.Channels.WebBridge do
   @behaviour Zaq.Channels.CommunicationBridge
 
   alias Zaq.Channels.{Bridge, CommunicationBridge}
+  alias Zaq.Channels.Delivery.Executor
   alias Zaq.Channels.Web.{Command, Context, Delivery, Response}
   alias Zaq.Channels.Web.Message, as: WebMessage
   alias Zaq.Channels.Web.SyncReply
@@ -39,6 +40,11 @@ defmodule Zaq.Channels.WebBridge do
   alias Zaq.Event
   alias Zaq.Events.Helper
   alias Zaq.NodeRouter
+
+  @doc "Delegates a separate delivery plan to the shared executor with web step ownership."
+  @impl Zaq.Channels.CommunicationBridge
+  def execute_delivery(outgoing, plan, connection, opts),
+    do: Executor.execute(outgoing, plan, __MODULE__, connection, opts)
 
   @widget_events %{
     user_message: "response.user_message",
