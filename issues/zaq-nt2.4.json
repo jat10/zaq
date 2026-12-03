@@ -1,6 +1,8 @@
 {
   "assignee": "",
-  "blocked_by": [],
+  "blocked_by": [
+    "zaq-nt2.1"
+  ],
   "blocks": [],
   "created": "2026-12-03T17:04:22Z",
   "description": "User explicitly requests keeping persistence fix separate. Add durable real Dispatch/Engine-unavailable reproduction and success control. Do not claim desired false property proven; reuse current test fixtures. Action reuse: existing Dispatch and Engine persistence paths, no production behavior change.",
@@ -11,5 +13,5 @@
   "status": "open",
   "title": "[zaq-nt2.4] Record web persistence counterexample",
   "type": "task",
-  "updated_at": "2026-12-03T17:05:20Z"
+  "updated_at": "2026-12-03T17:05:24Z"
 }
