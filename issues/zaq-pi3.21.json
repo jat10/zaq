@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Jad",
   "blocked_by": [],
   "blocks": [
     "zaq-pi3.24"
@@ -10,8 +10,8 @@
   "labels": [],
   "parent": "zaq-pi3",
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "[zaq-pi3.21] [PR6 finding 1] Unify authorized attachment persistence for BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:14:18Z"
+  "updated_at": "2026-12-03T17:18:29Z"
 }
