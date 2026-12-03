@@ -6,9 +6,15 @@
   "description": "User explicitly requested switching running ZAQ host web_widget dependency to ../web_widget-zaq-pi3. Confirmed localhost:4321 test-widget-new embeds localhost:4000 widget 11; ZAQ served bundle matched deps/web_widget rather than local edited checkout. Action reuse assessment: not applicable, only Mix dependency selection changes; no operations or domain contracts change. Delivery is an uncommitted local configuration edit; retain unrelated working changes.",
   "id": "zaq-wxd",
   "labels": [],
+  "comments": [
+    {
+      "text": "Changed only mix.exs web_widget dependency to path ../web_widget-zaq-pi3 at user's request; existing unrelated changes retained. mix deps.get and mix deps.compile web_widget passed, and mix.exs formatting check passed. _build/dev/lib/web_widget/priv now resolves to the edited sibling checkout. Runtime GET localhost:4000/channels/web_widget/assets/web-widget.js returned 200 with SHA-256 exactly matching local built bundle; no restart needed for current static delivery. Mix q was not run because its format and deps.unlock steps would mutate unrelated existing working-tree changes for a one-line local dependency selection. No source behavior/tests/Actions changed. Original invisible-UI symptom is resolved.",
+      "timestamp": "2026-12-03T19:33:57Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "Use local web_widget checkout for widget UI development",
   "type": "task",
-  "updated_at": "2026-12-03T19:30:19Z"
+  "updated_at": "2026-12-03T19:33:57Z"
 }
