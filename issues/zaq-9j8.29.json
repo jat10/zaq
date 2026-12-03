@@ -29,11 +29,15 @@
     {
       "text": "Upsert reuse implementation and issue checks PASS. Api now delegates to Connection.for_upsert/2; removed private upsert_connection and normalize_upsert_config after Serena definitions plus bounded caller search (Serena reference query could not resolve these private symbols). Both public wrappers share origin ID validation and provider-default lookup; private scoped clauses retain incompatible exact-provider upsert versus bridge-alias final selection/errors. Only select/3 planned attachments call outbound_connection. BO fallback remains unscoped only; explicit failures never become virtual or default connectors. Characterization before production edits: 18/19 pass, only new for_upsert wrapper absent. Final mix q PASS; 258 isolated API/connection/executor-entry/transport/SMTP checks PASS (254 tests, 4 properties), seed 534474; final contract file after explicit BO missing/mismatch case 20 PASS (18 tests, 2 properties), seed 939362. Query assertions prove one config lookup per selected/default path, widget exact selection and ambiguity, errors/fallback, and SMTP origin separation. Existing tests/expectations unchanged; prior .29/.30 work preserved, incremental source/docs limited to Api, Connection, channels guide plus added tests. Final precommit running with 900s deadline, /tmp/zaq-9j8-29-upsert-precommit.log and .exit. Existing PR5 acceptance/review/UX/E2E/coverage gates remain.",
       "timestamp": "2026-12-03T18:18:33Z"
+    },
+    {
+      "text": "FINAL upsert follow-up: remaining reuse gap implemented in feat/delivery-execution with prior work preserved. Connection.for_upsert/2 and select/3 share origin ID/default resolution; exact-provider upsert errors/BO fallback remain separate from final bridge-alias validation/outbound selection. Api private duplicate helpers removed. Final mix q PASS; 258 isolated checks PASS (254 tests, 4 properties), plus final 20 connection contract checks PASS (18 tests, 2 properties). All prior connection tests/helpers verified byte-for-byte unchanged. Final mix precommit completed in 433.9s, exit 2: 12716/12719 passed (48 doctests, 388 properties, 12280/12283 tests), 1 skipped/167 excluded; seed 353673. Only failures are the three Office-conversion cases matching existing zaq-n2e; their source/expectations untouched, no independent baseline/root-cause claim. Final git diff --check PASS. Report /tmp/zaq-9j8-29-upsert-report.md; gate /tmp/zaq-9j8-29-upsert-precommit.log and .exit. Existing PR5 acceptance/UX/E2E/review/coverage gates remain open. No final approval requested while gate fails. No Lynx, commits, pushes, PR6 changes or existing-test behavior changes.",
+      "timestamp": "2026-12-03T18:27:31Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-9j8.29] [PR5 finding 1] Consolidate delivery connection resolution in one owner",
   "type": "task",
-  "updated_at": "2026-12-03T18:18:33Z"
+  "updated_at": "2026-12-03T18:27:31Z"
 }
