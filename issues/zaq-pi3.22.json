@@ -9,7 +9,7 @@
   "parent": "zaq-pi3",
   "priority": 2,
   "status": "open",
-  "title": "Consolidate attachment preview classification without security drift",
+  "title": "[zaq-pi3.22] [PR6 finding 2] Consolidate attachment preview classification without security drift",
   "type": "task",
-  "updated_at": "2026-12-03T17:14:07Z"
+  "updated_at": "2026-12-03T17:14:09Z"
 }
