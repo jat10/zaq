@@ -25,11 +25,15 @@
     {
       "text": "User follow-up: preserve current uncommitted .29/.30 work and complete remaining upsert reuse gap. Serena confirms Api.upsert_connection still duplicates positive/malformed ID dispatch and provider-default lookup; normalize_upsert_config is only its BO fallback. Preserve incompatible contracts explicitly: upsert scoped fetch_channel_config(provider,id) requires exact provider and returns connector_mismatch for disabled/wrong provider, channel_not_configured for missing/archived; final by-ID lookup retains channel_disabled/channel_archived/channel_config_not_found and bridge aliases. Plan: extend Connection with for_upsert returning config+details, sharing origin ID parsing/default lookup with select; private origin policy preserves scoped versus delivery lookup/error semantics and BO fallback. Only final planned delivery selects outbound transport. Local-only infrastructure reuse of existing Connection/Bridge APIs, no new Action/tool or authorization changes. Add new API/owner regression cases for both wrappers, exact/widget scope, malformed/disabled/missing/archived/ambiguous connectors, BO and non-web fallback, query reuse and SMTP origin/outbound separation. No existing test expectations change. Run mix q, isolated connection/API/executor/SMTP regressions and final precommit; existing .9/.10/.11/.12 and zaq-n2e gates remain.",
       "timestamp": "2026-12-03T18:12:37Z"
+    },
+    {
+      "text": "Upsert reuse implementation and issue checks PASS. Api now delegates to Connection.for_upsert/2; removed private upsert_connection and normalize_upsert_config after Serena definitions plus bounded caller search (Serena reference query could not resolve these private symbols). Both public wrappers share origin ID validation and provider-default lookup; private scoped clauses retain incompatible exact-provider upsert versus bridge-alias final selection/errors. Only select/3 planned attachments call outbound_connection. BO fallback remains unscoped only; explicit failures never become virtual or default connectors. Characterization before production edits: 18/19 pass, only new for_upsert wrapper absent. Final mix q PASS; 258 isolated API/connection/executor-entry/transport/SMTP checks PASS (254 tests, 4 properties), seed 534474; final contract file after explicit BO missing/mismatch case 20 PASS (18 tests, 2 properties), seed 939362. Query assertions prove one config lookup per selected/default path, widget exact selection and ambiguity, errors/fallback, and SMTP origin separation. Existing tests/expectations unchanged; prior .29/.30 work preserved, incremental source/docs limited to Api, Connection, channels guide plus added tests. Final precommit running with 900s deadline, /tmp/zaq-9j8-29-upsert-precommit.log and .exit. Existing PR5 acceptance/review/UX/E2E/coverage gates remain.",
+      "timestamp": "2026-12-03T18:18:33Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-9j8.29] [PR5 finding 1] Consolidate delivery connection resolution in one owner",
   "type": "task",
-  "updated_at": "2026-12-03T18:12:37Z"
+  "updated_at": "2026-12-03T18:18:33Z"
 }
