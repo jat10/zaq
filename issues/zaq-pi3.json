@@ -26,11 +26,15 @@
     {
       "text": "Iteration checkpoint: published core remains 5cf1a690557f5946b7460c89dd64ba4474491bf5, verified remote PR5 remains 2144608e7f8110b75da7f05e4085dd84bfc16acd. Normal PR6 push already completed with recovery refs and unchanged restack patch. Follow-on work is local/uncommitted: two Mattermost SDK/adapter pin entries, approved compatibility tests, authorized retrieval, shared descriptors, BO route/cards/Storybook, and isolated widget companion API/presentation. Fresh ZAQ mix q passes; affected suite 465 and existing BO LiveViews 117 pass. Widget tsc/Vite build and 17 Node unit tests pass; full Elixir 370/374, four inherited subprocess output-format assertions tracked ww-9pq; unchanged warnings-as-errors blockers ww-e4z. External Mattermost partial facts/server smoke, Drive HTTP/export acceptance, PR5 defects, widget release/pin, actual web execution, UX .17, consolidated E2E .18, technical review .9, post-review coverage/final precommit .10 remain open. No E2E approval or publication inferred. Sibling stack map updated with exact parent/recovery refs; factory/delivery infrastructure identical to PR5.",
       "timestamp": "2026-11-28T12:06:00Z"
+    },
+    {
+      "text": "PR6 findings .21-.25 source implementation finished in dependency order; .21-.24 focused validation passes, .25 final BO browser inspection passes 39 combinations. Aggregate mix q and 235 focused checks pass. Full precommit has 11 failures; existing E2E is incomplete (344 passed/161 failed/2 skipped/93 not run). Final UX approval/new feature E2E remain gated .17 -\u003e .18; .25/epic remain open. User stopped all further widget edits/builds; existing uncommitted widget work preserved, dependency pin unchanged. Per-issue results and limitations: tmp/pr6-validation.md. No commits/pushes or Lynx work.",
+      "timestamp": "2026-12-03T19:11:36Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3] PR6 authorized document attachments across Mattermost, email, BO and widget",
   "type": "epic",
-  "updated_at": "2026-12-01T17:56:32Z"
+  "updated_at": "2026-12-03T19:11:36Z"
 }
