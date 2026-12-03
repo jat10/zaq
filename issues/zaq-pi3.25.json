@@ -16,11 +16,15 @@
     {
       "text": "Reuse assessment: keep ChatMessage card/preview/download content, use existing Drawer/\u003c/\u003eDialogOverlay with an opt-in client-controlled closed state; preserve current server-controlled defaults. Widget reuses native dialog and DeliveredFile in owning web_widget-zaq-pi3 worktree (HEAD/pin 7766fa4); no deps edits. Three 30% tracks, 5% gaps; 1-3 inline, 4+ drawer; 120px rows capped at three visible rows with vertical scrolling. Narrow screens keep 3 columns with full-width drawer/compact cards; trigger Attached files (N). Responsive/wording choices await .17 UX approval; .18 remains blocked. No new module/Action/auth route/descriptor field. Publishing and dependency-pin update require later authorization.",
       "timestamp": "2026-12-03T17:50:46Z"
+    },
+    {
+      "text": "USER UX CORRECTIONS (2026-12-03): always show the first three files inline, then a More files button/icon opens the drawer containing the full set. Reuse the existing full-height ZAQ drawer; REMOVE the former three-visible-row/3x3 cap. Three columns and 30% card width remain. Normal drawer-body vertical scrolling handles overflow. Apply same behavior to widget. These explicit directions supersede the earlier issue row-cap and hidden-all-for-4+ specifications. New regression cases authored in this task are updated to the directed inline-first-three/full-height behavior; no pre-task test expectations are changed.",
+      "timestamp": "2026-12-03T18:04:10Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "[zaq-pi3.25] [PR6 finding 5] Use fixed-width attachment cards and a three-column drawer in BO and widget",
   "type": "task",
-  "updated_at": "2026-12-03T17:50:46Z"
+  "updated_at": "2026-12-03T18:04:10Z"
 }
