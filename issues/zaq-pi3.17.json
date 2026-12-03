@@ -11,9 +11,15 @@
   "id": "zaq-pi3.17",
   "labels": [],
   "parent": "zaq-pi3",
+  "comments": [
+    {
+      "text": "Current UX review scope updated by user directives: first three files always inline; More files opens all files in existing full-height drawer. Three columns at 30%; NO three-row cap. Reuse ingestion Table.Grid.grid_card shell and shared IngestionFileGridView.file_summary; icon next to filename, concise type/size details, fixed download icon sizing. Include screenshot user case 24 files, desktop/narrow BO/widget, drawer keyboard/focus/close, preview/download and reload. Layout directions are not approval of the completed implementation; keep gate open.",
+      "timestamp": "2026-12-03T18:13:42Z"
+    }
+  ],
   "priority": 2,
   "status": "open",
   "title": "[zaq-pi3.17] Obtain human approval of BO and widget attachment UX",
   "type": "task",
-  "updated_at": "2026-12-03T17:14:25Z"
+  "updated_at": "2026-12-03T18:13:42Z"
 }
