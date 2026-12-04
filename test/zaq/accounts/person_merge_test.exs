@@ -1,5 +1,6 @@
 defmodule Zaq.Accounts.PersonMergeTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
   import Zaq.CommunicationFixtures
 
@@ -1256,13 +1257,15 @@ defmodule Zaq.Accounts.PersonMergeTest do
 
   defp history_config do
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "Merge history #{System.unique_integer([:positive])}",
-      provider: "mattermost",
-      kind: "retrieval",
-      url: "https://example.invalid",
-      token: "fixture-token"
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "Merge history #{System.unique_integer([:positive])}",
+        provider: "mattermost",
+        kind: "retrieval",
+        url: "https://example.invalid",
+        token: "fixture-token"
+      })
+    )
     |> Repo.insert!()
   end
 

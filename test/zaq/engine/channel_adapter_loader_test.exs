@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.ChannelAdapterLoaderTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Engine.ChannelAdapterLoader
   alias Zaq.Engine.ChannelConfig
@@ -167,7 +168,7 @@ defmodule Zaq.Engine.ChannelAdapterLoaderTest do
     }
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(Map.merge(defaults, attrs))
+    |> ChannelConfig.changeset(with_mattermost_file_limit(Map.merge(defaults, attrs)))
     |> Repo.insert!()
   end
 end

@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.HistoryIngressTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use Oban.Testing, repo: Zaq.Repo
   use ExUnitProperties
 
@@ -195,7 +196,9 @@ defmodule Zaq.Engine.HistoryIngressTest do
     smtp = Repo.get_by!(ChannelConfig, name: "History SMTP")
 
     smtp
-    |> ChannelConfig.changeset(%{settings: %{"from_email" => "bot@example.com"}})
+    |> ChannelConfig.changeset(%{
+      settings: Map.put(smtp.settings, "from_email", "bot@example.com")
+    })
     |> Repo.update!()
 
     config =
@@ -234,7 +237,13 @@ defmodule Zaq.Engine.HistoryIngressTest do
       kind: "retrieval",
       url: "https://example.invalid",
       token: "fixture-token",
-      settings: %{"from_email" => "other@example.com"}
+      settings: %{
+        "from_email" => "other@example.com",
+        "file_delivery" => %{
+          "max_attachments_per_message" => 10,
+          "max_encoded_message_bytes" => 25_000_000
+        }
+      }
     })
     |> Repo.insert!()
 
@@ -447,7 +456,9 @@ defmodule Zaq.Engine.HistoryIngressTest do
     smtp = Repo.get_by!(ChannelConfig, name: "History SMTP")
 
     smtp
-    |> ChannelConfig.changeset(%{settings: %{"from_email" => "julien@eweev.com"}})
+    |> ChannelConfig.changeset(%{
+      settings: Map.put(smtp.settings, "from_email", "julien@eweev.com")
+    })
     |> Repo.update!()
 
     config =
@@ -496,7 +507,9 @@ defmodule Zaq.Engine.HistoryIngressTest do
     smtp = Repo.get_by!(ChannelConfig, name: "History SMTP")
 
     smtp
-    |> ChannelConfig.changeset(%{settings: %{"from_email" => "bot@example.com"}})
+    |> ChannelConfig.changeset(%{
+      settings: Map.put(smtp.settings, "from_email", "bot@example.com")
+    })
     |> Repo.update!()
 
     config =
@@ -592,6 +605,12 @@ defmodule Zaq.Engine.HistoryIngressTest do
         name: "History SMTP",
         provider: "email:smtp",
         kind: "retrieval",
+        settings: %{
+          "file_delivery" => %{
+            "max_attachments_per_message" => 10,
+            "max_encoded_message_bytes" => 25_000_000
+          }
+        },
         url: "https://example.invalid",
         token: "test-token"
       })
@@ -599,18 +618,20 @@ defmodule Zaq.Engine.HistoryIngressTest do
     end
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "History ingress #{System.unique_integer([:positive])}",
-      provider: provider,
-      kind: "retrieval",
-      url: "https://example.invalid",
-      token: "test-token",
-      settings:
-        if(provider == "email:imap",
-          do: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}},
-          else: %{}
-        )
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "History ingress #{System.unique_integer([:positive])}",
+        provider: provider,
+        kind: "retrieval",
+        url: "https://example.invalid",
+        token: "test-token",
+        settings:
+          if(provider == "email:imap",
+            do: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}},
+            else: %{}
+          )
+      })
+    )
     |> Repo.insert!()
   end
 

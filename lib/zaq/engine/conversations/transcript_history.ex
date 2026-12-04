@@ -22,8 +22,10 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
     TranscriptMessage
   }
 
+  alias Zaq.Engine.Conversations.MessageDelivery
+
   alias Zaq.Engine.History.{Facts, Strategy}
-  alias Zaq.Engine.Messages.SourceIdentity
+  alias Zaq.Engine.Messages.{ConversationIdentity, SourceIdentity}
   alias Zaq.Permissions
   alias Zaq.Permissions.ChannelHistoryResource
   alias Zaq.Repo
@@ -384,19 +386,7 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
     input = Repo.get(Message, input_id)
 
     if match?(%Message{}, input) and matching_execution_pair?(input, response) do
-      ids =
-        Repo.all(
-          from p in TranscriptMessage,
-            join: t in Transcript,
-            on: t.id == p.transcript_id,
-            where:
-              p.message_id == ^input_id and t.strategy in ["direct", "shared"] and
-                t.provider == ^delivery.provider and
-                t.channel_config_id == ^delivery.channel_config_id and
-                t.external_channel_id == ^delivery.channel_id,
-            order_by: t.id,
-            select: t.id
-        )
+      ids = execution_response_targets(input_id, delivery)
 
       with false <- ids == [],
            {:ok, response} <- bind_response_source(response, delivery) do
@@ -408,6 +398,116 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
     else
       {:error, :invalid_execution_response}
     end
+  end
+
+  @doc "Prepares a continuation in its confirmed thread within the verified execution scope."
+  def prepare_execution_part(input_id, %Message{} = answer, delivery, existing) do
+    input = Repo.get(Message, input_id)
+
+    with true <- match?(%Message{}, input) and matching_execution_pair?(input, answer),
+         [_ | _] = origins <- execution_response_transcripts(input_id, delivery),
+         {:ok, ids} <- execution_part_targets(origins, delivery[:thread_id]),
+         {:ok, message} <- insert_execution_part(delivery, existing) do
+      {:ok, %{message_id: message.id, transcript_ids: ids, message: message}}
+    else
+      false -> {:error, :invalid_execution_response}
+      [] -> {:error, :unavailable_history_input}
+      {:error, _} = error -> error
+    end
+  end
+
+  def prepare_execution_part(_, _, _, _), do: {:error, :invalid_execution_response}
+
+  defp insert_execution_part(delivery, nil) do
+    attrs = %{
+      role: "assistant",
+      content: delivery.content,
+      attachments: delivery_attachments(delivery),
+      source_provider: delivery.provider,
+      source_account_key:
+        SourceIdentity.account_key(
+          delivery.provider,
+          delivery.channel_config_id,
+          delivery[:source_scope]
+        ),
+      external_message_id: delivery.message_id
+    }
+
+    %Message{} |> Message.canonical_changeset(attrs) |> Repo.insert()
+  end
+
+  defp insert_execution_part(_, _), do: {:error, :conflicting_delivery_confirmation}
+
+  defp execution_response_targets(input_id, delivery) do
+    input_id
+    |> execution_response_transcripts(delivery)
+    |> Enum.map(& &1.id)
+  end
+
+  defp execution_response_transcripts(input_id, delivery) do
+    Repo.all(
+      from p in TranscriptMessage,
+        join: t in Transcript,
+        on: t.id == p.transcript_id,
+        where:
+          p.message_id == ^input_id and t.strategy in ["direct", "shared"] and
+            t.provider == ^delivery.provider and
+            t.channel_config_id == ^delivery.channel_config_id and
+            t.external_channel_id == ^delivery.channel_id,
+        order_by: t.id,
+        select: t
+    )
+  end
+
+  defp execution_part_targets(origins, nil), do: {:ok, Enum.map(origins, & &1.id)}
+
+  defp execution_part_targets(origins, thread_id)
+       when is_binary(thread_id) and byte_size(thread_id) in 1..255 do
+    case ConversationIdentity.normalize(thread_id) do
+      nil -> {:error, :invalid_history_scope}
+      thread_id -> execution_thread_targets(origins, thread_id)
+    end
+  end
+
+  defp execution_part_targets(_origins, _thread_id), do: {:error, :invalid_history_scope}
+
+  defp execution_thread_targets(origins, thread_id) do
+    Enum.reduce_while(origins, {:ok, []}, fn origin, {:ok, ids} ->
+      case execution_thread_target(origin, thread_id) do
+        {:ok, id} -> {:cont, {:ok, Enum.uniq([id | ids])}}
+        {:error, _} = error -> {:halt, error}
+      end
+    end)
+  end
+
+  defp execution_thread_target(origin, thread_id) do
+    with :ok <- valid_scope?(origin, %{}, :read),
+         %Transcript{} = parent <-
+           if(is_nil(origin.parent_id), do: origin, else: Repo.get(Transcript, origin.parent_id)),
+         :ok <- valid_scope?(parent, %{}, :read),
+         # Confirmed assistant parts reuse a validated scope and its grants;
+         # they do not assert an incoming Person or seed membership.
+         facts = %Facts{
+           provider: parent.provider,
+           channel_config_id: parent.channel_config_id,
+           channel_id: parent.external_channel_id,
+           parent: parent
+         },
+         target = Strategy.grant_target(facts, parent.strategy, thread_id),
+         {:ok, thread, _created?} <- ensure_transcript(target),
+         :ok <- valid_scope?(thread, %{}, :read) do
+      {:ok, thread.id}
+    else
+      {:error, _} = error -> error
+      _ -> {:error, :invalid_history_scope}
+    end
+  end
+
+  defp delivery_attachments(delivery) do
+    delivery
+    |> Map.get(:attachments, [])
+    |> Enum.take(128)
+    |> Enum.map(&(sanitize_descriptor(&1) |> Map.delete("attributes")))
   end
 
   # Runs inside HistoryIngress's locked confirmation transaction. Bind the
@@ -423,6 +523,11 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
           SourceIdentity.account_key(delivery.provider, delivery.channel_config_id, scope),
         external_message_id: id
       }
+
+      attrs =
+        if Map.has_key?(delivery, :delivery_part),
+          do: Map.put(attrs, :attachments, delivery_attachments(delivery)),
+          else: attrs
 
       case response |> Message.canonical_changeset(attrs) |> Repo.update() do
         {:ok, response} -> {:ok, response}
@@ -778,7 +883,11 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
   defp present_messages(messages) do
     messages
     |> MessageAuthor.project()
-    |> Enum.map(&(&1 |> Map.drop([:history_context, :metadata]) |> sanitize_attachments()))
+    |> Enum.map(fn message ->
+      delivery = MessageDelivery.presentation(message)
+      message = if delivery.parts != [], do: Map.put(message, :delivery, delivery), else: message
+      message |> Map.drop([:history_context, :metadata]) |> sanitize_attachments()
+    end)
   end
 
   defp message_projection(id) do
@@ -800,7 +909,14 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
             "jsonb_build_object('author_person_id', ?->'author_person_id')",
             message.history_context
           ),
-        metadata: fragment("jsonb_build_object('agent', ?->'agent')", message.metadata),
+        metadata:
+          fragment(
+            "jsonb_build_object('agent', ?->'agent', 'delivery_parts', ?->'delivery_parts', 'delivery_confirmation', ?->'delivery_confirmation', 'delivery_observation', ?->'delivery_observation')",
+            message.metadata,
+            message.metadata,
+            message.metadata,
+            message.metadata
+          ),
         attachments: message.attachments
       }
   end

@@ -1,5 +1,6 @@
 defmodule Zaq.Agent.Tools.Resources.QueryResourcesTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Jido.Action.Runtime
   alias Jido.Action.Schema
@@ -993,7 +994,11 @@ defmodule Zaq.Agent.Tools.Resources.QueryResourcesTest do
         attrs
       )
 
-    {:ok, config} = %ChannelConfig{} |> ChannelConfig.changeset(params) |> Repo.insert()
+    {:ok, config} =
+      %ChannelConfig{}
+      |> ChannelConfig.changeset(with_mattermost_file_limit(params))
+      |> Repo.insert()
+
     config
   end
 

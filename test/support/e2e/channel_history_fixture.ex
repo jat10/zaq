@@ -1,5 +1,6 @@
 defmodule Zaq.E2E.ChannelHistoryFixture do
   @moduledoc false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Accounts
   alias Zaq.Accounts.People
@@ -40,14 +41,16 @@ defmodule Zaq.E2E.ChannelHistoryFixture do
   defp config! do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "E2E Mattermost History",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.invalid",
-        token: "e2e-history-token",
-        enabled: true
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "E2E Mattermost History",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.invalid",
+          token: "e2e-history-token",
+          enabled: true
+        })
+      )
       |> Repo.insert!()
 
     %RetrievalChannel{}

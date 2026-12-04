@@ -1,5 +1,6 @@
 defmodule Zaq.Channels.JidoChatDeliveryTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   import ExUnit.CaptureLog
@@ -62,7 +63,41 @@ defmodule Zaq.Channels.JidoChatDeliveryTest do
              JidoChatBridge.send_reply(outgoing, connection)
 
     assert_received {:openai_request, "PUT", "/api/v4/posts/status-post", "", body}
-    assert Jason.decode!(body) == %{"id" => "status-post", "message" => "Updated answer"}
+
+    assert Jason.decode!(body) == %{
+             "channel_id" => "private-room",
+             "id" => "status-post",
+             "message" => "Updated answer"
+           }
+
+    refute_received {:openai_request, "POST", _, _, _}
+  end
+
+  test "status edit rejects a confirmation for a different post" do
+    Code.ensure_loaded!(Adapter)
+
+    {server, endpoint} =
+      OpenAIStub.server(fn _conn, _body -> {200, %{"id" => "different-post"}} end, self())
+
+    start_supervised!(server)
+    connection = %{url: String.trim_trailing(endpoint, "/v1"), token: "synthetic-token"}
+
+    outgoing = %Outgoing{
+      provider: "mattermost",
+      channel_id: "private-room",
+      body: "Updated answer",
+      metadata: %{message_id: "status-post"}
+    }
+
+    assert {:error, :unconfirmed_delivery} = JidoChatBridge.send_reply(outgoing, connection)
+    assert_received {:openai_request, "PUT", "/api/v4/posts/status-post", "", body}
+
+    assert Jason.decode!(body) == %{
+             "channel_id" => "private-room",
+             "id" => "status-post",
+             "message" => "Updated answer"
+           }
+
     refute_received {:openai_request, "POST", _, _, _}
   end
 
@@ -196,12 +231,15 @@ defmodule Zaq.Channels.JidoChatDeliveryTest do
   end
 
   defp http_server(status \\ 201) do
+    Code.ensure_loaded!(Adapter)
+
     {child, endpoint} =
       OpenAIStub.server(
         fn conn, body ->
           assert Plug.Conn.get_req_header(conn, "authorization") == ["Bearer synthetic-token"]
           payload = Jason.decode!(body)
-          {status, Map.merge(payload, %{"id" => "sent-post", "create_at" => 0})}
+          post_id = if conn.method == "PUT", do: Map.fetch!(payload, "id"), else: "sent-post"
+          {status, Map.merge(payload, %{"id" => post_id, "create_at" => 0})}
         end,
         self()
       )
@@ -212,13 +250,17 @@ defmodule Zaq.Channels.JidoChatDeliveryTest do
 
   defp authentication_person(connection) do
     {:ok, config} =
-      ChannelConfig.upsert_by_provider("mattermost", %{
-        name: "Synthetic delivery",
-        kind: "retrieval",
-        enabled: true,
-        url: connection.url,
-        token: connection.token
-      })
+      ChannelConfig.upsert_by_provider(
+        "mattermost",
+        with_mattermost_file_limit(%{
+          name: "Synthetic delivery",
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: connection.url,
+          token: connection.token
+        })
+      )
 
     {:ok, person} =
       People.create_person(%{full_name: "Delivery", email: "delivery@example.test"})

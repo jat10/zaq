@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.LiveUpdateSettingsTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.AccountsFixtures
   alias Zaq.ConnectorConfig.LiveUpdates
@@ -171,15 +172,17 @@ defmodule Zaq.Engine.LiveUpdateSettingsTest do
   } do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Grouped connector",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.test",
-        token: "synthetic-test-token",
-        enabled: false,
-        settings: %{"unrelated" => "retained"}
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Grouped connector",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.test",
+          token: "synthetic-test-token",
+          enabled: false,
+          settings: %{"unrelated" => "retained"}
+        })
+      )
       |> Repo.insert!()
 
     {:ok, descriptor} = ConnectorLifecycle.context(config.id, config.provider, config.kind)
@@ -307,14 +310,16 @@ defmodule Zaq.Engine.LiveUpdateSettingsTest do
   test "policy-only saves preserve encrypted connector tokens byte for byte", %{actor: actor} do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Credential preservation",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.test",
-        token: "synthetic-test-credential",
-        enabled: false
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Credential preservation",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.test",
+          token: "synthetic-test-credential",
+          enabled: false
+        })
+      )
       |> Repo.insert!()
 
     before = Repo.query!("SELECT token FROM channel_configs WHERE id = $1", [config.id]).rows

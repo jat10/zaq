@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.ChannelHistoryProjectionTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Accounts.People
   alias Zaq.Engine.{ChannelConfig, ChannelHistoryProjection}
@@ -11,13 +12,15 @@ defmodule Zaq.Engine.ChannelHistoryProjectionTest do
   setup do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Projection #{System.unique_integer([:positive])}",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.invalid",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Projection #{System.unique_integer([:positive])}",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.invalid",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     %{config: config}

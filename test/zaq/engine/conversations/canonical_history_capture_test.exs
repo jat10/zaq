@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.Conversations.CanonicalHistoryCaptureTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
   use Oban.Testing, repo: Zaq.Repo
 
@@ -27,6 +28,12 @@ defmodule Zaq.Engine.Conversations.CanonicalHistoryCaptureTest do
       %ChannelConfig{}
       |> ChannelConfig.changeset(%{
         name: "SMTP for history capture",
+        settings: %{
+          "file_delivery" => %{
+            "max_attachments_per_message" => 10,
+            "max_encoded_message_bytes" => 25_000_000
+          }
+        },
         provider: "email:smtp",
         kind: "retrieval",
         url: "https://example.invalid",
@@ -36,18 +43,20 @@ defmodule Zaq.Engine.Conversations.CanonicalHistoryCaptureTest do
     end
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "History capture #{System.unique_integer([:positive])}",
-      provider: provider,
-      kind: "retrieval",
-      url: "https://example.invalid",
-      token: "fixture-token",
-      settings:
-        if(provider == "email:imap",
-          do: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}},
-          else: %{}
-        )
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "History capture #{System.unique_integer([:positive])}",
+        provider: provider,
+        kind: "retrieval",
+        url: "https://example.invalid",
+        token: "fixture-token",
+        settings:
+          if(provider == "email:imap",
+            do: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}},
+            else: %{}
+          )
+      })
+    )
     |> Repo.insert!()
   end
 

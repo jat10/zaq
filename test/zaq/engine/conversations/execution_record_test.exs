@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.Conversations.ExecutionRecordTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   alias Zaq.Accounts.People
@@ -194,13 +195,15 @@ defmodule Zaq.Engine.Conversations.ExecutionRecordTest do
 
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Execution channel",
-        provider: "mattermost",
-        kind: "retrieval",
-        url: "https://example.invalid",
-        token: "fixture-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Execution channel",
+          provider: "mattermost",
+          kind: "retrieval",
+          url: "https://example.invalid",
+          token: "fixture-token"
+        })
+      )
       |> Repo.insert!()
 
     {type, resource_id} = ChannelHistoryResource.for("mattermost", config.id, "room-1")

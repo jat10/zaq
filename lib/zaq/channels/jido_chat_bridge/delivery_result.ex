@@ -16,12 +16,19 @@ defmodule Zaq.Channels.JidoChatBridge.DeliveryResult do
   @doc "Projects adapter-specific rejection evidence without retaining its response body."
   def delivery_observation(Jido.Chat.Mattermost.Adapter, {:error, {code, _body}})
       when code in 100..599 do
+    http_observation(code)
+  end
+
+  def delivery_observation(_adapter, {:error, {:http_error, code}}) when code in 100..599,
+    do: http_observation(code)
+
+  def delivery_observation(_adapter, _response), do: nil
+
+  defp http_observation(code) do
     if code in [400, 401, 403, 404, 405, 413, 415, 422, 429],
       do: %{outcome: :failed, reason: :rejected, provider_code: code},
       else: %{outcome: :unconfirmed, reason: :unknown, provider_code: code}
   end
-
-  def delivery_observation(_adapter, _response), do: nil
 
   @doc "Normalizes an edit result without exposing provider error interpretation to consumers."
   def normalize_edit(adapter, result)

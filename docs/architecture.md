@@ -191,6 +191,12 @@ Role mapping:
 | `channels`  | `Zaq.Channels.Supervisor`  | Communication/data-source bridges, provider calls, transport normalization and webhook handling                    |
 | `bo`        | `ZaqWeb.Endpoint`          | Back Office LiveView UI, API controllers                                                                           |
 
+Channels resolves outgoing connections in `Delivery.Connection` and plans file
+attempts in `Delivery.Dispatch`. The selected communication bridge accepts the
+separate plan through `execute_delivery/4` and delegates to the shared executor.
+Engine retains delivery evidence and history ownership; bridge entry does not
+persist or report results. See [Channels execution contracts](services/channels.md#execution-outcome-contracts).
+
 ---
 
 ## Engine Subsystems

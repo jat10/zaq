@@ -217,7 +217,7 @@ defmodule Zaq.Engine.Conversations.MessageDeliveryTest do
           assert recording_event.request.receipt.message_id == "post-accepted"
 
         _ ->
-          assert result == {:error, {403, response_body}}
+          assert result == {:error, {:http_error, 403}}
           refute stored.metadata["delivery_observation"]
           refute inspect(stored.metadata) =~ "private provider response"
       end
@@ -370,7 +370,7 @@ defmodule Zaq.Engine.Conversations.MessageDeliveryTest do
       Event.new(outgoing, :channels, opts: [action: :deliver_outgoing])
       |> then(&ChannelsApi.handle_event(&1, :deliver_outgoing, nil))
 
-    assert {:error, {403, _}} = result.response
+    assert {:error, {:http_error, 403}} = result.response
     stored = Repo.get!(Message, ctx.answer.id)
     assert stored.content == ctx.answer.content
     assert stored.metadata["delivery_observation"]["outcome"] == "failed"

@@ -1,5 +1,6 @@
 defmodule Zaq.AgentTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   import Zaq.SystemConfigFixtures
@@ -614,14 +615,18 @@ defmodule Zaq.AgentTest do
       })
 
     {:ok, mattermost_config} =
-      ChannelConfig.upsert_by_provider("mattermost", %{
-        name: "MM",
-        kind: "retrieval",
-        url: "https://mattermost.example.com",
-        token: "tok",
-        enabled: true,
-        settings: %{}
-      })
+      ChannelConfig.upsert_by_provider(
+        "mattermost",
+        with_mattermost_file_limit(%{
+          provider: "mattermost",
+          name: "MM",
+          kind: "retrieval",
+          url: "https://mattermost.example.com",
+          token: "tok",
+          enabled: true,
+          settings: %{}
+        })
+      )
 
     {:ok, _provider_rule} =
       IncomingMessageRouting.upsert_rule(%{channel_config_id: mattermost_config.id}, %{
@@ -653,7 +658,15 @@ defmodule Zaq.AgentTest do
         name: "SMTP",
         kind: "retrieval",
         enabled: true,
-        settings: %{"relay" => "", "port" => "587", "transport_mode" => "starttls"}
+        settings: %{
+          "relay" => "",
+          "port" => "587",
+          "transport_mode" => "starttls",
+          "file_delivery" => %{
+            "max_attachments_per_message" => 10,
+            "max_encoded_message_bytes" => 25_000_000
+          }
+        }
       })
 
     {:ok, imap_config} =

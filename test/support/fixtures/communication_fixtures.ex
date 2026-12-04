@@ -14,15 +14,17 @@ defmodule Zaq.CommunicationFixtures do
       end
 
     Repo.get_by(ChannelConfig, provider: provider, kind: "retrieval") ||
-      Repo.insert!(%ChannelConfig{
-        name: "#{platform} fixture",
-        provider: provider,
-        kind: "retrieval",
-        url: "https://#{platform}.example.com",
-        token: "",
-        enabled: true,
-        settings: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}}
-      })
+      Repo.insert!(
+        Zaq.ChannelDeliveryFixtures.with_mattermost_file_limit(%ChannelConfig{
+          name: "#{platform} fixture",
+          provider: provider,
+          kind: "retrieval",
+          url: "https://#{platform}.example.com",
+          token: "",
+          enabled: true,
+          settings: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}}
+        })
+      )
   end
 
   def scoped_channel_attrs(attrs) do

@@ -1,5 +1,6 @@
 defmodule ZaqWeb.Live.BO.System.PeopleLiveTest do
   use ZaqWeb.ConnCase, async: true, group: :people_permission_grants
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Ecto.Query
   import Phoenix.LiveViewTest
@@ -921,7 +922,14 @@ defmodule ZaqWeb.Live.BO.System.PeopleLiveTest do
                name: "Email SMTP",
                kind: "retrieval",
                enabled: true,
-               settings: %{"relay" => "smtp.example.com", "port" => "587"}
+               settings: %{
+                 "relay" => "smtp.example.com",
+                 "port" => "587",
+                 "file_delivery" => %{
+                   "max_attachments_per_message" => 10,
+                   "max_encoded_message_bytes" => 25_000_000
+                 }
+               }
              })
 
     assert {:ok, imap} =
@@ -1910,7 +1918,7 @@ defmodule ZaqWeb.Live.BO.System.PeopleLiveTest do
       |> Map.merge(attrs)
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(params)
+    |> ChannelConfig.changeset(with_mattermost_file_limit(params))
     |> Repo.insert!()
   end
 
