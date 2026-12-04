@@ -113,6 +113,7 @@ defmodule Zaq.Channels.Delivery.Executor do
          concurrency: concurrency,
          supervisor: supervisor,
          attempt_id: attempt_id,
+         delivery_opts: Keyword.take(opts, [:actor, :delivery_node_router]),
          started_at:
            Keyword.get_lazy(opts, :attempt_started_at, fn ->
              DateTime.to_iso8601(DateTime.utc_now())
@@ -488,7 +489,10 @@ defmodule Zaq.Channels.Delivery.Executor do
   end
 
   defp invoke(job, state) do
-    response = state.bridge.execute_delivery_step(job.step, job.inputs, state.connection)
+    inputs =
+      Map.merge(job.inputs, %{attempt_id: state.attempt_id, delivery_opts: state.delivery_opts})
+
+    response = state.bridge.execute_delivery_step(job.step, inputs, state.connection)
     normalize_response(job, response)
   rescue
     exception ->

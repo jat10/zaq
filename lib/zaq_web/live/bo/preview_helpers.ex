@@ -17,7 +17,19 @@ defmodule ZaqWeb.Live.BO.PreviewHelpers do
 
   @spec open_preview(Phoenix.LiveView.Socket.t(), String.t() | Record.t(), atom() | nil) ::
           Phoenix.LiveView.Socket.t()
-  def open_preview(socket, preview_ref, modal_assign \\ nil) do
+  def open_preview(socket, preview_ref, modal_assign \\ nil)
+
+  def open_preview(socket, %{filename: _, content_type: _} = content, modal_assign) do
+    case FilePreviewData.from_content(content, content[:raw_url]) do
+      {:ok, preview} ->
+        socket |> Phoenix.Component.assign(:preview, preview) |> maybe_set_modal(modal_assign)
+
+      {:error, _} ->
+        Phoenix.LiveView.put_flash(socket, :error, @not_previewable_message)
+    end
+  end
+
+  def open_preview(socket, preview_ref, modal_assign) do
     if previewable_path?(preview_ref) do
       case FilePreviewData.load(preview_ref, socket.assigns.current_user) do
         {:ok, preview} ->

@@ -128,6 +128,9 @@ defmodule ZaqWeb.Live.BO.Communication.WebWidgetLive do
         ["widget", field] when field in @policy_fields ->
           MapSet.put(socket.assigns.changed_settings, field)
 
+        ["widget", "file_delivery", "send_on_file_failure"] ->
+          MapSet.put(socket.assigns.changed_settings, "send_on_file_failure")
+
         _ ->
           socket.assigns.changed_settings
       end
@@ -365,6 +368,24 @@ defmodule ZaqWeb.Live.BO.Communication.WebWidgetLive do
          do: Map.delete(acc, field),
          else: acc
     end)
+    |> preserve_legacy_file_policy(socket)
+  end
+
+  defp preserve_legacy_file_policy(params, socket) do
+    stored = socket.assigns.selected.file_delivery
+    submitted = Map.get(params, "file_delivery")
+
+    if is_map(submitted) and not Map.has_key?(stored, "send_on_file_failure") and
+         not MapSet.member?(socket.assigns.changed_settings, "send_on_file_failure") and
+         submitted["send_on_file_failure"] in [true, "true"] do
+      retained = Map.delete(submitted, "send_on_file_failure")
+
+      if stored == %{} and FileSettings.normalize_form(retained) == {:ok, %{}},
+        do: Map.delete(params, "file_delivery"),
+        else: Map.put(params, "file_delivery", retained)
+    else
+      params
+    end
   end
 
   defp refresh_health(socket, snapshot \\ nil) do

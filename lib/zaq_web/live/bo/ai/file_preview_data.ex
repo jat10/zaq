@@ -63,6 +63,58 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewData do
   @spec load(String.t() | Record.t(), map()) :: {:ok, map()} | {:error, :unauthorized}
   def load(input, current_user), do: load(input, current_user, [])
 
+  @doc """
+  Classifies acquired representation MIME for BO image/PDF rendering via a raw URL.
+  This presentation decision does not authorize HTTP inline content. Channels
+  independently decides acquisition; the HTTP consumer checks actual acquired MIME.
+  """
+  @spec media_preview?(term()) :: boolean()
+  def media_preview?(mime),
+    do: mime in ["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"]
+
+  @doc "Formats already authorized attachment content for the shared preview, without acquiring or authorizing a source."
+  def from_content(%{filename: name, content_type: mime} = file, raw_url)
+      when is_binary(name) and is_binary(mime) do
+    content = Map.get(file, :content)
+    inline? = media_preview?(mime)
+
+    ext = representation_extension(mime, name)
+
+    if valid_preview_content?(content, ext, inline?) do
+      record = %Record{
+        id: name,
+        kind: :file,
+        name: name,
+        mime_type: mime,
+        content: content || <<>>,
+        size: Map.get(file, :size) || content_size(content)
+      }
+
+      {:ok, build_preview(record, record, raw_url, ext)}
+    else
+      {:error, :preview_unavailable}
+    end
+  end
+
+  def from_content(_, _), do: {:error, :preview_unavailable}
+
+  defp valid_preview_content?(content, ext, _) when ext in [".txt", ".md"],
+    do: is_binary(content) and String.valid?(content)
+
+  defp valid_preview_content?(content, _ext, inline?),
+    do: is_binary(content) or (is_nil(content) and inline?)
+
+  defp content_size(content) when is_binary(content), do: byte_size(content)
+  defp content_size(_), do: nil
+
+  defp representation_extension("application/pdf", _name), do: ".pdf"
+  defp representation_extension("text/markdown", _name), do: ".md"
+
+  defp representation_extension("image/" <> type, _name) when type in ~w(png jpeg gif webp),
+    do: "." <> type
+
+  defp representation_extension(_mime, name), do: Path.extname(name) |> String.downcase()
+
   @spec load(String.t() | Record.t(), map(), keyword()) :: {:ok, map()} | {:error, :unauthorized}
   def load(%Record{} = record, current_user, opts) do
     relative_path = record_source(record)
@@ -168,9 +220,11 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewData do
   end
 
   defp preview_from_record(%Record{} = materialized, %Record{} = original, current_user) do
+    build_preview(materialized, original, raw_url(original, current_user), ext(original))
+  end
+
+  defp build_preview(materialized, original, raw_url, ext) do
     name = filename(original)
-    ext = ext(original)
-    raw_url = raw_url(original, current_user)
     {kind, content, rendered_html} = load_content_from_record(materialized, ext, name)
 
     %{

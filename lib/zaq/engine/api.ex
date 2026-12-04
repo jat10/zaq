@@ -160,6 +160,15 @@ defmodule Zaq.Engine.Api do
     %{event | response: response}
   end
 
+  def handle_event(%Event{} = event, :read_delivered_attachment, _context) do
+    response =
+      if Keyword.get(event.opts, :confidential) == true,
+        do: delivered_attachment(event.request, event.actor),
+        else: {:error, :confidential_event_required}
+
+    %{event | response: response}
+  end
+
   def handle_event(%Event{} = event, :channel_conversations, _context) do
     response =
       case event.request do
@@ -168,6 +177,18 @@ defmodule Zaq.Engine.Api do
       end
 
     %{event | response: response, next_hop: nil}
+  end
+
+  def handle_event(%Event{} = event, :bo_session_status, _context) do
+    response =
+      with true <- event.opts[:confidential] == true,
+           {:ok, user} <- BOActor.current_user(event.actor) do
+        {:ok, %{bo_session_nonce: user.bo_session_nonce}}
+      else
+        _ -> {:error, :unauthorized}
+      end
+
+    %{event | response: response}
   end
 
   def handle_event(%Event{} = event, :people_conversations, _context) do
@@ -232,11 +253,30 @@ defmodule Zaq.Engine.Api do
   end
 
   def handle_event(
+        %Event{request: %{reference: reference, outgoing: outgoing}} = event,
+        :prepare_delivery_references,
+        _context
+      ) do
+    response =
+      if event.opts[:confidential] == true,
+        do: Delivery.prepare_references(outgoing, reference, actor: event.actor),
+        else: {:error, :confidential_event_required}
+
+    %{event | response: response, next_hop: nil}
+  end
+
+  def handle_event(
         %Event{request: %{receipt: receipt, outgoing: outgoing}} = event,
         :record_delivery_confirmation,
         _context
       ) do
-    %{event | response: Delivery.capture({:ok, receipt}, outgoing, event.opts)}
+    response =
+      if receipt[:attachment_delivery] == :source_references and event.opts[:confidential] != true,
+        do: {:error, :confidential_event_required},
+        else:
+          Delivery.capture({:ok, receipt}, outgoing, Keyword.put(event.opts, :actor, event.actor))
+
+    %{event | response: response}
   end
 
   def handle_event(%Event{request: observation} = event, :record_delivery_observation, _context) do
@@ -1262,6 +1302,49 @@ defmodule Zaq.Engine.Api do
   def handle_event(%Event{} = event, action, _context) do
     %{event | response: {:error, {:unsupported_action, action}}}
   end
+
+  defp delivered_attachment(
+         %{consumer: :widget, scope: %{provider: "web_widget"} = scope} = request,
+         _actor
+       ) do
+    with {:ok, person} <- IdentityResolver.resolve_channel_sender(scope),
+         {:ok, descriptor} <-
+           Conversations.get_channel_attachment(
+             person,
+             scope,
+             request[:conversation_id],
+             request[:message_id],
+             request[:attachment_index]
+           ) do
+      {:ok,
+       %{
+         descriptor: descriptor,
+         source_context: %{actor: %{person: %{id: person.id}}, skip_permissions: false}
+       }}
+    end
+  end
+
+  defp delivered_attachment(%{consumer: :bo} = request, actor) do
+    with {:ok, user} <- BOActor.current_user(actor),
+         {:ok, descriptor} <-
+           Conversations.get_display_attachment(
+             user,
+             request[:conversation_id],
+             request[:message_id],
+             request[:attachment_index]
+           ) do
+      {:ok,
+       %{
+         descriptor: descriptor,
+         source_context: %{
+           actor: %{kind: :bo_user, subject: to_string(user.id), user_id: user.id},
+           skip_permissions: true
+         }
+       }}
+    end
+  end
+
+  defp delivered_attachment(_request, _actor), do: {:error, :unauthorized}
 
   defp channel_conversation_request(%{operation: :initialize} = scope) do
     with {:ok, person} <- IdentityResolver.resolve_channel_sender(scope),

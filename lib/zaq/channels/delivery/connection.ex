@@ -30,7 +30,12 @@ defmodule Zaq.Channels.Delivery.Connection do
 
     case origin_connection(outgoing, lookup, :delivery) do
       {:ok, :virtual} ->
-        details = lookup.fetch_connection_details(outgoing.provider)
+        details =
+          Map.merge(
+            %{provider: outgoing.provider, kind: :retrieval},
+            lookup.fetch_connection_details(outgoing.provider)
+          )
+
         {:ok, delivery_details(details, outgoing, opts, planned?)}
 
       {:ok, origin} ->

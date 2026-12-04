@@ -16,11 +16,13 @@ defmodule Zaq.Engine.Conversations do
   alias Zaq.Engine.Conversations.{
     Conversation,
     ConversationShare,
+    DeliveryEvidence,
     ExecutionHistory,
     ExecutionLifecycle,
     ExecutionRecord,
     Message,
     MessageAuthor,
+    MessageDelivery,
     MessageRating,
     MessageTraceArtifact,
     TitleGenerator,
@@ -34,6 +36,7 @@ defmodule Zaq.Engine.Conversations do
   alias Zaq.Accounts.{People, Person, PersonChannel, User}
   alias Zaq.Agent.CitationNormalizer
   alias Zaq.Agent.StreamEvents
+  alias Zaq.Contracts.Record
   alias Zaq.Engine.ChannelConfig
   alias Zaq.Engine.ChannelHistoryUpdates
   alias Zaq.Engine.History.{CommunicationPolicy, Facts}
@@ -582,16 +585,7 @@ defmodule Zaq.Engine.Conversations do
   end
 
   defp restore_channel_history(person, scope, id, page) when is_list(page) do
-    with %Conversation{status: "active", external_thread_id: nil} = conversation <-
-           get_person_conversation(id, person.id, []),
-         :ok <- channel_conversation_scope(conversation, scope),
-         %Transcript{} = transcript <-
-           Repo.get_by(scope_nullable_field(Transcript, :external_thread_id, nil),
-             provider: conversation.channel_type,
-             channel_config_id: conversation.channel_config_id,
-             external_channel_id: conversation.external_channel_id,
-             strategy: "direct"
-           ),
+    with {:ok, conversation, transcript} <- channel_history_scope(person, scope, id),
          {:ok, messages} <-
            list_canonical_messages(
              person,
@@ -607,6 +601,133 @@ defmodule Zaq.Engine.Conversations do
   end
 
   defp restore_channel_history(_person, _scope, _id, _page), do: {:error, :invalid_cursor}
+
+  defp channel_history_scope(person, scope, id) do
+    with %Conversation{status: "active", external_thread_id: nil} = conversation <-
+           get_person_conversation(id, person.id, []),
+         :ok <- channel_conversation_scope(conversation, scope),
+         %Transcript{} = transcript <-
+           Repo.get_by(scope_nullable_field(Transcript, :external_thread_id, nil),
+             provider: conversation.channel_type,
+             channel_config_id: conversation.channel_config_id,
+             external_channel_id: conversation.external_channel_id,
+             strategy: "direct"
+           ) do
+      {:ok, conversation, transcript}
+    else
+      _ -> {:error, :conversation_not_found}
+    end
+  end
+
+  @doc "Reads one stored attachment after private connector scope and canonical history authorization."
+  def get_channel_attachment(person, scope, conversation_id, message_id, index) do
+    with :ok <- IdentityResolver.authorize_channel_sender(person, scope),
+         {:ok, _conversation, transcript} <- channel_history_scope(person, scope, conversation_id),
+         {:ok, message} <- TranscriptHistory.get_message(person, transcript.id, message_id) do
+      attachment_at(message.attachments, index)
+    end
+  end
+
+  @doc "Reads one stored attachment through the existing current BO conversation policy."
+  def get_display_attachment(user, conversation_id, message_id, index) do
+    with {:ok, conversation} <- resolve_display_conversation(conversation_id, user),
+         %Message{} = message <- get_conversation_message(conversation, message_id) do
+      attachment_at(message.attachments, index)
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc "Confirms source references on an exact completed BO answer through current conversation access."
+  def confirm_display_delivery(user, request) do
+    prepare_display_delivery(user, request)
+  end
+
+  @doc "Persists references for an authorized BO input/answer without asserting transport success."
+  @spec prepare_display_delivery(term(), map()) :: {:ok, Message.t()} | {:error, term()}
+  def prepare_display_delivery(user, request) do
+    with {:ok, conversation} <- resolve_display_conversation(request[:conversation_id], user),
+         "bo" <- conversation.channel_type,
+         {:ok, answer_id} <- Ecto.UUID.cast(request[:assistant_message_id]),
+         {:ok, input_id} <- Ecto.UUID.cast(request[:user_message_id]),
+         {:ok, part} <-
+           DeliveryEvidence.reference(request[:delivery_part]),
+         true <- part.primary?,
+         attachments when is_list(attachments) and length(attachments) in 1..128 <-
+           request[:attachments] do
+      Repo.transaction(fn ->
+        confirm_display_references(conversation.id, input_id, answer_id, attachments)
+      end)
+    else
+      _ -> {:error, :invalid_delivery_scope}
+    end
+  end
+
+  @doc """
+  Saves normalized delivery descriptors and optional source fields atomically.
+
+  Internal delivery owners must authorize and lock the exact message first and
+  enforce their replay policy within their transaction. This write neither
+  confirms transport nor places messages in transcripts. Absent attachments
+  preserve the stored list.
+  """
+  @spec persist_delivery_attachments(Message.t(), map()) ::
+          {:ok, Message.t()} | {:error, Ecto.Changeset.t()}
+  def persist_delivery_attachments(%Message{} = message, attrs) do
+    attrs =
+      Map.take(attrs, [:attachments, :source_provider, :source_account_key, :external_message_id])
+
+    attrs =
+      case Map.fetch(attrs, :attachments) do
+        {:ok, attachments} ->
+          Map.put(attrs, :attachments, Enum.map(attachments, &Record.attachment_metadata/1))
+
+        :error ->
+          attrs
+      end
+
+    message |> Message.canonical_changeset(attrs) |> Repo.update()
+  end
+
+  defp confirm_display_references(conversation_id, input_id, answer_id, attachments) do
+    answer =
+      MessageDelivery.answers_query()
+      |> where(
+        [answer: a, input: i, conversation: c],
+        a.id == ^answer_id and i.id == ^input_id and
+          c.id == ^conversation_id
+      )
+      |> select([answer: a], a)
+      |> lock([answer: a], fragment("FOR UPDATE OF ?", a))
+      |> Repo.one()
+
+    if is_nil(answer), do: Repo.rollback(:invalid_execution_response)
+    descriptors = Enum.map(attachments, &Record.attachment_metadata/1)
+
+    cond do
+      answer.attachments == descriptors ->
+        answer
+
+      answer.attachments != [] ->
+        Repo.rollback(:conflicting_delivery_confirmation)
+
+      true ->
+        case persist_delivery_attachments(answer, %{attachments: descriptors}) do
+          {:ok, saved} -> saved
+          {:error, changeset} -> Repo.rollback(changeset)
+        end
+    end
+  end
+
+  defp attachment_at(attachments, index)
+       when is_list(attachments) and is_integer(index) and index in 0..127 do
+    case Enum.at(attachments, index) do
+      %{} = descriptor -> {:ok, Zaq.Contracts.Record.attachment_metadata(descriptor)}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp attachment_at(_attachments, _index), do: {:error, :not_found}
 
   defp channel_conversation_scope(conversation, scope) do
     provider = conversation.channel_type

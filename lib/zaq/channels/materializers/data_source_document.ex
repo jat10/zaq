@@ -6,11 +6,62 @@ defmodule Zaq.Channels.Materializers.DataSourceDocument do
   @behaviour Zaq.Materialization.Handler
 
   alias Zaq.Channels.Events
+  alias Zaq.Contracts.Record
+  alias Zaq.Contracts.Record.Provenance
   alias Zaq.Events.TrustedContext
   alias Zaq.Helpers
 
   @type_key "data_source_document"
   @locator_fields ~w(config_id document_mime_type)
+
+  @doc "Builds durable source identity from verified metadata, without retaining a bearer handle."
+  def source_metadata(%Record{} = record) do
+    with {:ok, claims} <- Provenance.verify(record),
+         locator = %{
+           "provider" => claims["provider"],
+           "config_id" => claims["config_id"],
+           "file_id" => claims["provider_record_id"]
+         },
+         :ok <- validate_source(locator) do
+      {:ok, %{"version" => 1, "type" => @type_key, "locator" => locator}}
+    end
+  end
+
+  @doc "Annotates verified response Records with durable identity and removes unverified source hints."
+  def with_source_metadata(%Record{} = record) do
+    attributes = Map.delete(record.attributes || %{}, "materialization_source")
+
+    case source_metadata(record) do
+      {:ok, source} ->
+        %{record | attributes: Map.put(attributes, "materialization_source", source)}
+
+      _ ->
+        %{record | attributes: attributes}
+    end
+  end
+
+  @doc "Reads only the closed durable locator format from an already authorized stored descriptor."
+  def source_locator(%{
+        "attributes" => %{
+          "materialization_source" => %{"version" => 1, "type" => @type_key, "locator" => locator}
+        }
+      }) do
+    with :ok <- validate_source(locator), do: {:ok, locator}
+  end
+
+  def source_locator(_descriptor), do: {:error, :invalid_materialization_source}
+
+  defp validate_source(
+         %{"provider" => provider, "file_id" => id, "config_id" => config} = locator
+       )
+       when is_binary(provider) and provider != "" and is_binary(id) and id != "" and
+              is_integer(config) and config > 0 do
+    if Map.keys(locator) |> Enum.sort() == ~w(config_id file_id provider),
+      do: :ok,
+      else: {:error, :invalid_materialization_source}
+  end
+
+  defp validate_source(_locator), do: {:error, :invalid_materialization_source}
 
   @spec issue(atom() | String.t(), String.t(), map(), keyword()) ::
           {:ok, String.t()} | {:error, term()}
@@ -29,15 +80,13 @@ defmodule Zaq.Channels.Materializers.DataSourceDocument do
   def materialization_options, do: Zaq.Materialization.document_mime_options()
 
   @impl true
-  def materialize(locator, context, options \\ %{})
-
-  def materialize(locator, context, options),
+  def materialize(locator, context, options \\ %{}),
     do: Zaq.Materialization.materialize_with_handler(__MODULE__, locator, context, options)
 
   @impl true
-  def do_materialize(locator, context, options)
+  def do_materialize(locator, context, options, delivery \\ nil)
 
-  def do_materialize(locator, context, options)
+  def do_materialize(locator, context, options, delivery)
       when is_map(locator) and is_map(context) and is_map(options) do
     with {:ok, provider, params} <- validate_locator(locator) do
       params = merge_options(params, options)
@@ -48,12 +97,14 @@ defmodule Zaq.Channels.Materializers.DataSourceDocument do
         TrustedContext.event_builder_opts(context,
           event_opts: data_source_event_opts(context)
         )
+        |> Keyword.put(:delivery, delivery)
       )
       |> Map.fetch!(:response)
     end
   end
 
-  def do_materialize(_locator, _context, _options), do: {:error, :invalid_materialization_locator}
+  def do_materialize(_locator, _context, _options, _delivery),
+    do: {:error, :invalid_materialization_locator}
 
   defp validate_locator(locator) do
     provider = string(locator, "provider")

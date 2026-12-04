@@ -186,7 +186,6 @@ defmodule Zaq.Channels.Web.AdapterContractTest do
 
     assert Enum.sort(snapshot.unsupported) == [
              :audio,
-             :file,
              :image,
              :reactions,
              :threads,
@@ -198,6 +197,7 @@ defmodule Zaq.Channels.Web.AdapterContractTest do
              streaming: :native,
              typing: :native,
              edit_messages: :native,
+             file: :native,
              mode: "websocket",
              runtime: true,
              installation: true

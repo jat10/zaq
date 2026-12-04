@@ -33,6 +33,7 @@ defmodule Zaq.Channels.Delivery.Dispatch do
 
     opts =
       event.opts
+      |> Keyword.put(:actor, event.actor)
       |> Keyword.put(:context, context)
       |> Keyword.put(:attempt_started_at, started_at)
       |> text_options(snapshot, connection)
@@ -43,7 +44,12 @@ defmodule Zaq.Channels.Delivery.Dispatch do
         response -> response
       end
 
-    DeliveryConfirmation.record_attempt(response, canonical, event.opts)
+    DeliveryConfirmation.record_attempt(
+      response,
+      canonical,
+      Keyword.put(event.opts, :actor, event.actor)
+    )
+
     complete(bridge, canonical, response)
     public_response(response)
   end

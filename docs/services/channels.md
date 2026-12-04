@@ -1510,6 +1510,16 @@ The resolver performs no acquisition, planning, sending or history operations.
 
 ### Attachment plans and acquisition
 
+The confidential `:preflight_attachments` event checks proposed batch metadata
+without acquiring bytes, uploading, sending or recording a delivery outcome.
+It reuses `Delivery.Connection.select/3`, the selected connection's capability
+snapshot, `TransportRequirements.resolve/2` and `Delivery.Attachments.build_plan/3`.
+Tool failures return safe reason, file identity, size and effective-limit facts;
+they do not add error state to Outgoing or change final delivery failure policy.
+Unknown sizes and native document export sizes remain provisional. Final delivery
+still validates the cumulative selection, source access, acquired bytes and encoded
+request sizes.
+
 `Outgoing.attachments` contains explicitly supplied file Records and defaults to
 `[]`. `Outgoing.from_pipeline_result/2` carries the result's attachment list in
 that field, excludes attachment payloads and Channel-local delivery state from
@@ -1529,6 +1539,26 @@ Only explicit attachment-edit capability permits editing a supplied existing
 message. Metadata planning performs no materialization, decoding, encoding,
 uploading or sending. Plans contain no Records, acquired bytes, prepared requests
 or operation outcomes and never travel in `Outgoing`.
+
+WebBridge advertises `:source_references`: one publication carries the selected
+file references on the stored assistant UUID, without upload steps or eager byte
+acquisition. Its count ceiling matches the bounded 128-descriptor message
+projection. References stay in one group; exceeding the declared message limit
+rejects the plan rather than publishing continuations with the same UUID.
+Preparation verifies each Record's provenance, refreshes source metadata and
+current source access through `DataSourceBridge.get_file/3`, and retains the closed
+durable source descriptor. A failed source check follows the shared abort/continue
+policy and never confirms that file. Actual content acquisition occurs later in
+the independently authenticated download request.
+
+Before WebBridge publishes downloadable BO/widget cards, its existing publication
+step requires `references: :stored` from the confidential Engine
+`prepare_delivery_references` action. It sends the freshly authorized prepared
+descriptors for the exact input/answer. Storage rejection or unavailability stops
+publication with `content_unavailable`; no successful attachment receipt is minted.
+A publication failure leaves saved references intact for an idempotent retry.
+Transport confirmation still follows publication. Ordinary text and external
+provider send-then-confirm flows retain their existing lifecycle.
 
 Packing enforces positive count and known byte limits using available raw-size
 lower bounds. Missing Record sizes remain unknown. IMAP attachment Records retain
@@ -1568,11 +1598,11 @@ connector scope. Attachment attempts use `Delivery.Dispatch` and freeze the
 selected committed outbound connector, normalize one runtime snapshot through
 `Bridge.capability_snapshot_for_connection/2`, resolve shared requirements once,
 and pass a separate Plan to the selected bridge's `execute_delivery/4` entry.
-Empty attachments retain ordinary text
-delivery. Web and WebWidget retain their existing text route without advertising
-attachment delivery. The locked Jido adapters expose
-file-send support without structured file requirements; web snapshots
-do not advertise attachment delivery. Missing declarations remain unavailable or
+Empty attachments retain ordinary text delivery. BO uses its existing built-in web
+connection rather than inventing a channel connector; widget delivery selects its
+committed connector. Both execute the shared plan through
+`WebBridge.execute_delivery_step/3`. The locked Jido adapters expose file-send
+support without structured file requirements. Missing declarations remain unavailable or
 unsupported rather than inferred from provider names or generic text editing.
 
 ### Execution outcome contracts
@@ -1717,6 +1747,32 @@ original answer. Rejected, unconfirmed and unattempted outcomes remain distinct.
 Confirmed messages retain ordinary transcript presentation and actions; a partial
 answer adds the existing status affordance without creating a pending duplicate.
 Opening or refreshing details rereads authorized canonical and pending rows.
+
+## Delivered source retrieval
+
+`Zaq.Channels.DeliveredAttachments` composes current canonical message access,
+source authorization and existing materialization. The confidential Channels
+`:read_delivered_attachment` Event accepts delivered conversation/message/index
+identity, with actor or widget scope supplied by the authenticated transport.
+Clients cannot choose provider credentials, source paths or permission bypass.
+Browser downloads use the same fixed web command through existing BO BridgeClient
+or authenticated widget Runtime/Protocol. The widget owns its scoped native POST
+transport; the BO route reuses the shared HTTP consumer with BO session checks.
+`Materialization.materialize/5` forwards a trusted delivery preference through its
+existing fixed confidential source actions. The owning source chooses incremental
+acquisition when supported, otherwise full acquisition followed by the same delivery.
+Full buffered content stays on the source node. Provider callbacks and I/O remain
+source-local; private bounded
+chunks go only to the owning HTTP process, with an acknowledgement after each
+successful write. Buffered materialization remains available to its existing
+consumers. See [WebBridge delivered file access](web-bridge.md#delivered-file-access)
+for authentication, revocation, streaming lifetime and release gates.
+
+The published Mattermost/SDK revisions in `mix.exs` provide file requirements,
+pure upload preparation, upload, publication and attachment-preserving edits.
+HTTP contract fixtures cover these operations and incomplete-upload rejection.
+Structured partial-upload facts and configured-server acceptance remain gated by
+the adapter owner task `zaq-h2i.4.3`; these fixtures do not establish server readiness.
 
 ## Channel Config
 

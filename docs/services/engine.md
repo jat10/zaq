@@ -379,7 +379,18 @@ resolved Person, canonical source identity and exact channel placement. Recordin
 feedback neither requires nor creates a transcript-read grant. Invalid source,
 connector, actor, placement and missing-message failures remain distinguishable.
 
-Confirmed chat sends place persisted assistant
+BO and widget source references use a persistence prerequisite before web
+publication. `Conversations.persist_delivery_attachments/2` owns their common
+normalized changeset write; each caller retains authorization, row locks and
+replay policy. BO preparation refreshes the BO user and exact conversation/input/
+answer binding. Widget preparation refreshes the literal Person and connector
+conversation scope, then `HistoryIngress` atomically binds source identity,
+attachment descriptors and authorized fixed transcript placements under its
+existing locks. Prepared placement uses `source_references_prepared` provenance;
+it records neither transport confirmation nor a confirmation recovery job.
+Subsequent publication confirmation reuses the existing association/recovery path.
+
+Confirmed external-provider chat sends place persisted assistant
 UUIDs into Direct/Shared history only after provider success. Confirmation atomically
 binds the provider/account/source-scope/external-ID identity to that same assistant
 row using the canonical immutable-source changeset. Duplicate source identities

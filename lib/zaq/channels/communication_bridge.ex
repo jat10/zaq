@@ -714,6 +714,7 @@ defmodule Zaq.Channels.CommunicationBridge do
       when is_list(pipeline_opts) and is_map(actor) and is_list(opts) do
     event_opts =
       [action: :route_incoming_message, pipeline_opts: pipeline_opts]
+      |> maybe_put_event_opt(:skip_permissions, Keyword.get(pipeline_opts, :skip_permissions))
       |> maybe_put_event_opt(:identity_opts, Keyword.get(opts, :identity_opts))
       |> maybe_put_event_opt(:identity_resolver, Keyword.get(opts, :identity_resolver))
       |> maybe_put_event_opt(:node_router, Keyword.get(opts, :node_router))

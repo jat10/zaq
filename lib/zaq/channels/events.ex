@@ -7,6 +7,18 @@ defmodule Zaq.Channels.Events do
   alias Zaq.{Event, NodeRouter}
   alias Zaq.Events.Helper
 
+  @doc "Preflights selected metadata against the destination without acquiring or sending files."
+  @spec build_and_dispatch_preflight_attachments_event(Outgoing.t(), keyword()) :: Event.t()
+  def build_and_dispatch_preflight_attachments_event(%Outgoing{} = outgoing, opts \\ []) do
+    Event.new(outgoing, :channels,
+      actor: Keyword.get(opts, :actor),
+      opts:
+        [action: :preflight_attachments, confidential: true] ++
+          Keyword.merge(Keyword.take(opts, [:config]), Keyword.get(opts, :event_opts, []))
+    )
+    |> node_router(opts).dispatch()
+  end
+
   @spec build_deliver_outgoing_event(Outgoing.t(), keyword()) :: Event.t()
   def build_deliver_outgoing_event(%Outgoing{} = outgoing, opts \\ []) do
     event_type = Keyword.get(opts, :type, :sync)
@@ -67,6 +79,7 @@ defmodule Zaq.Channels.Events do
   def build_data_source_download_document_event(provider, params, opts \\ [])
       when is_map(params) do
     build_data_source_event(provider, params, :data_source_download_document, opts)
+    |> with_materialization_delivery(Keyword.get(opts, :delivery))
   end
 
   @spec build_and_dispatch_data_source_download_document_event(
@@ -93,6 +106,7 @@ defmodule Zaq.Channels.Events do
       actor: Keyword.get(opts, :actor),
       opts: [action: :materialize_record] ++ event_opts
     )
+    |> with_materialization_delivery(Keyword.get(opts, :delivery))
   end
 
   @spec build_and_dispatch_materialize_record_event(map(), keyword()) :: Event.t()
@@ -141,7 +155,7 @@ defmodule Zaq.Channels.Events do
 
   defp build_data_source_event(provider, params, action, opts) do
     event_type = Keyword.get(opts, :type, :sync)
-    event_opts = Keyword.get(opts, :event_opts, [])
+    event_opts = Keyword.merge(Keyword.get(opts, :event_opts, []), Keyword.take(opts, [:config]))
 
     Event.new(%{provider: provider, params: params}, :channels,
       type: event_type,
@@ -193,5 +207,15 @@ defmodule Zaq.Channels.Events do
 
   defp node_router(opts) do
     Keyword.get(opts, :node_router, NodeRouter)
+  end
+
+  defp with_materialization_delivery(event, nil), do: event
+
+  defp with_materialization_delivery(event, delivery) do
+    %{
+      event
+      | request: Map.put(event.request, :delivery, delivery),
+        opts: Keyword.put(event.opts, :confidential, true)
+    }
   end
 end

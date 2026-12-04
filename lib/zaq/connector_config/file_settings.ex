@@ -305,6 +305,7 @@ defmodule Zaq.ConnectorConfig.FileSettings do
     Map.get(metadata, :transfer_mode, :unresolved) in [
       :upload_then_publish,
       :send_with_attachments,
+      :source_references,
       :unresolved
     ] and
       is_boolean(Map.get(metadata, :supports_attachment_edits, false)) and

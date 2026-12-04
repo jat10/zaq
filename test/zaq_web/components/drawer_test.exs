@@ -109,4 +109,26 @@ defmodule ZaqWeb.Components.DrawerTest do
     assert html =~ "zaq-drawer-footer"
     assert html =~ "Save"
   end
+
+  test "client-controlled drawers mount closed without changing server-controlled defaults" do
+    html =
+      render_component(fn assigns ->
+        ~H"""
+        <Drawer.drawer
+          id="client-files"
+          is_open={false}
+          client_controlled={true}
+          on_close="close_files"
+          return_focus_id="file-trigger"
+        >
+          <p>Files</p>
+        </Drawer.drawer>
+        """
+      end)
+
+    assert html =~ ~s(id="client-files")
+    assert html =~ "hidden"
+    assert html =~ ~s(data-client-controlled="true")
+    assert html =~ ~s(data-return-focus-id="file-trigger")
+  end
 end
