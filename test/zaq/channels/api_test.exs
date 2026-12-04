@@ -1731,7 +1731,34 @@ defmodule Zaq.Channels.ApiTest do
     assert {:ok, %{record: %{id: "f1", kind: :file, content: "hello"}}} = result.response
 
     assert_received {:ds_download_document, :google_drive, %{"file_id" => "f1"},
-                     %TrustedContext{}}
+                     %{actor: nil, skip_permissions: false}}
+  end
+
+  test "document download forwards trusted actor and local runtime dependencies" do
+    actor = %{person: %{id: 7}}
+
+    event =
+      Event.new(%{provider: :google_drive, params: %{"file_id" => "f1"}}, :channels,
+        actor: actor,
+        opts: [
+          action: :data_source_download_document,
+          data_source_bridge_module: StubDataSourceBridge,
+          config: __MODULE__,
+          node_router: Zaq.NodeRouterMock
+        ]
+      )
+
+    assert %{response: {:ok, %{record: %{id: "f1", kind: :file, content: "hello"}}}} =
+             Api.handle_event(event, :data_source_download_document, nil)
+
+    assert_received {:ds_download_document, :google_drive, %{"file_id" => "f1"}, context}
+
+    assert context == %{
+             actor: actor,
+             skip_permissions: false,
+             config: __MODULE__,
+             node_router: Zaq.NodeRouterMock
+           }
   end
 
   test "handles data_source_export_options action" do
