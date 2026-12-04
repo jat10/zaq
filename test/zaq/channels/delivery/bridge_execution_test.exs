@@ -179,13 +179,13 @@ defmodule Zaq.Channels.Delivery.BridgeExecutionTest do
     refute_received {:adapter_upload, _}
   end
 
-  test "built-in entries expose the same contract without enabling PR5 web file support" do
+  test "built-in entries expose the shared contract and web attachment execution" do
     for bridge <- [JidoChatBridge, Zaq.Channels.EmailBridge, WebBridge] do
       Code.ensure_loaded!(bridge)
       assert function_exported?(bridge, :execute_delivery, 4)
     end
 
-    refute function_exported?(WebBridge, :execute_delivery_step, 3)
+    assert function_exported?(WebBridge, :execute_delivery_step, 3)
   end
 
   defp deliver(outgoing, opts \\ []) do

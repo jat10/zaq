@@ -375,7 +375,7 @@ defmodule ZaqWeb.Live.BO.Communication.WebWidgetLiveTest do
 
       view |> element("[data-testid='channel-capabilities-trigger']") |> render_click()
 
-      for label <- ["Mode: websocket", "Text", "Streaming", "Typing", "Edit messages"] do
+      for label <- ["Mode: websocket", "Text", "Streaming", "Typing", "Edit messages", "File"] do
         assert has_element?(
                  view,
                  "#capabilities-modal li[style*='--zaq-text-color-body-success']",
@@ -383,7 +383,7 @@ defmodule ZaqWeb.Live.BO.Communication.WebWidgetLiveTest do
                )
       end
 
-      for label <- ["Image", "Audio", "Video", "File", "Reactions", "Threads"] do
+      for label <- ["Image", "Audio", "Video", "Reactions", "Threads"] do
         assert has_element?(
                  view,
                  "#capabilities-modal li[style*='--zaq-text-color-body-tertiary']",
@@ -673,6 +673,40 @@ defmodule ZaqWeb.Live.BO.Communication.WebWidgetLiveTest do
     assert has_element?(view, "#widget-same-site-trigger", "Preserve existing")
     view |> form("#widget-config-form", widget: %{name: "Legacy renamed"}) |> render_submit()
     assert Repo.get!(ChannelConfig, config.id).settings == %{"allowed_domains" => []}
+  end
+
+  test "legacy file policy stores explicit toggles, including a return to the displayed default",
+       %{conn: conn} do
+    for {values, expected} <- [{["false"], false}, {["false", "true"], true}] do
+      config =
+        %ChannelConfig{}
+        |> ChannelConfig.changeset(%{
+          name: "Legacy files #{Ecto.UUID.generate()}",
+          provider: "web_widget",
+          kind: "retrieval",
+          enabled: false,
+          settings: %{}
+        })
+        |> Repo.insert!()
+
+      {:ok, view, _} = live(conn, ~p"/bo/channels/retrieval/web_widget")
+      view |> element("#edit-widget-#{config.id}") |> render_click()
+
+      for value <- values do
+        render_change(view, "validate", %{
+          "_target" => ["widget", "file_delivery", "send_on_file_failure"],
+          "widget" => %{"file_delivery" => %{"send_on_file_failure" => value}}
+        })
+      end
+
+      view
+      |> form("#widget-config-form", widget: %{name: "Explicit files #{config.id}"})
+      |> render_submit()
+
+      assert Repo.get!(ChannelConfig, config.id).settings["file_delivery"] == %{
+               "send_on_file_failure" => expected
+             }
+    end
   end
 
   test "enabled widgets without readiness support show Unknown on both surfaces", %{conn: conn} do
