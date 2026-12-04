@@ -36,7 +36,7 @@ defmodule Zaq.Channels.Api do
     WebBridge
   }
 
-  alias Zaq.Channels.Delivery.{Connection, Dispatch}
+  alias Zaq.Channels.Delivery.{Connection, Dispatch, Preflight}
   alias Zaq.Channels.DeliveryConfirmation
   alias Zaq.Channels.HttpClient
   alias Zaq.Channels.Materializers.CommunicationMedia
@@ -231,6 +231,20 @@ defmodule Zaq.Channels.Api do
     communication_bridge = communication_bridge_module(event)
     opts = Keyword.put(event.opts, :actor, event.actor)
     %{event | response: communication_bridge.materialize_record(request, opts)}
+  end
+
+  def handle_event(%Event{} = event, :preflight_attachments, _context) do
+    response =
+      with true <- is_map(event.actor),
+           {:ok, outgoing} <- outgoing_from_event(event),
+           {:ok, bridge} <- resolve_bridge(bridge_module(event), outgoing.provider) do
+        Preflight.check(outgoing, bridge, event.opts)
+      else
+        false -> {:error, %{reason: :unauthorized}}
+        _ -> {:error, %{reason: :capabilities_unavailable}}
+      end
+
+    %{event | response: response}
   end
 
   def handle_event(%Event{} = event, :deliver_outgoing, _context) do

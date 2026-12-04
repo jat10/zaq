@@ -1510,6 +1510,16 @@ The resolver performs no acquisition, planning, sending or history operations.
 
 ### Attachment plans and acquisition
 
+The confidential `:preflight_attachments` event checks proposed batch metadata
+without acquiring bytes, uploading, sending or recording a delivery outcome.
+It reuses `Delivery.Connection.select/3`, the selected connection's capability
+snapshot, `TransportRequirements.resolve/2` and `Delivery.Attachments.build_plan/3`.
+Tool failures return safe reason, file identity, size and effective-limit facts;
+they do not add error state to Outgoing or change final delivery failure policy.
+Unknown sizes and native document export sizes remain provisional. Final delivery
+still validates the cumulative selection, source access, acquired bytes and encoded
+request sizes.
+
 `Outgoing.attachments` contains explicitly supplied file Records and defaults to
 `[]`. `Outgoing.from_pipeline_result/2` carries the result's attachment list in
 that field, excludes attachment payloads and Channel-local delivery state from

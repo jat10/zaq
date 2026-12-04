@@ -7,6 +7,18 @@ defmodule Zaq.Channels.Events do
   alias Zaq.{Event, NodeRouter}
   alias Zaq.Events.Helper
 
+  @doc "Preflights selected metadata against the destination without acquiring or sending files."
+  @spec build_and_dispatch_preflight_attachments_event(Outgoing.t(), keyword()) :: Event.t()
+  def build_and_dispatch_preflight_attachments_event(%Outgoing{} = outgoing, opts \\ []) do
+    Event.new(outgoing, :channels,
+      actor: Keyword.get(opts, :actor),
+      opts:
+        [action: :preflight_attachments, confidential: true] ++
+          Keyword.merge(Keyword.take(opts, [:config]), Keyword.get(opts, :event_opts, []))
+    )
+    |> node_router(opts).dispatch()
+  end
+
   @spec build_deliver_outgoing_event(Outgoing.t(), keyword()) :: Event.t()
   def build_deliver_outgoing_event(%Outgoing{} = outgoing, opts \\ []) do
     event_type = Keyword.get(opts, :type, :sync)
