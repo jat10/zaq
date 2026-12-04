@@ -4,15 +4,19 @@ defmodule Zaq.Agent.Tools.DataSource.AttachDocuments do
 
   Returns an instruction for StreamEvents, which owns request-local selection.
   Source metadata is refreshed through GetDocument; generic signed Records use
-  Record authorization. Selection never acquires bytes or checks destination
-  limits. Successful selection does not confirm upload or delivery.
+  Record authorization. Channels preflights each proposed batch against the
+  current destination without acquiring bytes. Cumulative selection and actual
+  byte sizes are checked at final delivery. Success never confirms delivery.
   """
 
   alias Zaq.Accounts.Person
   alias Zaq.Agent.Tools.ActionContract
   alias Zaq.Agent.Tools.DataSource.GetDocument
+  alias Zaq.Channels.Events
   alias Zaq.Contracts.Record
   alias Zaq.Contracts.Record.{Authorization, Provenance}
+  alias Zaq.Engine.Messages.{Incoming, Outgoing}
+  alias Zaq.Event
   alias Zaq.Events.TrustedContext
   alias Zaq.Identity.ActorNormalizer
 
@@ -21,8 +25,9 @@ defmodule Zaq.Agent.Tools.DataSource.AttachDocuments do
     description: """
     Select complete document Records returned by document tools for this response.
     add keeps existing files and deduplicates; remove only deselects; replace sets
-    the exact selection, including an empty list to clear it. Include every file
-    requested, regardless of size; Channels applies destination limits later.
+    the exact selection, including an empty list to clear it. Known destination
+    limit violations fail the whole call; choose valid files and retry. Unknown
+    sizes still require validation during delivery.
     A failed call leaves the earlier selection intact. You can correct the call
     and retry. Success means selected for delivery, never uploaded or delivered.
     """,
@@ -41,10 +46,40 @@ defmodule Zaq.Agent.Tools.DataSource.AttachDocuments do
   def run(%{operation: operation, records: records}, context) do
     with :ok <- active_request(context),
          :ok <- identified_actor(context),
-         {:ok, records} <- authorize_records(records, context) do
-      {:ok, %{operation: operation, records: records}}
+         {:ok, records} <- authorize_records(records, context),
+         instruction = %{operation: operation, records: records},
+         {:ok, proposed} <- reduce_selection([], instruction),
+         :ok <- preflight(operation, proposed, context) do
+      {:ok, instruction}
     end
   end
+
+  defp preflight("remove", _records, _context), do: :ok
+  defp preflight(_operation, [], _context), do: :ok
+
+  defp preflight(
+         _operation,
+         records,
+         %{incoming: %Incoming{provider: provider} = incoming} = context
+       )
+       when provider not in [nil, ""] do
+    outgoing = Outgoing.from_pipeline_result(incoming, %{answer: "", attachments: records})
+
+    case Events.build_and_dispatch_preflight_attachments_event(
+           outgoing,
+           TrustedContext.event_builder_opts(context)
+         ) do
+      %Event{response: {:ok, %{status: :metadata_validated}}} -> :ok
+      %Event{response: {:error, facts}} when is_map(facts) -> {:error, facts}
+      _ -> {:error, %{reason: :capabilities_unavailable}}
+    end
+  rescue
+    _ -> {:error, %{reason: :capabilities_unavailable}}
+  catch
+    _, _ -> {:error, %{reason: :capabilities_unavailable}}
+  end
+
+  defp preflight(_operation, _records, _context), do: :ok
 
   @doc "Applies a validated instruction in source order without I/O or persistent state."
   @spec reduce_selection([Record.t()], map()) :: {:ok, [Record.t()]}

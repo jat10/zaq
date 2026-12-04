@@ -31,6 +31,25 @@ defmodule Zaq.Agent.AttachmentFlowIntegrationTest do
       do: Zaq.Config.get(app, key, default, Keyword.delete(opts, :config))
   end
 
+  defmodule PreflightRouter do
+    def dispatch(%Event{opts: opts} = event) do
+      case Keyword.get(opts, :action) do
+        :send_typing ->
+          %{event | response: :ok}
+
+        :preflight_attachments ->
+          NodeRouter.dispatch(%{event | opts: Keyword.put(opts, :config, DeliveryConfig)})
+
+        _ ->
+          NodeRouter.dispatch(event)
+      end
+    end
+  end
+
+  defmodule PreflightStatus do
+    def broadcast(incoming, _stage, _text, _router, _opts \\ []), do: incoming
+  end
+
   setup do
     config = DiskConfigFixture.get_or_create!()
     {:ok, opts} = VolumeConfig.opts_for_channel_config(config)
@@ -246,6 +265,110 @@ defmodule Zaq.Agent.AttachmentFlowIntegrationTest do
              ActionContract.execute(AttachDocuments, %{operation: "add", records: [old]}, trusted)
 
     assert File.read!(Path.join(context.root, "a.md")) == "Private source bytes: a.md"
+  end
+
+  test "native preflight rejects a mixed batch and a retry publishes without sticky errors",
+       context do
+    files =
+      Enum.map(1..3, fn id ->
+        {:ok, record} =
+          Provenance.seal(%Zaq.Contracts.Record{
+            id: to_string(id),
+            kind: :file,
+            name: "#{id}.pdf",
+            size: if(id == 2, do: 330_001, else: 1),
+            permissions: []
+          })
+
+        Map.from_struct(record)
+      end)
+
+    handler = fn _conn, body ->
+      request = MultiAgentOpenAIStub.decode_request!(body)
+      results = MultiAgentOpenAIStub.tool_results(request)
+
+      response =
+        case length(results) do
+          0 ->
+            MultiAgentOpenAIStub.tool_call_sse(
+              "attach_documents",
+              %{operation: "add", records: Enum.take(files, 1)},
+              call_id: "first"
+            )
+
+          1 ->
+            assert hd(results).output["ok"] == true
+
+            MultiAgentOpenAIStub.tool_call_sse(
+              "attach_documents",
+              %{operation: "add", records: Enum.drop(files, 1)},
+              call_id: "oversized_selection"
+            )
+
+          2 ->
+            assert List.last(results).output["ok"] == false
+            assert inspect(List.last(results).output) =~ "file_too_large"
+            assert inspect(List.last(results).output) =~ "330000"
+
+            MultiAgentOpenAIStub.tool_call_sse(
+              "attach_documents",
+              %{operation: "add", records: [List.last(files)]},
+              call_id: "retry"
+            )
+
+          3 ->
+            assert List.last(results).output["ok"] == true
+            MultiAgentOpenAIStub.text_sse("Selected two files for delivery.", "gpt-4.1-mini")
+        end
+
+      {200, response}
+    end
+
+    {child, endpoint} = OpenAIStub.server(handler, self())
+    start_supervised!(child)
+
+    agent =
+      IntegrationAgent.create!(endpoint, context.scope, "Select files.", [
+        "data_source.attach_document"
+      ])
+
+    delivery = Zaq.ChannelDeliveryFixtures.stored_channel_answer(person: context.person)
+
+    config =
+      delivery.config
+      |> ChannelConfig.changeset(%{
+        settings: %{"file_delivery" => %{"max_attachment_bytes" => 330_000}},
+        token: self() |> :erlang.pid_to_list() |> List.to_string()
+      })
+      |> Repo.update!()
+
+    incoming = %Incoming{
+      content: "Select files",
+      provider: :mattermost,
+      channel_id: context.scope,
+      person: context.person,
+      routing_context: %Zaq.Engine.Messages.Incoming.RoutingContext{channel_config_id: config.id}
+    }
+
+    outgoing =
+      Executor.run(incoming,
+        agent_id: to_string(agent.id),
+        scope: context.scope,
+        skip_permissions: true,
+        node_router: PreflightRouter,
+        status_module: PreflightStatus
+      )
+
+    assert outgoing.metadata.error == false
+    assert outgoing.body == "Selected two files for delivery."
+    assert [%{id: "1"}, %{id: "3"}] = outgoing.attachments
+    refute Map.has_key?(outgoing.metadata, :attachment_errors)
+    refute Map.has_key?(outgoing.metadata, :delivery_error)
+
+    assert Enum.map(
+             Enum.filter(outgoing.metadata.tool_calls, &(&1["name"] == "attach_documents")),
+             & &1["outcome"]
+           ) == ["succeeded", "failed", "succeeded"]
   end
 
   test "Agent role retains authorized files in its legacy configured response", context do

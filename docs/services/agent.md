@@ -495,7 +495,12 @@ explicitly enabled. It accepts complete signed file Records and an `add`,
 actor, refreshes source metadata through the validated `GetDocument` Action, and
 uses Record authorization for other signed files. Only literal top-level
 `skip_permissions: true` bypasses permissions; authenticity and file kind remain
-required. Selection never fetches bytes or applies destination limits.
+required. Selection never fetches bytes. A confidential Channels preflight checks
+each proposed batch against the current destination's resolved transport limits.
+Known invalid files fail the whole tool call; the agent may explain the failure or
+retry. No selection errors are retained in Outgoing. Calls without a destination
+retain authorization-only selection until a later delivery step supplies one.
+Cumulative selection constraints remain part of final delivery validation.
 
 StreamEvents collects validated instructions inside its existing native invocation
 collection before trace conversion. Native declaration order determines selection;

@@ -130,6 +130,9 @@ defmodule Zaq.Channels.Delivery.Attachments do
        }),
        do: nil
 
+  # Native document metadata does not describe the bytes of its eventual export.
+  defp raw_size(%Record{mime_type: "application/vnd.google-apps." <> _}), do: nil
+
   defp raw_size(%Record{size: size}), do: size
 
   @doc """
