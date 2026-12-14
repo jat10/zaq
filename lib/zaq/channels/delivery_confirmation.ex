@@ -17,6 +17,28 @@ defmodule Zaq.Channels.DeliveryConfirmation do
 
   @reasons [:rejected, :missing_configuration, :unsupported_provider, :timeout, :unknown]
 
+  @doc "Requires explicit durable source-reference readiness without asserting transport success."
+  @spec prepare_references(Outgoing.t(), map(), keyword()) :: :ok | {:error, atom()}
+  def prepare_references(outgoing, reference, opts) do
+    router = Keyword.get(opts, :delivery_node_router, NodeRouter)
+
+    event =
+      Event.new(%{outgoing: outgoing, reference: reference}, :engine,
+        actor: opts[:actor],
+        opts: [action: :prepare_delivery_references, confidential: true]
+      )
+
+    case router.dispatch(event) do
+      %Event{response: {:ok, %{references: :stored}}} -> :ok
+      %Event{response: {:error, reason}} when is_atom(reason) -> {:error, reason}
+      _ -> {:error, :reference_storage_unavailable}
+    end
+  rescue
+    _ -> {:error, :reference_storage_unavailable}
+  catch
+    _, _ -> {:error, :reference_storage_unavailable}
+  end
+
   @doc "Reports confirmed messages and terminal attempt facts, including full success; preserves transport results."
   def record_attempt(response, outgoing, opts) do
     result =
@@ -48,7 +70,7 @@ defmodule Zaq.Channels.DeliveryConfirmation do
 
     metadata =
       metadata
-      |> Map.take([:user_message_id, :persisted_assistant_message_id])
+      |> Map.take([:user_message_id, :persisted_assistant_message_id, :conversation_id])
       |> Map.put(:assistant_message_id, answer_id)
 
     delivered = %{
@@ -77,7 +99,8 @@ defmodule Zaq.Channels.DeliveryConfirmation do
         :action,
         :source_scope,
         :conversation_id,
-        :audience
+        :audience,
+        :attachment_delivery
       ])
       |> Map.put(:delivery_part, %{
         attempt_id: attempt_id,
@@ -96,7 +119,10 @@ defmodule Zaq.Channels.DeliveryConfirmation do
     for index <- Enum.take(Map.get(part, :delivered_attachment_refs, []), 128),
         record = Enum.at(outgoing.attachments, index),
         not is_nil(record) do
-      descriptor = record |> Record.attachment_metadata() |> Map.drop(["id", "attributes"])
+      descriptor =
+        if part.receipt[:attachment_delivery] == :source_references,
+          do: Record.attachment_metadata(Map.get(refs, index, %{})),
+          else: record |> Record.attachment_metadata() |> Map.drop(["id", "attributes"])
 
       actual =
         Map.get(Map.get(part, :delivered_file_metadata, %{}), index, %{})
@@ -125,13 +151,22 @@ defmodule Zaq.Channels.DeliveryConfirmation do
           Map.take(outgoing.metadata || %{}, [
             :user_message_id,
             :assistant_message_id,
-            :persisted_assistant_message_id
+            :persisted_assistant_message_id,
+            :conversation_id
           ])
     }
 
+    event_opts = [action: :record_delivery_confirmation]
+
+    event_opts =
+      if receipt[:attachment_delivery] == :source_references,
+        do: Keyword.put(event_opts, :confidential, true),
+        else: event_opts
+
     event =
       Event.new(%{receipt: receipt, outgoing: outgoing}, :engine,
-        opts: [action: :record_delivery_confirmation]
+        actor: Keyword.get(opts, :actor),
+        opts: event_opts
       )
 
     case router.dispatch(event) do

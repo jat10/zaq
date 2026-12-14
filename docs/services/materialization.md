@@ -26,6 +26,15 @@ config dependencies without storing them in the transported context.
 
 ## Flow
 
+Browser downloads do not redeem stored handles. Selected data-source Records may
+retain a durable `attributes.materialization_source` descriptor containing a
+version, type and closed provider/config/file identity, derived from verified
+Record provenance. This is an internal lookup hint, not authorization or a browser
+payload. After current message authorization, Channels refreshes that source
+through `DataSourceBridge.get_file/3`, verifies its signed identity and redeems its
+fresh handle with the resolved actor. See [delivered file access](web-bridge.md#delivered-file-access)
+for transport authentication and release gates.
+
 1. A source adapter returns an unmaterialized `%Zaq.Contracts.Record{}` with
    `content: nil` and `materialization_handle`.
 2. JSON/tool serialization preserves the signed handle.
@@ -38,6 +47,43 @@ config dependencies without storing them in the transported context.
    role event helpers.
 6. `NodeRouter` routes by role to any node running that service.
 7. Returned content is normalized into `%{record: %Zaq.Contracts.Record{}}`.
+
+## Request-owned delivery
+
+`Materialization.materialize/5` accepts an optional trusted delivery preference,
+`%{prefer_stream: true, sink: sink}`, separately from JSON representation options.
+Default calls still return the same normalized Record. All calls share signed
+handle, handler allowlist, option validation and bounded nested-handle redemption.
+
+The handler forwards delivery through its existing fixed confidential source action.
+Acquisition strategy is selected on the owning Storage or Channels node, using the
+actual source capability. Disk reads incrementally on Storage. Drive advertises
+incremental acquisition only when the installed provider supports it. A routing
+handler or callback's presence alone does not establish that capability.
+
+When incremental acquisition is unavailable, the existing buffered operation runs
+on that source node. Materialization decodes declared binary/base64 content there,
+then delivers through the same private acknowledged chunks of at most 64 KiB.
+Buffered acquisition retains that provider's existing full-file memory behavior;
+only delivery is bounded. It never returns the full body over NodeRouter merely to
+chunk it on another role. Only completion/error or a lazy nested Record crosses back.
+Lazy handles retain the existing depth limit and representation-option semantics.
+Their filename remains available, while acquired/export MIME takes precedence over
+native source MIME, including empty exports.
+
+Capability selection occurs before acquisition. Authorization, provider or chunk
+failure never retries through a buffered fallback. Request ownership crosses
+NodeRouter as private server-created PIDs/references, not callbacks or enumerables.
+A source watchdog starts before acquisition and cancels blocked buffered I/O too.
+The [HTTP transport contract](web-bridge.md#delivered-file-access) owns session checks,
+deadlines, failure handling and browser saving.
+
+Drive retains the authorized Connect Catalog/credential-lease path. Trusted local
+execution metadata selects its incremental callback; browser/model inputs cannot
+select callbacks. Synchronous HTTP/1 backpressures that acquisition while preserving
+configured TLS/connection options. Streaming requests disable retries, redirects,
+automatic decoding and compression. The compatible provider revision gates Drive's
+incremental acquisition; older buffered-only providers use source-local fallback.
 
 ## Data Source Documents
 

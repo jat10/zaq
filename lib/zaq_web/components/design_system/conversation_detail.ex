@@ -19,6 +19,7 @@ defmodule ZaqWeb.Components.DesignSystem.ConversationDetail do
   attr :back_url, :string, default: "/bo/history"
   attr :can_share, :boolean, default: true
   attr :can_rate, :boolean, default: true
+  attr :attachment_downloads, :boolean, default: false
   attr :show_share_dialog, :boolean, default: false
   attr :show_feedback_modal, :boolean, default: false
   attr :feedback_reasons, :list, default: []
@@ -69,6 +70,11 @@ defmodule ZaqWeb.Components.DesignSystem.ConversationDetail do
               content={item.content}
               timestamp={item.inserted_at}
               confidence={item.confidence_score}
+              attachments={
+                if @attachment_downloads,
+                  do: MessageHelpers.downloadable_attachments(item, @conversation.id),
+                  else: MessageHelpers.attachments_from_message(item)
+              }
               sources={item.sources || []}
               source_click_event="open_preview_modal"
               source_preview_path={@source_preview_path}

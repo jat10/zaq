@@ -134,6 +134,54 @@ defmodule Zaq.Storage do
     end
   end
 
+  @doc "Acquires and delivers on Storage; mounted files support incremental reads."
+  def materialize_document(request, opts, delivery) do
+    Zaq.Materialization.acquire_and_deliver(
+      delivery,
+      %{},
+      fn -> materialize_document(request, opts) end,
+      &stream_authorized_document(request, &1, opts)
+    )
+  end
+
+  defp stream_authorized_document(request, sink, opts) do
+    with {:ok, opts} <- disk_config_opts(request, opts),
+         {:ok, source} <- required(request, "file_id", :file_id_required),
+         {:ok, {volume, path}} <- resolve_entry_ref(source, opts),
+         {:ok, %Entry{type: :file} = entry} <- file_info(volume, path, opts),
+         :ok <- authorize_entry(entry, :read, opts),
+         {:ok, absolute_path} <- resolve_path(volume, entry.relative_path, opts),
+         {:ok, result} <-
+           File.open(absolute_path, [:read, :binary], &stream_open_file(&1, sink, entry, opts)) do
+      result
+    end
+  end
+
+  defp stream_open_file(file, sink, entry, opts) do
+    metadata = %{
+      filename: entry.name,
+      content_type: mime(opts).from_path(entry.name) || "application/octet-stream",
+      size: entry.size
+    }
+
+    with :ok <- Zaq.Materialization.deliver_metadata(sink, metadata),
+         do: stream_file_chunks(file, sink)
+  end
+
+  defp stream_file_chunks(file, sink) do
+    case IO.binread(file, 65_536) do
+      :eof ->
+        :ok
+
+      {:error, _} ->
+        {:error, :file_unavailable}
+
+      bytes when is_binary(bytes) ->
+        with :ok <- Zaq.Materialization.Stream.chunk(sink, bytes),
+             do: stream_file_chunks(file, sink)
+    end
+  end
+
   @doc "Updates content, name, or parent directory for a storage file."
   @spec update_document(map()) :: {:ok, map()} | {:error, term()}
   def update_document(request, opts \\ []) when is_map(request) do

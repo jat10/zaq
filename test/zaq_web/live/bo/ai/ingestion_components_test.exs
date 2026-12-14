@@ -234,6 +234,121 @@ defmodule ZaqWeb.Live.BO.AI.IngestionComponentsTest do
   end
 
   describe "list view rendering" do
+    test "renders the folder fallback and preserves folder navigation" do
+      html =
+        render_component(&IngestionFileListView.file_list_view/1,
+          entries: [
+            %{name: "Reports", path: "reports", kind: :folder, modified_at: nil}
+          ],
+          selected: MapSet.new(),
+          current_dir: ".",
+          ingestion_map: %{}
+        )
+
+      button = LazyHTML.query(LazyHTML.from_fragment(html), "button[phx-click='navigate']")
+
+      assert LazyHTML.attribute(button, "phx-value-path") == ["reports"]
+      assert LazyHTML.text(button) =~ "Reports"
+      assert LazyHTML.attribute(LazyHTML.query(button, "svg"), "viewBox") == ["0 0 20 20"]
+
+      assert LazyHTML.attribute(LazyHTML.query(button, "svg path"), "d") ==
+               ["M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"]
+
+      assert Enum.empty?(LazyHTML.query(button, "img, .zaq-file-icon--generic"))
+      refute html =~ ~s(phx-click="open_preview")
+    end
+
+    test "folders named with file extensions retain the folder fallback" do
+      for name <- ["Reports.pdf", "Archive.docx", "Budget.xlsx", "Photos.png"] do
+        html =
+          render_component(&IngestionFileListView.file_list_view/1,
+            entries: [%{name: name, path: name, kind: :folder, modified_at: nil}],
+            selected: MapSet.new([name]),
+            current_dir: ".",
+            ingestion_map: %{}
+          )
+
+        button = LazyHTML.query(LazyHTML.from_fragment(html), "button[phx-click='navigate']")
+
+        assert LazyHTML.attribute(button, "phx-value-path") == [name]
+        assert LazyHTML.attribute(LazyHTML.query(button, "svg"), "viewBox") == ["0 0 20 20"]
+        assert Enum.empty?(LazyHTML.query(button, "img, text, .zaq-file-icon--generic"))
+        assert html =~ "zaq-table-row--selected"
+        refute html =~ ~s(phx-click="open_preview")
+      end
+    end
+
+    test "extensionless Google files use their MIME icons and preserve preview actions" do
+      for {mime_type, marker} <- [
+            {"application/vnd.google-apps.document", "DOCS"},
+            {"application/vnd.google-apps.spreadsheet", "SHEETS"},
+            {"application/vnd.google-apps.presentation", "#E64A19"}
+          ] do
+        html =
+          render_component(&IngestionFileListView.file_list_view/1,
+            entries: [
+              %{
+                name: "Quarterly report",
+                path: "provider-file-1",
+                kind: :file,
+                mime_type: mime_type,
+                size: 1024,
+                modified_at: nil
+              }
+            ],
+            selected: MapSet.new(),
+            current_dir: ".",
+            ingestion_map: %{}
+          )
+
+        button = LazyHTML.query(LazyHTML.from_fragment(html), "button[phx-click='open_preview']")
+
+        assert LazyHTML.attribute(button, "phx-value-path") == ["provider-file-1"]
+        assert LazyHTML.attribute(button, "type") == ["button"]
+        assert LazyHTML.text(button) =~ "Quarterly report"
+        assert LazyHTML.to_html(button) =~ marker
+        assert Enum.count(LazyHTML.query(button, "svg")) == 1
+        assert Enum.empty?(LazyHTML.query(button, "img, .zaq-file-icon--generic"))
+        refute html =~ ~s(phx-click="navigate")
+      end
+    end
+
+    test "provider icons take precedence for folders and files" do
+      for {kind, action} <- [{:folder, "navigate"}, {:file, "open_preview"}],
+          metadata <- [
+            %{icon: "/images/provider-icon.svg"},
+            %{raw: %{"iconLink" => "/images/provider-icon.svg"}}
+          ] do
+        entry =
+          Map.merge(metadata, %{
+            name: "Report.pdf",
+            path: "provider-entry",
+            kind: kind,
+            mime_type: "application/vnd.google-apps.document",
+            size: 1024,
+            modified_at: nil
+          })
+
+        html =
+          render_component(&IngestionFileListView.file_list_view/1,
+            entries: [entry],
+            selected: MapSet.new(),
+            current_dir: ".",
+            ingestion_map: %{}
+          )
+
+        button = LazyHTML.query(LazyHTML.from_fragment(html), "button[phx-click='#{action}']")
+        image = LazyHTML.query(button, "img")
+
+        assert LazyHTML.attribute(button, "phx-value-path") == ["provider-entry"]
+        assert LazyHTML.attribute(image, "src") == ["/images/provider-icon.svg"]
+        assert LazyHTML.attribute(image, "alt") == [""]
+        assert LazyHTML.attribute(image, "loading") == ["lazy"]
+        assert LazyHTML.attribute(image, "decoding") == ["async"]
+        assert Enum.empty?(LazyHTML.query(button, "svg"))
+      end
+    end
+
     test "list badge opens details while grid keeps its compact progress" do
       entry = %{
         name: "report.md",

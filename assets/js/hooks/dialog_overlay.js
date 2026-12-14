@@ -9,36 +9,46 @@ function focusableElements(root) {
 
 const DialogOverlay = {
   mounted() {
-    this._previouslyFocused = document.activeElement
     this._panel = this.el.querySelector("[data-drawer-panel]")
-
-    this._previousBodyOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-
     this._onKeyDown = (event) => this._handleKeyDown(event)
+    this._onOpen = () => this._activate()
+    this._onClose = () => this._deactivate()
     this.el.addEventListener("keydown", this._onKeyDown)
-
-    requestAnimationFrame(() => this._focusInitial())
+    this.el.addEventListener("zaq:dialog-open", this._onOpen)
+    this.el.addEventListener("zaq:dialog-close", this._onClose)
+    if (!this.el.hidden) this._activate()
   },
 
   updated() {
-    if (document.body.style.overflow !== "hidden") {
-      document.body.style.overflow = "hidden"
-    }
+    if (this.el.hidden) this._deactivate()
+    else this._activate()
   },
 
   destroyed() {
-    document.body.style.overflow = this._previousBodyOverflow || ""
+    this._deactivate()
     this.el.removeEventListener("keydown", this._onKeyDown)
+    this.el.removeEventListener("zaq:dialog-open", this._onOpen)
+    this.el.removeEventListener("zaq:dialog-close", this._onClose)
+  },
 
+  _activate() {
+    if (this._active || this.el.hidden) return
+    this._active = true
+    this._previouslyFocused = document.activeElement
+    this._previousBodyOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    requestAnimationFrame(() => { if (this._active) this._focusInitial() })
+  },
+
+  _deactivate() {
+    if (!this._active) return
+    this._active = false
+    document.body.style.overflow = this._previousBodyOverflow || ""
     const returnFocusId = this.el.dataset.returnFocusId
     const returnTarget = returnFocusId
       ? document.getElementById(returnFocusId)
       : this._previouslyFocused
-
-    if (returnTarget && typeof returnTarget.focus === "function") {
-      returnTarget.focus()
-    }
+    returnTarget?.focus?.()
   },
 
   _focusInitial() {
@@ -52,7 +62,7 @@ const DialogOverlay = {
   },
 
   _handleKeyDown(event) {
-    if (event.key !== "Tab") return
+    if (!this._active || event.key !== "Tab") return
 
     const root = this._panel || this.el
     const focusables = focusableElements(root)

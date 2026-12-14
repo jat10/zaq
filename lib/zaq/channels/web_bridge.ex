@@ -28,8 +28,10 @@ defmodule Zaq.Channels.WebBridge do
   @behaviour Zaq.Channels.Bridge
   @behaviour Zaq.Channels.CommunicationBridge
 
-  alias Zaq.Channels.{Bridge, CommunicationBridge}
+  alias Zaq.Channels.{Bridge, CommunicationBridge, DeliveredAttachments, DeliveryConfirmation}
+  alias Zaq.Channels.Delivery.Error, as: DeliveryError
   alias Zaq.Channels.Delivery.Executor
+  alias Zaq.Channels.Web.Attachments, as: WebAttachments
   alias Zaq.Channels.Web.{Command, Context, Delivery, Response}
   alias Zaq.Channels.Web.Message, as: WebMessage
   alias Zaq.Channels.Web.SyncReply
@@ -306,13 +308,93 @@ defmodule Zaq.Channels.WebBridge do
           streaming: :native,
           typing: if(config.provider in [:web_widget, "web_widget"], do: :native, else: false),
           edit_messages: :native,
+          file: :native,
           mode: "websocket"
         })
       else
         resolved
       end
 
-    {:ok, %{resolved: resolved}}
+    limits =
+      Map.new(
+        [
+          :max_attachment_bytes,
+          :max_attachment_bytes_per_message,
+          :max_encoded_message_bytes,
+          :max_upload_request_bytes
+        ],
+        &{&1, %{value: :not_applicable}}
+      )
+
+    limits = Map.put(limits, :max_attachments_per_message, %{value: 128})
+
+    {:ok,
+     %{
+       resolved: resolved,
+       file_delivery: %{
+         transfer_mode: :source_references,
+         supports_attachment_edits: true,
+         limits: limits
+       }
+     }}
+  end
+
+  @doc "Prepares selected source references without reading or uploading file content."
+  @impl true
+  def prepare_delivery_message(outgoing, files, _connection) do
+    references = Enum.map(files, & &1.reference)
+    {:ok, %{outgoing: %{outgoing | attachments: references}, size_bytes: :unresolved}}
+  end
+
+  @doc "Requires durable references before publication; confirms transport only after publication."
+  @impl true
+  def execute_delivery_step(%{operation: operation} = step, inputs, connection)
+      when operation in [:send, :edit] do
+    outgoing = inputs.prepared.outgoing
+
+    with id when is_binary(id) and id != "" <- persisted_answer_id(outgoing.metadata),
+         :ok <- prepare_delivery_references(outgoing, step, inputs, id),
+         {:ok, receipt} <- send_reply(outgoing, connection) do
+      {:ok,
+       Map.merge(receipt, %{
+         confirmation: :confirmed,
+         message_id: id,
+         action: operation,
+         attachment_delivery: :source_references
+       })}
+    else
+      {:error, _} = error -> error
+      _ -> {:error, :missing_assistant_identity}
+    end
+  end
+
+  defp prepare_delivery_references(%Outgoing{attachments: []}, _step, _inputs, _id), do: :ok
+
+  defp prepare_delivery_references(outgoing, step, inputs, id) do
+    reference = %{
+      message_id: id,
+      attachment_delivery: :source_references,
+      attachments: outgoing.attachments,
+      delivery_part: %{
+        attempt_id: inputs.attempt_id,
+        group_id: step.group_id,
+        primary?: not inputs.continuation?
+      }
+    }
+
+    case DeliveryConfirmation.prepare_references(outgoing, reference, inputs.delivery_opts) do
+      :ok ->
+        :ok
+
+      {:error, reason} ->
+        {:error,
+         %DeliveryError{
+           stage: :publication,
+           outcome: :failed,
+           reason: :content_unavailable,
+           cause: reason
+         }}
+    end
   end
 
   @doc "Generates a bounded installation snippet through the confidential installation read."
@@ -820,6 +902,27 @@ defmodule Zaq.Channels.WebBridge do
   defp legacy_session_id(%{consumer: :bo, topic: "chat:" <> session_id}), do: session_id
   defp legacy_session_id(_delivery), do: nil
 
+  defp handle_command(%Command{type: :attachment_download} = command, context, sink_opts, actor) do
+    request = %{
+      consumer: context.consumer,
+      conversation_id: command.conversation_id,
+      message_id: metadata_value(command.params, :message_id),
+      attachment_index: metadata_value(command.params, :attachment_index)
+    }
+
+    request =
+      if context.consumer == :widget,
+        do: Map.put(request, :scope, widget_scope(context)),
+        else: request
+
+    trusted = Map.new(Keyword.take(sink_opts, [:config, :node_router])) |> Map.put(:actor, actor)
+
+    case context.attachment_sink do
+      nil -> DeliveredAttachments.read(request, trusted, preview: context.attachment_preview)
+      sink -> start_attachment_stream(request, trusted, sink)
+    end
+  end
+
   defp handle_command(command, %Context{consumer: :widget} = context, sink_opts, _actor) do
     operation = if command.type == :conversation_init, do: :initialize, else: :history
 
@@ -838,7 +941,7 @@ defmodule Zaq.Channels.WebBridge do
           :conversation_history,
           command.conversation_id,
           %{
-            messages: Enum.map(messages, &widget_history_message/1),
+            messages: widget_history_messages(messages, request, sink_opts),
             processing: widget_processing(request, context, sink_opts)
           },
           2
@@ -911,6 +1014,27 @@ defmodule Zaq.Channels.WebBridge do
     end
   end
 
+  defp start_attachment_stream(request, trusted, sink) do
+    case Task.Supervisor.start_child(Zaq.TaskSupervisor, fn ->
+           sink = Map.put(sink, :dispatcher, self())
+           result = run_attachment_stream(request, trusted, sink)
+           Zaq.Materialization.Stream.finish(sink, result)
+         end) do
+      {:ok, dispatcher} -> {:ok, %{attachment_stream: Map.put(sink, :dispatcher, dispatcher)}}
+      _ -> {:error, :file_unavailable}
+    end
+  end
+
+  defp run_attachment_stream(request, trusted, sink) do
+    Zaq.Materialization.Stream.run(sink, fn sink ->
+      DeliveredAttachments.stream(request, trusted, sink)
+    end)
+  rescue
+    _ -> {:error, :file_unavailable}
+  catch
+    _, _ -> {:error, :file_unavailable}
+  end
+
   defp widget_binding(context, person_id) do
     id = widget_scope(context).channel_config_id
 
@@ -934,13 +1058,21 @@ defmodule Zaq.Channels.WebBridge do
     end
   end
 
+  defp widget_history_messages(messages, _request, _sink_opts),
+    do: Enum.map(messages, &widget_history_message/1)
+
   defp widget_history_message(%{timestamp: %{value: time}} = message) do
     message
     |> Map.put(:timestamp, time)
     |> widget_history_message()
   end
 
-  defp widget_history_message(%{role: "external"} = message), do: %{message | role: "user"}
+  defp widget_history_message(%{role: "external"} = message),
+    do: widget_history_message(%{message | role: "user"})
+
+  defp widget_history_message(%{attachments: attachments} = message),
+    do: %{message | attachments: WebAttachments.project(attachments, message.message_id)}
+
   defp widget_history_message(message), do: message
 
   defp widget_scope(context) do
@@ -1094,6 +1226,8 @@ defmodule Zaq.Channels.WebBridge do
       total_tokens: message.total_tokens,
       latency_ms: message.latency_ms,
       metadata: message.metadata,
+      conversation_id: message.conversation_id,
+      attachments: WebAttachments.project(message.attachments, message.id),
       trace: message.trace,
       ratings: Enum.map(message.ratings, &rating_projection/1),
       inserted_at: message.inserted_at
@@ -1379,6 +1513,7 @@ defmodule Zaq.Channels.WebBridge do
       user_message_id: metadata_value(metadata, :user_message_id)
     }
     |> put_tool_steps(metadata)
+    |> put_delivered_attachments(outgoing, metadata)
   end
 
   defp final_payload(outgoing, metadata, :bo) do
@@ -1403,6 +1538,21 @@ defmodule Zaq.Channels.WebBridge do
     }
     |> put_tool_steps(metadata)
     |> project_persisted_answer(metadata)
+    |> put_delivered_attachments(outgoing, metadata)
+  end
+
+  defp put_delivered_attachments(payload, outgoing, metadata) do
+    case outgoing.attachments do
+      [_ | _] = attachments ->
+        Map.put(
+          payload,
+          :attachments,
+          WebAttachments.project(attachments, persisted_answer_id(metadata))
+        )
+
+      _ ->
+        payload
+    end
   end
 
   defp put_tool_steps(payload, metadata) do

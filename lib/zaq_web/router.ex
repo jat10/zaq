@@ -48,6 +48,10 @@ defmodule ZaqWeb.Router do
     plug :fetch_query_params
   end
 
+  scope "/channels", ZaqWeb do
+    pipe_through :channels_node_only
+  end
+
   # The package installs its own session/CSRF pipeline; never fetch the BO session here.
   scope "/" do
     pipe_through :channels_node_only
@@ -116,6 +120,10 @@ defmodule ZaqWeb.Router do
   # BO - Protected
   scope "/bo", ZaqWeb do
     pipe_through [:browser, :bo_node_only, :bo_auth]
+
+    get "/chat/attachments/:conversation_id/:message_id/:attachment_index",
+        Plugs.AttachmentDownload,
+        []
 
     # File serving — raw content with correct Content-Type (opens in browser tab)
     get "/files/ref/:token", FileController, :show_ref

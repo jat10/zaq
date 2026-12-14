@@ -12,6 +12,7 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
   alias Zaq.Accounts.{People, Person}
   alias Zaq.Engine.ChannelConfig
   alias Zaq.Engine.ChannelHistoryUpdates
+  alias Zaq.Engine.Conversations
 
   alias Zaq.Engine.Conversations.{
     Conversation,
@@ -507,7 +508,13 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
     delivery
     |> Map.get(:attachments, [])
     |> Enum.take(128)
-    |> Enum.map(&(sanitize_descriptor(&1) |> Map.delete("attributes")))
+    |> Enum.map(fn descriptor ->
+      safe = sanitize_descriptor(descriptor)
+
+      if delivery[:attachment_delivery] == :source_references,
+        do: safe,
+        else: Map.delete(safe, "attributes")
+    end)
   end
 
   # Runs inside HistoryIngress's locked confirmation transaction. Bind the
@@ -529,7 +536,7 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
           do: Map.put(attrs, :attachments, delivery_attachments(delivery)),
           else: attrs
 
-      case response |> Message.canonical_changeset(attrs) |> Repo.update() do
+      case Conversations.persist_delivery_attachments(response, attrs) do
         {:ok, response} -> {:ok, response}
         {:error, _} -> {:error, :source_conflict}
       end
@@ -538,10 +545,13 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
     end
   end
 
-  @doc "Associates a confirmed canonical message with its durable, fixed target references."
-  def associate_prepared(%Message{} = message, ids) when is_list(ids) and ids != [] do
+  @doc "Associates canonical content with fixed targets using validated delivery scope."
+  def associate_prepared(%Message{} = message, ids, opts \\ []) when is_list(ids) and ids != [] do
+    scope = Keyword.get(opts, :scope, message.metadata["delivery_confirmation"])
+    provenance = Keyword.get(opts, :provenance, "provider_confirmed")
+
     Repo.transaction(fn ->
-      Enum.each(Enum.sort(ids), &associate_prepared_target!(&1, message))
+      Enum.each(Enum.sort(ids), &associate_prepared_target!(&1, message, scope, provenance))
     end)
     |> publish_associated(message)
   end
@@ -553,9 +563,7 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
 
   defp publish_associated(result, _message), do: result
 
-  defp associate_prepared_target!(id, message) do
-    receipt = message.metadata["delivery_confirmation"]
-
+  defp associate_prepared_target!(id, message, receipt, provenance) do
     with %Transcript{} = transcript <-
            Repo.one(from t in Transcript, where: t.id == ^id, lock: "FOR UPDATE"),
          :ok <- valid_scope?(transcript, %{}, :read),
@@ -563,7 +571,7 @@ defmodule Zaq.Engine.Conversations.TranscriptHistory do
            transcript.provider == receipt["provider"] and
              transcript.channel_config_id == receipt["channel_config_id"] and
              transcript.external_channel_id == confirmed_scope(transcript, receipt),
-         {:ok, _} <- attach(transcript, message, %{provenance: "provider_confirmed"}) do
+         {:ok, _} <- attach(transcript, message, %{provenance: provenance}) do
       :ok
     else
       _ -> Repo.rollback(:source_scope_mismatch)

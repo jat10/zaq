@@ -12,6 +12,7 @@ defmodule Zaq.Engine.HistoryIngress do
   import Ecto.Query
 
   alias Zaq.Accounts.People
+  alias Zaq.Contracts.Record
   alias Zaq.Engine.ChannelConfig
   alias Zaq.Engine.ChannelHistoryMembership
   alias Zaq.Engine.ChannelHistoryUpdates
@@ -169,6 +170,56 @@ defmodule Zaq.Engine.HistoryIngress do
     }
   end
 
+  @doc """
+  Prepares widget references and their authorized transcript placement before publication.
+  Source binding and descriptors commit together under the confirmation locks.
+  No transport receipt or confirmation recovery job is recorded by this operation.
+  """
+  @spec prepare_source_references(map()) :: {:ok, map()} | {:error, term()}
+  def prepare_source_references(
+        %{
+          provider: "web_widget",
+          kind: :direct,
+          attachment_delivery: :source_references,
+          delivery_part: %{primary?: true},
+          attachments: attachments
+        } = delivery
+      )
+      when is_list(attachments) and length(attachments) in 1..128 do
+    Repo.transaction(fn ->
+      validate_delivery_part(delivery)
+      lock_confirmation_source(delivery)
+
+      with :ok <-
+             active_confirmation_scope(%{
+               "provider" => delivery.provider,
+               "channel_config_id" => delivery.channel_config_id
+             }),
+           %Message{} = message <- confirmed_message(delivery),
+           descriptors = Enum.map(attachments, &Record.attachment_metadata/1),
+           true <- message.attachments in [[], descriptors],
+           {:ok, prepared} <- prepare_delivery(delivery, message),
+           {:ok, _} <-
+             TranscriptHistory.associate_prepared(prepared.message, prepared.transcript_ids,
+               scope: %{
+                 "provider" => delivery.provider,
+                 "channel_config_id" => delivery.channel_config_id,
+                 "channel_id" => delivery.channel_id,
+                 "conversation_id" => delivery[:conversation_id]
+               },
+               provenance: "source_references_prepared"
+             ) do
+        %{message_id: prepared.message_id}
+      else
+        false -> Repo.rollback(:conflicting_delivery_confirmation)
+        {:error, reason} -> Repo.rollback(reason)
+        _ -> Repo.rollback(:invalid_delivery_scope)
+      end
+    end)
+  end
+
+  def prepare_source_references(_), do: {:error, :invalid_delivery_scope}
+
   @doc "Durably records confirmed delivery before attempting its idempotent history association."
   def capture_confirmed(%{confirmation: :confirmed} = delivery) do
     with {:ok, id} <- record_confirmation(delivery) do
@@ -228,22 +279,7 @@ defmodule Zaq.Engine.HistoryIngress do
   defp record_confirmation_transaction(delivery) do
     Repo.transaction(fn ->
       validate_delivery_part(delivery)
-      # Serialize the same delivery before looking up its canonical message.
-      Repo.query!("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
-        Jason.encode!([
-          delivery[:provider],
-          delivery[:channel_config_id],
-          delivery[:source_scope],
-          delivery[:assistant_message_id] || delivery[:message_id]
-        ])
-      ])
-
-      TranscriptHistory.lock_source_identity(
-        delivery[:provider],
-        delivery[:channel_config_id],
-        %{source_scope: delivery[:source_scope]},
-        %{external_message_id: delivery[:message_id]}
-      )
+      lock_confirmation_source(delivery)
 
       fingerprint = confirmation_fingerprint(delivery)
       message = confirmed_message(delivery)
@@ -265,6 +301,24 @@ defmodule Zaq.Engine.HistoryIngress do
         _ -> Repo.rollback(:history_capture_unavailable)
       end
     end)
+  end
+
+  defp lock_confirmation_source(delivery) do
+    Repo.query!("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
+      Jason.encode!([
+        delivery[:provider],
+        delivery[:channel_config_id],
+        delivery[:source_scope],
+        delivery[:assistant_message_id] || delivery[:message_id]
+      ])
+    ])
+
+    TranscriptHistory.lock_source_identity(
+      delivery[:provider],
+      delivery[:channel_config_id],
+      %{source_scope: delivery[:source_scope]},
+      %{external_message_id: delivery[:message_id]}
+    )
   end
 
   defp confirmation_fingerprint(delivery) do

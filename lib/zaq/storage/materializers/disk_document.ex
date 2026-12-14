@@ -41,26 +41,28 @@ defmodule Zaq.Storage.Materializers.DiskDocument do
   def materialization_options, do: Zaq.Materialization.document_mime_options()
 
   @impl true
-  def materialize(locator, context, options \\ %{})
-
-  def materialize(locator, context, options),
+  def materialize(locator, context, options \\ %{}),
     do: Zaq.Materialization.materialize_with_handler(__MODULE__, locator, context, options)
 
   @impl true
-  def do_materialize(locator, context, options)
+  def do_materialize(locator, context, options, delivery \\ nil)
 
-  def do_materialize(locator, context, options)
+  def do_materialize(locator, context, options, delivery)
       when is_map(locator) and is_map(context) and is_map(options) do
     with {:ok, request} <- validate_locator(locator) do
+      request = if delivery, do: Map.put(request, :delivery, delivery), else: request
+      event_opts = if delivery, do: [confidential: true], else: []
+
       request
       |> Events.build_and_dispatch_materialize_document_event(
-        TrustedContext.event_builder_opts(context)
+        TrustedContext.event_builder_opts(context, event_opts: event_opts)
       )
       |> Map.fetch!(:response)
     end
   end
 
-  def do_materialize(_locator, _context, _options), do: {:error, :invalid_materialization_locator}
+  def do_materialize(_locator, _context, _options, _delivery),
+    do: {:error, :invalid_materialization_locator}
 
   # The source is the whole locator: anything else a tampered handle carries is ignored
   # rather than forwarded to ingestion.

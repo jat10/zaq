@@ -28,7 +28,7 @@ defmodule Zaq.Channels.TransportRequirements do
   @type limit :: pos_integer() | :not_applicable | :unresolved
   @type t :: %__MODULE__{
           failure_policy: :continue | :abort,
-          transfer_mode: :upload_then_publish | :send_with_attachments,
+          transfer_mode: :upload_then_publish | :send_with_attachments | :source_references,
           max_attachments_per_message: pos_integer(),
           max_attachment_bytes: limit(),
           max_attachment_bytes_per_message: limit(),
@@ -70,7 +70,7 @@ defmodule Zaq.Channels.TransportRequirements do
 
   defp build(snapshot, metadata, settings, limits) do
     case Map.get(metadata, :transfer_mode) do
-      mode when mode in [:upload_then_publish, :send_with_attachments] ->
+      mode when mode in [:upload_then_publish, :send_with_attachments, :source_references] ->
         {:ok, failure_policy} = FileSettings.failure_policy(settings)
 
         attributes =

@@ -25,12 +25,13 @@ defmodule Zaq.Channels.WebBridgeTest do
       assert resolved.text == :native
       assert resolved.streaming == :native
       assert resolved.edit_messages == :native
+      assert resolved.file == :native
       assert resolved.mode == "websocket"
 
       assert resolved.typing ==
                if(provider in [:web_widget, "web_widget"], do: :native, else: false)
 
-      for capability <- [:image, :audio, :video, :file, :reactions, :threads] do
+      for capability <- [:image, :audio, :video, :reactions, :threads] do
         refute Map.has_key?(resolved, capability)
       end
     end

@@ -19,6 +19,40 @@ defmodule ZaqWeb.BOSession do
   def valid?(%{bo_session_nonce: expected}, actual), do: expected == actual
   def valid?(_, _), do: false
 
+  @doc "Builds an HTTP-owner-only validator with at most one second of request-local session caching."
+  @spec stream_validator(term(), (-> map() | nil), keyword()) :: {(-> boolean()), (-> :ok)}
+  def stream_validator(nonce, load_current, opts \\ []) do
+    owner = self()
+    key = {__MODULE__, :download_session, make_ref()}
+    clock = Keyword.get(opts, :clock, fn -> System.monotonic_time(:millisecond) end)
+    valid? = fn -> self() == owner and cached_session_valid?(key, nonce, load_current, clock) end
+
+    cleanup = fn ->
+      Process.delete(key)
+      :ok
+    end
+
+    {valid?, cleanup}
+  end
+
+  defp cached_session_valid?(key, nonce, load_current, clock) do
+    now = clock.()
+
+    case Process.get(key) do
+      %{checked_at: checked_at, allowed: allowed} when now - checked_at < 1_000 ->
+        allowed
+
+      _ ->
+        allowed = valid?(load_current.(), nonce)
+        Process.put(key, %{checked_at: now, allowed: allowed})
+        allowed
+    end
+  rescue
+    _ -> false
+  catch
+    _, _ -> false
+  end
+
   @doc "Binds a pending setup page to the browser's signed session."
   def bind_bootstrap_browser(conn) do
     case get_session(conn, :bootstrap_browser) do

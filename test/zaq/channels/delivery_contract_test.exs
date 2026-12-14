@@ -8,26 +8,25 @@ defmodule Zaq.Channels.DeliveryContractTest do
   alias Zaq.Engine.Messages.Incoming.RoutingContext
   alias Zaq.Event
 
-  test "the existing Channel entrypoint retains text delivery without acquiring supplied files" do
+  test "the Channel entrypoint retains text-only delivery without echoing incoming files" do
     topic = "chat:pr4-#{System.unique_integer([:positive])}"
     Phoenix.PubSub.subscribe(Zaq.PubSub, topic)
+    records = [%Record{id: "lazy", kind: :file, materialization_handle: "cannot-be-redeemed"}]
 
     incoming = %Incoming{
       content: "question",
       provider: :web,
       channel_id: "session",
+      attachments: records,
       routing_context: %RoutingContext{
         attributes: %{"web_delivery" => topic |> Delivery.bo() |> Delivery.reference()}
       }
     }
 
-    records = [%Record{id: "lazy", kind: :file, materialization_handle: "cannot-be-redeemed"}]
-
     outgoing =
       Outgoing.from_pipeline_result(incoming, %{
         answer: "answer",
-        request_id: "request",
-        attachments: records
+        request_id: "request"
       })
 
     event = Event.new(outgoing, :channels, opts: [action: :deliver_outgoing])
@@ -41,6 +40,31 @@ defmodule Zaq.Channels.DeliveryContractTest do
     assert payload.body == "answer"
     refute Map.has_key?(payload, :attachments)
     refute Map.has_key?(payload, :plan)
+    assert outgoing.attachments == []
+    assert incoming.attachments == records
+  end
+
+  test "explicit outgoing files are processed instead of silently ignored" do
+    topic = "chat:files-#{System.unique_integer([:positive])}"
+    Phoenix.PubSub.subscribe(Zaq.PubSub, topic)
+    records = [%Record{id: "lazy", kind: :file, materialization_handle: "cannot-be-redeemed"}]
+
+    outgoing = %Outgoing{
+      provider: :web,
+      channel_id: "session",
+      body: "answer",
+      attachments: records,
+      routing_context: %RoutingContext{
+        attributes: %{"web_delivery" => topic |> Delivery.bo() |> Delivery.reference()}
+      }
+    }
+
+    event = Event.new(outgoing, :channels, opts: [action: :deliver_outgoing])
+
+    assert %{response: {:error, %{outcome: :unconfirmed}}} =
+             Api.handle_event(event, :deliver_outgoing, nil)
+
+    refute_received {:web_response, _, _}
     assert outgoing.attachments == records
   end
 
@@ -64,7 +88,7 @@ defmodule Zaq.Channels.DeliveryContractTest do
     end
   end
 
-  test "SMTP requires explicit limits while IMAP and generic web editing do not advertise delivery" do
+  test "SMTP requires explicit limits, IMAP rejects files and web uses source references" do
     smtp = %{id: 42, provider: "email:smtp", settings: %{}}
     assert {:ok, snapshot} = EmailBridge.capability_snapshot(smtp)
     assert {:error, {:invalid_configuration, _}} = TransportRequirements.resolve(snapshot, smtp)
@@ -78,14 +102,18 @@ defmodule Zaq.Channels.DeliveryContractTest do
     assert {:ok, %{transfer_mode: :send_with_attachments}} =
              TransportRequirements.resolve(snapshot, configured)
 
-    for {bridge, provider} <- [
-          {EmailBridge, "email:imap"},
-          {WebBridge, :web},
-          {WebBridge, :web_widget}
-        ] do
+    assert {:ok, snapshot} =
+             EmailBridge.capability_snapshot(%{id: 42, provider: "email:imap", settings: %{}})
+
+    assert {:error, :unsupported} =
+             TransportRequirements.resolve(snapshot, %{provider: "email:imap", settings: %{}})
+
+    for provider <- [:web, :web_widget] do
       connection = %{id: 42, provider: provider, settings: %{}}
-      assert {:ok, snapshot} = bridge.capability_snapshot(connection)
-      assert {:error, :unsupported} = TransportRequirements.resolve(snapshot, connection)
+      assert {:ok, snapshot} = WebBridge.capability_snapshot(connection)
+
+      assert {:ok, %{transfer_mode: :source_references, max_attachments_per_message: 128}} =
+               TransportRequirements.resolve(snapshot, connection)
     end
   end
 end
