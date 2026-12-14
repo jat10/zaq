@@ -4,7 +4,7 @@ defmodule Zaq.Ingestion.Python.Steps.PdfToMd do
   alias Zaq.Ingestion.Python.Runner
 
   def run(pdf_path, output_md, images_dir) do
-    Runner.run("pdf_to_md.py", [
+    Runner.run("pdf-to-md", [
       pdf_path,
       output_md,
       "--with-images",

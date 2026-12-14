@@ -6,6 +6,6 @@ defmodule Zaq.Ingestion.Python.Steps.ImageDedup do
   def run(images_folder, opts \\ []) do
     args = [images_folder, "--delete"]
     args = if v = opts[:threshold], do: args ++ ["--threshold", "#{v}"], else: args
-    Runner.run("image_dedup.py", args)
+    Runner.run("image-dedup", args)
   end
 end

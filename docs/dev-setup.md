@@ -139,24 +139,29 @@ Use it in `test/support/e2e/bootstrap.exs` or via the E2E controller from Playwr
 
 ---
 
-## Python Pipeline
+## Document converters
 
-Python 3.10+ and a populated `.venv` are required for document ingestion and the
-default `mix test` suite. `mix setup` fetches the pinned crawler scripts, but does
-not install their Python dependencies. After setup, run:
+`mix setup` and `mix test` compile the `crawler_ingest` GitHub dependency for
+the build host. ZAQ pins the Git tag and the SHA-256 of that release's
+`checksums.txt` in `mix.exs`. Mix passes the digest to the dependency compiler.
+The installer verifies the manifest and the archive for Linux glibc x86_64,
+Linux glibc arm64 or macOS arm64 and installs the archive in OTP `priv`.
+Ingestion uses the installed converter and its Python and Java runtimes.
+
+Before the GitHub assets and their verified manifest pin are available, build
+a native archive in a crawler-ingest checkout and use the local dependency and
+verified candidate for ZAQ builds. The release dependency requires the real pin
+in `mix.exs` when Mix compiles it.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r priv/python/crawler-ingest/requirements.txt
-python -m pip check
+export CRAWLER_INGEST_PATH=/absolute/path/to/crawler-ingest
+export CRAWLER_INGEST_ARCHIVE=/absolute/path/to/crawler-ingest-v0.1.0-macos-arm64.tar.gz
+export CRAWLER_INGEST_ARCHIVE_SHA256="$(cut -d ' ' -f1 "$CRAWLER_INGEST_ARCHIVE.sha256")"
+mix deps.compile crawler_ingest
 ```
 
-To re-fetch or pin Python scripts:
-```bash
-mix zaq.python.fetch                # reviewed revision in priv/python/crawler-ingest.revision
-mix zaq.python.fetch --commit <sha> # fetch a specific commit
-```
+The Docker entrypoint and database provisioning retain their Python 3 requirement
+for `scripts/database_url.py`.
 
 ---
 

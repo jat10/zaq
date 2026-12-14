@@ -4,8 +4,8 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
   @moduletag capture_log: true
 
   alias Zaq.Agent.PromptTemplate
+  alias Zaq.CrawlerIngestFixture
   alias Zaq.Ingestion.Python.Pipeline
-  alias Zaq.Ingestion.Python.Runner
 
   setup do
     tmp_dir =
@@ -38,7 +38,7 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
   # ---------------------------------------------------------------------------
 
   describe "run/1 without api_key" do
-    test "returns error from first failing step (no api_key, scripts absent)" do
+    test "returns error from first failing step (no api_key, input absent)" do
       result = Pipeline.run("/tmp/nonexistent_#{System.unique_integer()}.pdf")
       assert match?({:error, _}, result)
     end
@@ -77,15 +77,10 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
     } do
       capture_path = Path.join(tmp_dir, "forwarded_prompt.txt")
 
-      with_fake_pipeline_scripts(%{
-        "image_to_text.py" => """
-        import sys
-        if "--ping" in sys.argv:
-            print("pong")
-            sys.exit(0)
-        prompt = sys.argv[sys.argv.index("--prompt") + 1]
-        with open(#{Jason.encode!(capture_path)}, "w", encoding="utf-8") as f:
-            f.write(prompt)
+      with_fake_crawler(%{
+        "image-to-text" => """
+        if option --ping "$@" >/dev/null; then echo pong; exit 0; fi
+        option --prompt "$@" > #{Jason.encode!(capture_path)}
         """
       })
 
@@ -114,7 +109,7 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
 
     test "runs all steps, forwards progress, injects descriptions, and cleans images",
          %{tmp_dir: tmp_dir} do
-      with_fake_pipeline_scripts()
+      with_fake_crawler()
 
       pdf_path = Path.join(tmp_dir, "report.pdf")
       md_path = Path.join(tmp_dir, "report.md")
@@ -143,7 +138,7 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
 
     test "success without api key skips image steps and removes local image refs",
          %{tmp_dir: tmp_dir} do
-      with_fake_pipeline_scripts()
+      with_fake_crawler()
 
       pdf_path = Path.join(tmp_dir, "report.pdf")
       md_path = Path.join(tmp_dir, "report.md")
@@ -180,7 +175,7 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
 
     test "uses a unique temporary alias when normalized filename already exists",
          %{tmp_dir: tmp_dir} do
-      with_fake_pipeline_scripts()
+      with_fake_crawler()
 
       pdf_path = Path.join(tmp_dir, "Deck With Spaces.pdf")
       existing_alias = Path.join(tmp_dir, "Deck_With_Spaces.pdf")
@@ -197,28 +192,14 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
 
     test "runs image-to-text without a prompt when no active template exists",
          %{tmp_dir: tmp_dir} do
-      with_fake_pipeline_scripts(%{
-        "image_to_text.py" => """
-        import json
-        import os
-        import sys
-
-        if "--ping" in sys.argv:
-            print("pong")
-            sys.exit(0)
-
-        required = ["--api-key"]
-        missing = [flag for flag in required if flag not in sys.argv]
-        if missing:
-            print("missing " + ",".join(missing))
-            sys.exit(17)
-
-        output = sys.argv[sys.argv.index("--output") + 1]
-        os.makedirs(os.path.dirname(output), exist_ok=True)
-        with open(output, "w", encoding="utf-8") as f:
-            json.dump({"images": [{"path": "image.png", "description": "A chart"}]}, f)
-
-        print("image text ok")
+      with_fake_crawler(%{
+        "image-to-text" => """
+        if option --ping "$@" >/dev/null; then echo pong; exit 0; fi
+        option --api-key "$@" >/dev/null || exit 17
+        output=$(option --output "$@")
+        mkdir -p "$(dirname "$output")"
+        echo '{"images": [{"path": "image.png", "description": "A chart"}]}' > "$output"
+        echo 'image text ok'
         """
       })
 
@@ -241,15 +222,10 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
 
     test "skips description injection when image-to-text produces no descriptions file",
          %{tmp_dir: tmp_dir} do
-      with_fake_pipeline_scripts(%{
-        "image_to_text.py" => """
-        import sys
-
-        if "--ping" in sys.argv:
-            print("pong")
-            sys.exit(0)
-
-        print("image text ok without descriptions")
+      with_fake_crawler(%{
+        "image-to-text" => """
+        if option --ping "$@" >/dev/null; then echo pong; exit 0; fi
+        echo 'image text ok without descriptions'
         """
       })
 
@@ -271,25 +247,14 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
     end
 
     test "tolerates alias already removed before cleanup", %{tmp_dir: tmp_dir} do
-      with_fake_pipeline_scripts(%{
-        "pdf_to_md.py" => """
-        import os
-        import sys
-
-        pdf_path = sys.argv[1]
-        md_path = sys.argv[2]
-        images_dir = sys.argv[sys.argv.index("--images-dir") + 1]
-        pdf_name = os.path.splitext(os.path.basename(pdf_path))[0]
-        images_folder = os.path.join(images_dir, pdf_name)
-        os.makedirs(images_folder, exist_ok=True)
-
-        if os.path.islink(pdf_path):
-            os.remove(pdf_path)
-
-        with open(md_path, "w", encoding="utf-8") as f:
-            f.write("Generated markdown\\n")
-
-        print("pdf ok")
+      with_fake_crawler(%{
+        "pdf-to-md" => """
+        images_dir=$(option --images-dir "$@")
+        filename=${1##*/}
+        mkdir -p "$images_dir/${filename%.*}"
+        if [ -L "$1" ]; then rm "$1"; fi
+        echo 'Generated markdown' > "$2"
+        echo 'pdf ok'
         """
       })
 
@@ -303,26 +268,14 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
 
     test "logs and continues when alias cleanup cannot remove the alias path",
          %{tmp_dir: tmp_dir} do
-      with_fake_pipeline_scripts(%{
-        "pdf_to_md.py" => """
-        import os
-        import sys
-
-        pdf_path = sys.argv[1]
-        md_path = sys.argv[2]
-        images_dir = sys.argv[sys.argv.index("--images-dir") + 1]
-        pdf_name = os.path.splitext(os.path.basename(pdf_path))[0]
-        images_folder = os.path.join(images_dir, pdf_name)
-        os.makedirs(images_folder, exist_ok=True)
-
-        if os.path.islink(pdf_path):
-            os.remove(pdf_path)
-            os.mkdir(pdf_path)
-
-        with open(md_path, "w", encoding="utf-8") as f:
-            f.write("Generated markdown\\n")
-
-        print("pdf ok")
+      with_fake_crawler(%{
+        "pdf-to-md" => """
+        images_dir=$(option --images-dir "$@")
+        filename=${1##*/}
+        mkdir -p "$images_dir/${filename%.*}"
+        if [ -L "$1" ]; then rm "$1"; mkdir "$1"; fi
+        echo 'Generated markdown' > "$2"
+        echo 'pdf ok'
         """
       })
 
@@ -336,94 +289,41 @@ defmodule Zaq.Ingestion.Python.PipelineTest do
     end
   end
 
-  defp with_fake_pipeline_scripts(overrides \\ %{}) do
-    scripts =
-      %{
-        "pdf_to_md.py" => """
-        import os
-        import sys
-
-        pdf_path = sys.argv[1]
-        md_path = sys.argv[2]
-        images_dir = sys.argv[sys.argv.index("--images-dir") + 1]
-        pdf_name = os.path.splitext(os.path.basename(pdf_path))[0]
-        images_folder = os.path.join(images_dir, pdf_name)
-        os.makedirs(images_folder, exist_ok=True)
-
-        with open(md_path, "w", encoding="utf-8") as f:
-            f.write("Generated markdown\\n![local](/tmp/local.png)\\nKeep this text\\n")
-
-        print("pdf ok")
-        """,
-        "image_dedup.py" => """
-        import os
-        import sys
-
-        os.makedirs(sys.argv[1], exist_ok=True)
-        print("dedup ok")
-        """,
-        "image_to_text.py" => """
-        import json
-        import os
-        import sys
-
-        if "--ping" in sys.argv:
-            print("pong")
-            sys.exit(0)
-
-        required = ["--api-key", "--api-url", "--model", "--prompt"]
-        missing = [flag for flag in required if flag not in sys.argv]
-        if missing:
-            print("missing " + ",".join(missing))
-            sys.exit(17)
-
-        output = sys.argv[sys.argv.index("--output") + 1]
-        os.makedirs(os.path.dirname(output), exist_ok=True)
-        with open(output, "w", encoding="utf-8") as f:
-            json.dump({"images": [{"path": "image.png", "description": "A chart"}]}, f)
-
-        print('ZAQ_PROGRESS {"stage": "image_to_text", "status": "completed"}')
-        print("image text ok")
-        """,
-        "inject_descriptions.py" => """
-        import sys
-
-        md_path = sys.argv[1]
-        with open(md_path, "a", encoding="utf-8") as f:
-            f.write("\\nInjected descriptions\\n")
-
-        print("inject ok")
-        """
-      }
-      |> Map.merge(overrides)
-
-    scripts_dir = with_temp_scripts_dir()
-
-    for {name, content} <- scripts do
-      File.write!(Path.join(scripts_dir, name), content)
-    end
-  end
-
-  # Points Runner.scripts_dir/0 at a throwaway temp directory (via the
-  # :scripts_dir config override) so tests never mutate the bundled
-  # priv/python/crawler-ingest tree.
-  defp with_temp_scripts_dir do
-    scripts_dir =
-      Path.join(System.tmp_dir!(), "zaq_scripts_#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(scripts_dir)
-    previous = Application.get_env(:zaq, Runner)
-    Application.put_env(:zaq, Runner, scripts_dir: scripts_dir)
-
-    on_exit(fn ->
-      if previous,
-        do: Application.put_env(:zaq, Runner, previous),
-        else: Application.delete_env(:zaq, Runner)
-
-      File.rm_rf!(scripts_dir)
-    end)
-
-    scripts_dir
+  defp with_fake_crawler(overrides \\ %{}) do
+    %{
+      "pdf-to-md" => """
+      images_dir=$(option --images-dir "$@")
+      filename=${1##*/}
+      mkdir -p "$images_dir/${filename%.*}"
+      cat > "$2" <<'MARKDOWN'
+      Generated markdown
+      ![local](/tmp/local.png)
+      Keep this text
+      MARKDOWN
+      echo 'pdf ok'
+      """,
+      "image-dedup" => """
+      mkdir -p "$1"
+      echo 'dedup ok'
+      """,
+      "image-to-text" => """
+      if option --ping "$@" >/dev/null; then echo pong; exit 0; fi
+      for flag in --api-key --api-url --model --prompt; do
+        option "$flag" "$@" >/dev/null || exit 17
+      done
+      output=$(option --output "$@")
+      mkdir -p "$(dirname "$output")"
+      echo '{"images": [{"path": "image.png", "description": "A chart"}]}' > "$output"
+      echo 'ZAQ_PROGRESS {"stage": "image_to_text", "status": "completed"}'
+      echo 'image text ok'
+      """,
+      "inject-descriptions" => """
+      printf '\nInjected descriptions\n' >> "$1"
+      echo 'inject ok'
+      """
+    }
+    |> Map.merge(overrides)
+    |> CrawlerIngestFixture.install()
   end
 
   defp ensure_image_to_text_prompt!(body) do

@@ -31,12 +31,7 @@ RUN mix assets.deploy
 
 COPY config/runtime.exs config/
 
-RUN mix zaq.python.fetch
-
 RUN mix release
-
-# Keep a stable path to the release-bundled Python requirements
-RUN cp /app/_build/prod/rel/zaq/lib/zaq-*/priv/python/crawler-ingest/requirements.txt /app/release-requirements.txt
 
 # -- agent-browser CLI (native Rust binary for the web_browsing action) --
 # Compiled from pinned upstream source into a self-contained binary that is copied
@@ -66,7 +61,7 @@ FROM debian:trixie-slim AS browser-runtime
 RUN apt-get update -y && \
     apt-get install -y --no-install-recommends \
       libstdc++6 openssl libncurses6 locales ca-certificates \
-      python3 python3-venv python3-pip \
+      python3 \
       chromium fonts-liberation && \
     sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && \
     locale-gen && \
@@ -111,16 +106,12 @@ COPY scripts/setup_postgres_extensions.sql scripts/setup_paradedb_extensions.sql
 FROM browser-runtime AS app
 
 RUN apt-get update -y && \
-    apt-get install -y --no-install-recommends postgresql-client && \
+    apt-get install -y --no-install-recommends postgresql-client procps && \
     rm -rf /var/lib/apt/lists/*
 
 ENV MIX_ENV=prod PHX_SERVER=true
 COPY --from=build --chown=appuser:appuser /app/_build/prod/rel/zaq ./
 COPY --from=db-bootstrap /app/db-bootstrap/ /app/db-bootstrap/
-
-RUN python3 -m venv /app/.venv && \
-    /app/.venv/bin/pip install --no-cache-dir -r /app/lib/zaq-*/priv/python/crawler-ingest/requirements.txt && \
-    chown -R appuser:appuser /app/.venv
 
 USER appuser
 

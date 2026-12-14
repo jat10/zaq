@@ -4,7 +4,7 @@ defmodule Zaq.Ingestion.Python.Steps.PptxToMd do
   alias Zaq.Ingestion.Python.Steps.ImageToText
 
   @doc """
-  Convert a PPTX file to Markdown using the Python `pptx_to_md.py` script.
+  Convert a PPTX file to Markdown using the crawler-ingest `pptx-to-md` subcommand.
   The output path defaults to the same basename with a `.md` extension.
 
   Set `:describe_images` to include image descriptions. Vision options are
@@ -16,7 +16,7 @@ defmodule Zaq.Ingestion.Python.Steps.PptxToMd do
   """
   def run(pptx_path, md_path \\ nil, opts \\ []) do
     md_path = md_path || Path.rootname(pptx_path) <> ".md"
-    ImageToText.run_converter("pptx_to_md.py", [pptx_path, "--output", md_path], opts)
+    ImageToText.run_converter("pptx-to-md", [pptx_path, "--output", md_path], opts)
   end
 
   @doc """
@@ -26,7 +26,7 @@ defmodule Zaq.Ingestion.Python.Steps.PptxToMd do
   """
   def run_folder(input_folder, output_folder, opts \\ []) do
     ImageToText.run_converter(
-      "pptx_to_md.py",
+      "pptx-to-md",
       ["--input-folder", input_folder, "--output-folder", output_folder],
       opts
     )

@@ -356,15 +356,17 @@ Handles non-markdown files before they enter the Elixir pipeline:
 ```
 File (PDF/DOCX/XLSX/image)
   → Python Runner
-      → pdf_to_md / docx_to_md / xlsx_to_md   ← convert to markdown
-      → image_to_text                           ← generate image descriptions
-      → inject_descriptions                     ← embed descriptions into markdown
-      → image_dedup                             ← deduplicate images
-      → clean_md                                ← normalize markdown
+      → pdf-to-md / docx-to-md / xlsx-to-md   ← convert to markdown
+      → image-to-text                         ← generate image descriptions
+      → inject-descriptions                  ← embed descriptions into markdown
+      → image-dedup                          ← deduplicate images
+      → clean-md                             ← normalize markdown
   → Elixir chunking pipeline
 ```
 
-Python scripts fetched via `mix zaq.python.fetch`. Requires Python 3.10+ and `.venv`.
+The `crawler_ingest` GitHub dependency verifies the pinned release manifest and
+platform archive at build time.
+The OTP release contains the CLI and the runtimes required by its converters.
 
 Python converters may write temporary Markdown outputs next to job-scoped materialized inputs. These scratch files are deleted with the materialization root and are not indexed as separate documents.
 

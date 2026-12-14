@@ -4,8 +4,8 @@ defmodule Zaq.Ingestion.Python.Steps.XlsxToMd do
   alias Zaq.Ingestion.Python.Steps.ImageToText
 
   @doc """
-  Convert an XLSX/XLS/CSV file to natural-language Markdown using the Python
-  `xlsx_to_md.py` script. Each data row becomes a readable sentence.
+  Convert an XLSX/XLS/CSV file to natural-language Markdown using the crawler-ingest
+  `xlsx-to-md` subcommand. Each data row becomes a readable sentence.
   The output path defaults to the same basename with a `.md` extension.
 
   Set `:describe_images` to include image descriptions. Vision options are
@@ -17,7 +17,7 @@ defmodule Zaq.Ingestion.Python.Steps.XlsxToMd do
   """
   def run(xlsx_path, md_path \\ nil, opts \\ []) do
     md_path = md_path || Path.rootname(xlsx_path) <> ".md"
-    ImageToText.run_converter("xlsx_to_md.py", [xlsx_path, "--output", md_path], opts)
+    ImageToText.run_converter("xlsx-to-md", [xlsx_path, "--output", md_path], opts)
   end
 
   @doc """
@@ -27,7 +27,7 @@ defmodule Zaq.Ingestion.Python.Steps.XlsxToMd do
   """
   def run_folder(input_folder, output_folder, opts \\ []) do
     ImageToText.run_converter(
-      "xlsx_to_md.py",
+      "xlsx-to-md",
       ["--input-folder", input_folder, "--output-folder", output_folder],
       opts
     )

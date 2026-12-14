@@ -7,6 +7,7 @@ _build
 deps
 test
 tmp
+priv/python
 zaq-local.sh
 # Only reviewed bootstrap files belong in the build context; scripts/ may also
 # contain local database snapshots and credentials.

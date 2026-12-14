@@ -1,15 +1,14 @@
 defmodule Zaq.Ingestion.Python.Runner do
   @moduledoc """
-  Base runner for Python scripts in priv/python/crawler-ingest/.
-  Resolves paths, finds the Python executable, and streams script
-  output line-by-line via Port for real-time logging.
+  Runs the packaged crawler-ingest CLI and streams converter output over a Port.
   """
 
   require Logger
 
-  @scripts_dir "priv/python/crawler-ingest"
   # 30 minutes — image_to_text can be slow for large PDFs
   @timeout_ms 1_800_000
+  # macOS can verify newly extracted native libraries on the first launch.
+  @version_timeout_ms 30_000
 
   # Prefix the Python scripts use to mark machine-readable progress lines. Lines
   # starting with this token carry a JSON payload and are forwarded to the
@@ -17,88 +16,188 @@ defmodule Zaq.Ingestion.Python.Runner do
   @progress_sentinel "ZAQ_PROGRESS "
 
   @doc """
-  Run a Python script by filename with the given args.
+  Run a crawler-ingest subcommand with the given arguments.
   Streams stdout/stderr line-by-line to Logger in real time.
 
   ## Options
 
     * `:on_progress` - 1-arity function invoked with the decoded JSON map for
-      every `ZAQ_PROGRESS` line the script emits. Defaults to a no-op.
+      every `ZAQ_PROGRESS` line the converter emits. Defaults to a no-op.
+    * `:timeout` - maximum idle time between output or exit, in milliseconds.
 
   ## Examples
 
-      Runner.run("pipeline.py", ["report.pdf"])
+      Runner.run("pipeline", ["report.pdf"])
       # => {:ok, output} | {:error, %{exit_code: code, output: output}}
 
-      Runner.run("image_to_text.py", args, on_progress: &handle/1)
+      Runner.run("image-to-text", args, on_progress: &handle/1)
 
   """
   @spec run(String.t(), [String.t()], keyword()) :: {:ok, String.t()} | {:error, term()}
-  def run(script_name, args \\ [], opts \\ []) do
-    script_path = scripts_dir() |> Path.join(script_name)
-    python = python_executable()
+  def run(command, args \\ [], opts \\ []) do
     on_progress = normalize_on_progress(opts[:on_progress])
+    timeout = Keyword.get(opts, :timeout, @timeout_ms)
 
-    Logger.info("[Python.Runner] Starting: #{script_name}")
+    Logger.info("[Python.Runner] Starting: #{command}")
 
-    case System.find_executable(python) do
-      nil ->
-        Logger.error("[Python.Runner] Python executable not found: #{python}")
-        {:error, %{exit_code: :enoent, output: "python executable not found: #{python}"}}
+    case executable_path() do
+      {:error, :enoent} ->
+        Logger.error("[Python.Runner] crawler-ingest executable not found")
 
-      resolved ->
-        port =
-          Port.open({:spawn_executable, resolved}, [
-            :binary,
-            :exit_status,
-            {:line, 16_384},
-            {:args, [script_path | args]},
-            :stderr_to_stdout
-          ])
+        {:error,
+         %{
+           exit_code: :enoent,
+           output: "crawler-ingest executable not found. Rebuild the release."
+         }}
 
-        collect_output(port, _partial = "", _lines = [], on_progress)
+      {:ok, executable} ->
+        open(executable, [command | args], on_progress, timeout)
     end
   end
 
-  defp collect_output(port, partial, lines, on_progress) do
-    receive do
-      {^port, {:data, {:eol, chunk}}} ->
-        line = partial <> chunk
-
-        case maybe_emit_progress(line, on_progress) do
-          :progress ->
-            # Progress lines are consumed: kept out of Logger and returned output.
-            collect_output(port, "", lines, on_progress)
-
-          :malformed_progress ->
-            # A line carried the progress sentinel but failed to decode. We never
-            # log its raw contents (it may carry secrets) nor keep it in output.
-            Logger.warning("[Python] discarded malformed ZAQ_PROGRESS line")
-            collect_output(port, "", lines, on_progress)
-
-          :not_progress ->
-            log_line(line)
-            collect_output(port, "", [line | lines], on_progress)
+  @doc "Returns the installed converter version reported by the executable."
+  def version do
+    case run("--version", [], timeout: @version_timeout_ms) do
+      {:ok, "crawler-ingest " <> version} ->
+        case Version.parse(version) do
+          {:ok, _} -> {:ok, version}
+          :error -> {:error, "crawler-ingest returned an invalid version"}
         end
 
-      {^port, {:data, {:noeol, chunk}}} ->
-        collect_output(port, partial <> chunk, lines, on_progress)
+      {:ok, _} ->
+        {:error, "crawler-ingest returned an invalid version"}
+
+      {:error, %{exit_code: :enoent, output: message}} ->
+        {:error, message}
+
+      {:error, %{exit_code: code, output: output}} when output != "" ->
+        {:error, "crawler-ingest version check failed (#{code}): #{String.trim(output)}"}
+
+      {:error, %{exit_code: code}} ->
+        {:error, "crawler-ingest version check failed (#{code})"}
+    end
+  end
+
+  @doc "Resolves the converter installed in the dependency's OTP priv directory."
+  def executable_path do
+    case Application.get_env(:zaq, __MODULE__, [])[:executable] do
+      path when is_binary(path) ->
+        case System.find_executable(path) do
+          nil -> {:error, :enoent}
+          executable -> {:ok, executable}
+        end
+
+      nil ->
+        CrawlerIngest.executable_path()
+    end
+  end
+
+  defp open(executable, args, on_progress, timeout) do
+    port =
+      Port.open({:spawn_executable, executable}, [
+        :binary,
+        :exit_status,
+        {:args, args},
+        :stderr_to_stdout
+      ])
+
+    case Port.info(port, :os_pid) do
+      {:os_pid, pid} ->
+        owner = self()
+        watcher = spawn(fn -> watch_owner(owner, pid) end)
+
+        try do
+          collect_output(port, "", [], on_progress, timeout)
+        after
+          if Port.info(port) do
+            terminate_group(pid)
+            close_port(port)
+          end
+
+          send(watcher, {:finished, owner})
+        end
+
+      nil ->
+        collect_output(port, "", [], on_progress, timeout)
+    end
+  rescue
+    error in ErlangError ->
+      case error.original do
+        reason when reason in [:enoent, :eacces, :enoexec] ->
+          {:error, %{exit_code: reason, output: "Could not start crawler-ingest (#{reason})"}}
+
+        _ ->
+          reraise error, __STACKTRACE__
+      end
+  end
+
+  defp watch_owner(owner, pid) do
+    monitor = Process.monitor(owner)
+
+    receive do
+      {:finished, ^owner} -> :ok
+      {:DOWN, ^monitor, :process, ^owner, _reason} -> terminate_group(pid)
+    end
+  end
+
+  defp terminate_group(pid) do
+    # Closing a Port leaves its OS process alive. The port driver starts the
+    # converter in its own process group, which also contains Java and nested steps.
+    System.cmd("/bin/kill", ["-KILL", "--", "-#{pid}"], stderr_to_stdout: true)
+    :ok
+  end
+
+  defp close_port(port) do
+    Port.close(port)
+  rescue
+    ArgumentError -> :ok
+  end
+
+  defp collect_output(port, partial, lines, on_progress, timeout) do
+    receive do
+      {^port, {:data, chunk}} ->
+        # The line-mode port driver can discard a short final line without a
+        # newline. Split the byte stream here so the exit path can flush it.
+        {complete, partial} =
+          (partial <> chunk) |> :binary.split("\n", [:global]) |> Enum.split(-1)
+
+        lines = Enum.reduce(complete, lines, &keep_line(&1, &2, on_progress))
+        collect_output(port, hd(partial), lines, on_progress, timeout)
 
       {^port, {:exit_status, 0}} ->
-        output = lines |> Enum.reverse() |> Enum.join("\n")
+        output = format_output(partial, lines, on_progress)
         Logger.info("[Python.Runner] Finished successfully")
         {:ok, output}
 
       {^port, {:exit_status, code}} ->
-        output = lines |> Enum.reverse() |> Enum.join("\n")
+        output = format_output(partial, lines, on_progress)
         Logger.error("[Python.Runner] Failed with exit code #{code}")
         {:error, %{exit_code: code, output: output}}
     after
-      @timeout_ms ->
-        Port.close(port)
-        output = lines |> Enum.reverse() |> Enum.join("\n")
-        Logger.error("[Python.Runner] Timed out after #{@timeout_ms}ms")
+      timeout ->
+        output = format_output(partial, lines, on_progress)
+        Logger.error("[Python.Runner] Timed out after #{timeout}ms")
         {:error, %{exit_code: :timeout, output: output}}
+    end
+  end
+
+  defp format_output(partial, lines, on_progress) do
+    lines = if partial == "", do: lines, else: keep_line(partial, lines, on_progress)
+    lines |> Enum.reverse() |> Enum.join("\n")
+  end
+
+  defp keep_line(line, lines, on_progress) do
+    case maybe_emit_progress(line, on_progress) do
+      :progress ->
+        lines
+
+      :malformed_progress ->
+        Logger.warning("[Python] discarded malformed ZAQ_PROGRESS line")
+        lines
+
+      :not_progress ->
+        log_line(line)
+        [line | lines]
     end
   end
 
@@ -125,31 +224,4 @@ defmodule Zaq.Ingestion.Python.Runner do
   defp log_line("✗" <> _ = line), do: Logger.error("[Python] #{line}")
   defp log_line("⚠" <> _ = line), do: Logger.warning("[Python] #{line}")
   defp log_line(line), do: Logger.info("[Python] #{line}")
-
-  @doc """
-  Absolute path to the scripts directory.
-
-  Resolves to the override under `config :zaq, #{inspect(__MODULE__)}, scripts_dir: ...`
-  when set (tests point this at a per-run temp directory to avoid mutating the
-  real `priv/` tree and to keep their suites `async: true`), otherwise falls back
-  to the bundled `priv/python/crawler-ingest`.
-  """
-  def scripts_dir do
-    case Application.get_env(:zaq, __MODULE__, [])[:scripts_dir] do
-      dir when is_binary(dir) ->
-        dir
-
-      _ ->
-        case :code.priv_dir(:zaq) do
-          {:error, _} -> Path.join(File.cwd!(), @scripts_dir)
-          priv -> Path.join(to_string(priv), "python/crawler-ingest")
-        end
-    end
-  end
-
-  @doc "Resolve the Python executable (venv > system)"
-  def python_executable do
-    venv = Path.join(File.cwd!(), ".venv/bin/python3")
-    if File.exists?(venv), do: venv, else: "python3"
-  end
 end

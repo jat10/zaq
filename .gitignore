@@ -41,8 +41,8 @@ zaq-*.tar
 npm-debug.log
 /assets/node_modules/
 
-/priv/python/*
-!/priv/python/crawler-ingest.revision
+# Keep old local converter downloads out of the repository after migration.
+/priv/python/crawler-ingest/
 /.venv/
 # Playwright E2E artifacts
 /test/e2e/node_modules/

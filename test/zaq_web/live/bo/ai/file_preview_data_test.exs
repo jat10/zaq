@@ -13,8 +13,7 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewDataTest do
   setup do
     user = super_admin_fixture() |> Repo.preload(:role)
     root = Path.join(System.tmp_dir!(), "zaq_file_preview_#{System.unique_integer([:positive])}")
-    scripts = Path.join(root, "scripts")
-    File.mkdir_p!(scripts)
+    File.mkdir_p!(root)
 
     old_storage = Application.get_env(:zaq, Zaq.Storage)
     old_runner = Application.get_env(:zaq, Zaq.Ingestion.Python.Runner)
@@ -26,7 +25,7 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewDataTest do
       File.rm_rf!(root)
     end)
 
-    {:ok, user: user, root: root, scripts: scripts}
+    {:ok, user: user, root: root}
   end
 
   test "previewable_path?/1 rejects non-binary paths" do
@@ -259,11 +258,8 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewDataTest do
     end
   end
 
-  test "inline DOCX conversion sanitizes and cleans up temporary files", %{
-    user: user,
-    scripts: scripts
-  } do
-    install_converter(scripts, "docx_to_md.py")
+  test "inline DOCX conversion sanitizes and cleans up temporary files", %{user: user} do
+    install_converter("docx-to-md")
     record = %Record{id: "unsafe name", kind: :file, name: "../unsafe name.docx", content: "docx"}
     assert {:ok, preview} = FilePreviewData.load(record, user)
     assert preview.kind == :markdown
@@ -281,11 +277,8 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewDataTest do
            )
   end
 
-  test "inline XLSX conversion sanitizes and cleans up temporary files", %{
-    user: user,
-    scripts: scripts
-  } do
-    install_converter(scripts, "xlsx_to_md.py")
+  test "inline XLSX conversion sanitizes and cleans up temporary files", %{user: user} do
+    install_converter("xlsx-to-md")
 
     record = %Record{
       id: "unsafe sheet",
@@ -371,14 +364,13 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewDataTest do
     end)
   end
 
-  defp install_converter(scripts, name) do
-    script =
-      "import os,sys\noutput=sys.argv[sys.argv.index('--output')+1]\nsource=sys.argv[1]\nopen(output,'w').write('converted '+os.path.basename(source))\n"
-
-    File.write!(Path.join(scripts, name), script)
-    old = Application.get_env(:zaq, Zaq.Ingestion.Python.Runner)
-    Application.put_env(:zaq, Zaq.Ingestion.Python.Runner, scripts_dir: scripts)
-    on_exit(fn -> restore_env(:zaq, Zaq.Ingestion.Python.Runner, old) end)
+  defp install_converter(name) do
+    Zaq.CrawlerIngestFixture.install(%{
+      name => """
+      output=$(option --output "$@")
+      printf 'converted %s' "${1##*/}" > "$output"
+      """
+    })
   end
 
   defp restore_env(app, key, nil), do: Application.delete_env(app, key)

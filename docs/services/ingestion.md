@@ -85,10 +85,10 @@ exclusive. Options include API key, endpoint, model, custom/system prompts,
 request timeout, response cleaning and progress callbacks. Description failures
 preserve existing Markdown outputs; reports retain structured error details.
 
-The [Python fetch task](../../lib/mix/tasks/zaq.fetch_python.ex) bundles the shared
-Office helpers with the converters at the
-[committed revision](../../priv/python/crawler-ingest.revision). CI and Docker
-use this same fetched bundle.
+The `crawler_ingest` GitHub dependency verifies the pinned release manifest
+and installs the corresponding platform CLI during compilation. The OTP
+release includes the executable, Office conversion libraries, and the Java
+runtime used by OpenDataLoader PDF in the dependency's `priv` directory.
 
 ---
 
@@ -424,7 +424,7 @@ or version-independent citation guarantee is implied.
 - Falls back to `"simple"` when token-count is too small or confidence is below threshold
 
 ### Python Pipeline (`Zaq.Ingestion.Python.Pipeline`)
-- Orchestrates PDF → clean Markdown conversion via individual Python step scripts
+- Orchestrates PDF → clean Markdown conversion via CLI subcommands
 - Steps: `PdfToMd → ImageDedup → CleanMd → [ImageToText] → [InjectDescriptions]`
 - Steps 4–5 (image-to-text + inject descriptions) are skipped when no Scaleway API key is configured
 - PDFs with spaces in their filename are processed via a temporary symlink/copy alias
@@ -432,10 +432,9 @@ or version-independent citation guarantee is implied.
 - `run/2` returns `{:ok, md_path} | {:error, reason}`
 
 ### Python Runner (`Zaq.Ingestion.Python.Runner`)
-- Base wrapper for Python scripts in `priv/python/crawler-ingest/`
-- `run/2` — resolves script path, selects `.venv/bin/python3` over system `python3`, calls `System.cmd/3`
-- `scripts_dir/0` — returns absolute path to the scripts directory
-- `python_executable/0` — returns venv python if available, else `"python3"`
+- `run/3` starts a converter subcommand through an Elixir Port and streams progress as each line arrives.
+- `executable_path/0` resolves the executable installed by the dependency.
+- `version/0` reports the installed CLI version for AI diagnostics.
 
 ### Python Step Modules (`Zaq.Ingestion.Python.Steps.*`)
 - `PdfToMd` — converts PDF to Markdown with image extraction

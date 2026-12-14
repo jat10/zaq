@@ -119,17 +119,24 @@
         }
         hint="System Config → Image to Text"
       />
+    </.diagnostic_card>
+
+    <.diagnostic_card
+      label="Crawler Ingest"
+      event="test_pdf_pipeline"
+      button_label="Check Installation"
+      status={if @pdf_pipeline_status == :loading, do: :loading}
+    >
       <ZaqWeb.Components.BOLayout.config_row
-        label="PDF Python"
+        label="Installed CLI"
         value={
           case @pdf_pipeline_status do
             :idle -> "not tested"
             :loading -> "checking…"
-            :ok -> "available"
+            {:ok, version} -> "crawler-ingest #{version}"
             {:error, msg} -> msg
           end
         }
-        hint="mix zaq.python.fetch"
       />
     </.diagnostic_card>
   </div>

@@ -9,7 +9,7 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToText do
   alias Zaq.Ingestion.Python.Runner
 
   @doc """
-  Tests the image-to-text pipeline by invoking the Python script with `--ping`.
+  Tests the image-to-text pipeline by invoking crawler-ingest with `--ping`.
 
   Returns `:ok` on success, `{:error, reason}` otherwise.
   """
@@ -18,7 +18,7 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToText do
     cfg = Zaq.System.get_image_to_text_config()
     args = [api_key: cfg.api_key, endpoint: cfg.endpoint, model: cfg.model]
 
-    case Runner.run("image_to_text.py", ["--ping"] ++ build_args(args)) do
+    case Runner.run("image-to-text", ["--ping"] ++ build_args(args)) do
       {:ok, _} -> :ok
       {:error, %{output: output}} -> {:error, output}
     end
@@ -26,7 +26,7 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToText do
 
   def run(images_folder, output_json, opts) when is_list(opts) do
     run_converter(
-      "image_to_text.py",
+      "image-to-text",
       ["--folder", images_folder, "--output", output_json],
       opts
     )
@@ -38,7 +38,7 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToText do
 
   def run_single(image_path, output_json, opts) when is_list(opts) do
     Runner.run(
-      "image_to_text.py",
+      "image-to-text",
       [image_path, "--output", output_json] ++ build_args(opts)
     )
   end
@@ -48,8 +48,8 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToText do
   end
 
   @doc "Runs an image-description converter with vision options and progress callbacks."
-  def run_converter(script, args, opts) do
-    Runner.run(script, args ++ build_args(opts), Keyword.take(opts, [:on_progress]))
+  def run_converter(command, args, opts) do
+    Runner.run(command, args ++ build_args(opts), Keyword.take(opts, [:on_progress]))
   end
 
   defp build_args(opts) do
