@@ -3,7 +3,7 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
 
   @moduletag capture_log: true
 
-  alias Zaq.Ingestion.Python.Runner
+  alias Zaq.CrawlerIngestFixture
   alias Zaq.Ingestion.Python.Steps.ImageToText
   alias Zaq.SystemConfigFixtures
 
@@ -39,8 +39,8 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
       assert returned_output =~ "--prompt Describe the image"
     end
 
-    test "returns {:error, _} when script is absent (no real Python env)" do
-      refute File.exists?(Path.join(Runner.scripts_dir(), "image_to_text.py"))
+    test "returns {:error, _} when the converter is absent" do
+      CrawlerIngestFixture.override("/missing/crawler-ingest")
       result = ImageToText.run("/tmp/images", "/tmp/descriptions.json", "test-api-key")
       assert match?({:error, _}, result)
     end
@@ -84,8 +84,8 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
       assert returned_output =~ "--prompt Describe one"
     end
 
-    test "returns {:error, _} when script is absent (no real Python env)" do
-      refute File.exists?(Path.join(Runner.scripts_dir(), "image_to_text.py"))
+    test "returns {:error, _} when the converter is absent" do
+      CrawlerIngestFixture.override("/missing/crawler-ingest")
       result = ImageToText.run_single("/tmp/image.png", "/tmp/descriptions.json", "test-api-key")
       assert match?({:error, _}, result)
     end
@@ -122,10 +122,6 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
   end
 
   setup do
-    # Missing-script cases own an empty directory. Success cases add their script
-    # below, so neither path depends on the bundled Python environment.
-    with_temp_scripts_dir()
-
     tmp_dir =
       Path.join(System.tmp_dir!(), "zaq_image_to_text_test_#{System.unique_integer([:positive])}")
 
@@ -134,42 +130,15 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
     {:ok, tmp_dir: tmp_dir}
   end
 
-  # Points Runner.scripts_dir/0 at a throwaway temp directory (via the
-  # :scripts_dir config override) and writes the fake script there, so tests
-  # never mutate the bundled priv/python/crawler-ingest tree.
   defp with_fake_image_to_text_script(opts \\ []) do
-    scripts_dir = Runner.scripts_dir()
-    path = Path.join(scripts_dir, "image_to_text.py")
-
     exit_on_ping = Keyword.get(opts, :exit_on_ping, 0)
 
-    File.write!(path, """
-    import sys
-
-    print("ARGS:" + " ".join(sys.argv[1:]))
-    print('ZAQ_PROGRESS {"stage": "image_to_text", "status": "completed"}')
-    if "--ping" in sys.argv:
-        sys.exit(#{exit_on_ping})
-    sys.exit(0)
-    """)
-  end
-
-  defp with_temp_scripts_dir do
-    scripts_dir =
-      Path.join(System.tmp_dir!(), "zaq_scripts_#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(scripts_dir)
-    previous = Application.get_env(:zaq, Runner)
-    Application.put_env(:zaq, Runner, scripts_dir: scripts_dir)
-
-    on_exit(fn ->
-      if previous,
-        do: Application.put_env(:zaq, Runner, previous),
-        else: Application.delete_env(:zaq, Runner)
-
-      File.rm_rf!(scripts_dir)
-    end)
-
-    scripts_dir
+    CrawlerIngestFixture.install(%{
+      "image-to-text" => """
+      echo "ARGS:$*"
+      echo 'ZAQ_PROGRESS {"stage": "image_to_text", "status": "completed"}'
+      if option --ping "$@" >/dev/null; then exit #{exit_on_ping}; fi
+      """
+    })
   end
 end

@@ -100,7 +100,7 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewLiveTest do
       original_runner = Application.get_env(:zaq, Zaq.Ingestion.Python.Runner)
 
       Application.put_env(:zaq, Zaq.Ingestion.Python.Runner,
-        scripts_dir: Path.join(tmp_dir, "missing")
+        executable: Path.join(tmp_dir, "missing")
       )
 
       on_exit(fn ->
@@ -129,7 +129,7 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewLiveTest do
       original_runner = Application.get_env(:zaq, Zaq.Ingestion.Python.Runner)
 
       Application.put_env(:zaq, Zaq.Ingestion.Python.Runner,
-        scripts_dir: Path.join(tmp_dir, "missing")
+        executable: Path.join(tmp_dir, "missing")
       )
 
       on_exit(fn ->
@@ -159,7 +159,7 @@ defmodule ZaqWeb.Live.BO.AI.FilePreviewLiveTest do
       missing_scripts = Path.join(tmp_dir, "missing")
       refute File.exists?(missing_scripts)
 
-      Application.put_env(:zaq, Zaq.Ingestion.Python.Runner, scripts_dir: missing_scripts)
+      Application.put_env(:zaq, Zaq.Ingestion.Python.Runner, executable: missing_scripts)
 
       on_exit(fn ->
         case original_runner do

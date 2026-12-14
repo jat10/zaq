@@ -6,10 +6,10 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
 
   alias Zaq.Accounts.People
   alias Zaq.Agent.TokenEstimator
+  alias Zaq.CrawlerIngestFixture
   alias Zaq.Ingestion
   alias Zaq.Ingestion.Api
   alias Zaq.Ingestion.{Chunk, Document, DocumentChunker, DocumentProcessor, FTSBackend}
-  alias Zaq.Ingestion.Python.Runner
   alias Zaq.Repo
   alias Zaq.SystemConfigFixtures
 
@@ -286,34 +286,13 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
     with_converter_stub(:pptx_to_md_module, stub_module, fun)
   end
 
-  defp with_fake_python_script(script_name, content, fun) when is_function(fun, 0) do
-    with_fake_python_scripts(%{script_name => content}, fun)
+  defp with_fake_crawler_command(script_name, content, fun) when is_function(fun, 0) do
+    with_fake_crawler(%{script_name => content}, fun)
   end
 
-  defp with_fake_python_scripts(scripts, fun) when is_map(scripts) and is_function(fun, 0) do
-    backups =
-      for {script_name, content} <- scripts, into: %{} do
-        path = Path.join(Runner.scripts_dir(), script_name)
-
-        backup =
-          case File.read(path) do
-            {:ok, existing} -> {:ok, existing}
-            {:error, :enoent} -> :missing
-          end
-
-        File.mkdir_p!(Path.dirname(path))
-        File.write!(path, content)
-        {path, backup}
-      end
-
-    try do
-      fun.()
-    after
-      Enum.each(backups, fn
-        {path, {:ok, backup}} -> File.write!(path, backup)
-        {path, :missing} -> File.rm(path)
-      end)
-    end
+  defp with_fake_crawler(scripts, fun) when is_map(scripts) and is_function(fun, 0) do
+    CrawlerIngestFixture.install(scripts)
+    fun.()
   end
 
   defp with_image_to_text_stub(api_key, fun) when is_function(fun, 0),
@@ -1945,32 +1924,22 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
 
     test "converts pdf to markdown when no temporary markdown exists", %{tmp_dir: tmp_dir} do
       scripts = %{
-        "pdf_to_md.py" => """
-        import os
-        import sys
-
-        pdf_path = sys.argv[1]
-        md_path = sys.argv[2]
-        images_dir = sys.argv[sys.argv.index("--images-dir") + 1]
-        pdf_name = os.path.splitext(os.path.basename(pdf_path))[0]
-        os.makedirs(os.path.join(images_dir, pdf_name), exist_ok=True)
-
-        with open(md_path, "w", encoding="utf-8") as f:
-            f.write("# PDF\\n\\nConverted PDF content.")
-
-        print("pdf converted")
+        "pdf-to-md" => """
+        images_dir=$(option --images-dir "$@")
+        filename=${1##*/}
+        mkdir -p "$images_dir/${filename%.*}"
+        printf '# PDF\n\nConverted PDF content.' > "$2"
+        echo 'pdf converted'
         """,
-        "image_dedup.py" => """
-        import sys
-        print("dedup " + sys.argv[1])
+        "image-dedup" => """
+        echo "dedup $1"
         """,
-        "clean_md.py" => """
-        import sys
-        print("clean " + sys.argv[1])
+        "clean-md" => """
+        echo "clean $1"
         """
       }
 
-      with_fake_python_scripts(scripts, fn ->
+      with_fake_crawler(scripts, fn ->
         stub_embedding_success()
 
         pdf_path = Path.join(tmp_dir, "report.pdf")
@@ -1983,8 +1952,8 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
     end
 
     test "converts docx to markdown when no temporary markdown exists", %{tmp_dir: tmp_dir} do
-      with_fake_python_script(
-        "docx_to_md.py",
+      with_fake_crawler_command(
+        "docx-to-md",
         fake_converter_script("# Docx\n\nConverted DOCX."),
         fn ->
           docx_path = Path.join(tmp_dir, "brief.docx")
@@ -1998,8 +1967,8 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
     end
 
     test "converts xlsx to markdown when no temporary markdown exists", %{tmp_dir: tmp_dir} do
-      with_fake_python_script(
-        "xlsx_to_md.py",
+      with_fake_crawler_command(
+        "xlsx-to-md",
         fake_converter_script("# Sheet\n\nConverted XLSX."),
         fn ->
           xlsx_path = Path.join(tmp_dir, "budget.xlsx")
@@ -2040,19 +2009,12 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
   end
 
   defp fake_converter_script(markdown) do
-    # Base64-encode the payload so arbitrary bytes (backslashes, quotes,
-    # newlines) survive into the generated Python verbatim — no escaping.
-    encoded = Base.encode64(markdown)
-
     """
-    import sys
-    import base64
-
-    output = sys.argv[sys.argv.index("--output") + 1]
-    with open(output, "w", encoding="utf-8") as f:
-        f.write(base64.b64decode("#{encoded}").decode("utf-8"))
-
-    print("converted")
+    output=$(option --output "$@")
+    cat > "$output" <<'MARKDOWN'
+    #{markdown}
+    MARKDOWN
+    echo converted
     """
   end
 

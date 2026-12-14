@@ -4,7 +4,7 @@ defmodule Zaq.Ingestion.Python.Steps.DocxToMd do
   alias Zaq.Ingestion.Python.Steps.ImageToText
 
   @doc """
-  Convert a DOCX file to Markdown using the Python `docx_to_md.py` script.
+  Convert a DOCX file to Markdown using the crawler-ingest `docx-to-md` subcommand.
   The output path defaults to the same basename with a `.md` extension.
 
   Set `:describe_images` to include image descriptions. Vision options are
@@ -16,7 +16,7 @@ defmodule Zaq.Ingestion.Python.Steps.DocxToMd do
   """
   def run(docx_path, md_path \\ nil, opts \\ []) do
     md_path = md_path || Path.rootname(docx_path) <> ".md"
-    ImageToText.run_converter("docx_to_md.py", [docx_path, "--output", md_path], opts)
+    ImageToText.run_converter("docx-to-md", [docx_path, "--output", md_path], opts)
   end
 
   @doc """
@@ -26,7 +26,7 @@ defmodule Zaq.Ingestion.Python.Steps.DocxToMd do
   """
   def run_folder(input_folder, output_folder, opts \\ []) do
     ImageToText.run_converter(
-      "docx_to_md.py",
+      "docx-to-md",
       ["--input-folder", input_folder, "--output-folder", output_folder],
       opts
     )

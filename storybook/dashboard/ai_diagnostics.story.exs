@@ -112,11 +112,14 @@ defmodule Storybook.Dashboard.AIDiagnostics do
             value="configured"
             hint="System Config → Image to Text"
           />
-          <ZaqWeb.Components.BOLayout.config_row
-            label="PDF Python"
-            value="available"
-            hint="mix zaq.python.fetch"
-          />
+        </.diagnostic_card>
+
+        <.diagnostic_card
+          label="Crawler Ingest"
+          event="test_pdf_pipeline"
+          button_label="Check Installation"
+        >
+          <ZaqWeb.Components.BOLayout.config_row label="Installed CLI" value="crawler-ingest 0.1.0" />
         </.diagnostic_card>
       </div>
     </div>

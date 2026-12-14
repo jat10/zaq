@@ -7,7 +7,7 @@ defmodule Zaq.Ingestion.Python.Steps.CleanMd do
     mapping = Path.join(images_folder, "duplicate_mapping.txt")
 
     if File.exists?(mapping) do
-      Runner.run("clean_md.py", [md_path, "--mapping", mapping])
+      Runner.run("clean-md", [md_path, "--mapping", mapping])
     else
       {:ok, :skipped}
     end

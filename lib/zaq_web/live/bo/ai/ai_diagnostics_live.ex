@@ -54,27 +54,19 @@ defmodule ZaqWeb.Live.BO.AI.AIDiagnosticsLive do
   end
 
   def handle_event("test_pdf_pipeline", _params, socket) do
-    socket = assign(socket, pdf_pipeline_status: :loading)
+    {:noreply,
+     socket
+     |> assign(pdf_pipeline_status: :loading)
+     |> start_async(:crawler_ingest_version, &Runner.version/0)}
+  end
 
-    status =
-      try do
-        scripts_dir = Runner.scripts_dir()
-
-        if File.dir?(scripts_dir) do
-          python = Runner.python_executable()
-
-          case Elixir.System.cmd(python, ["--version"], stderr_to_stdout: true) do
-            {_output, 0} -> :ok
-            {output, _} -> {:error, "Python unavailable: #{String.trim(output)}"}
-          end
-        else
-          {:error, "Scripts not found. Run: mix zaq.python.fetch"}
-        end
-      rescue
-        e -> {:error, Exception.message(e)}
-      end
-
+  def handle_async(:crawler_ingest_version, {:ok, status}, socket) do
     {:noreply, assign(socket, pdf_pipeline_status: status)}
+  end
+
+  def handle_async(:crawler_ingest_version, {:exit, _reason}, socket) do
+    {:noreply,
+     assign(socket, pdf_pipeline_status: {:error, "crawler-ingest version check failed"})}
   end
 
   defp load_embedding_config do

@@ -1,6 +1,10 @@
 defmodule Zaq.MixProject do
   use Mix.Project
 
+  @crawler_ingest_tag "v0.1.0"
+  # Set to the SHA-256 of the published checksums.txt after verifying the release.
+  @crawler_ingest_manifest_sha256 ""
+
   def project do
     [
       app: :zaq,
@@ -74,6 +78,7 @@ defmodule Zaq.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      crawler_ingest_dependency(),
       {:phoenix, "~> 1.8.3"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},
@@ -215,6 +220,24 @@ defmodule Zaq.MixProject do
     ]
   end
 
+  defp crawler_ingest_dependency do
+    case System.get_env("CRAWLER_INGEST_PATH") do
+      path when is_binary(path) and path != "" ->
+        {:crawler_ingest,
+         path: Path.expand(path), system_env: [{"CRAWLER_INGEST_MANIFEST_SHA256", ""}]}
+
+      _ ->
+        {:crawler_ingest,
+         github: "www-zaq-ai/crawler-ingest",
+         tag: @crawler_ingest_tag,
+         system_env: [
+           {"CRAWLER_INGEST_MANIFEST_SHA256", @crawler_ingest_manifest_sha256},
+           {"CRAWLER_INGEST_ARCHIVE", ""},
+           {"CRAWLER_INGEST_ARCHIVE_SHA256", ""}
+         ]}
+    end
+  end
+
   # Aliases are shortcuts or tasks specific to the current project.
   # For example, to install project dependencies and perform other setup tasks, run:
   #
@@ -227,8 +250,7 @@ defmodule Zaq.MixProject do
         "deps.get",
         "ecto.setup",
         "assets.setup",
-        "assets.build",
-        "zaq.python.fetch"
+        "assets.build"
       ],
       # Use the following script when you want to clone your main DB into your branch work
       "setup.branch": &setup_branch/1,
@@ -335,7 +357,6 @@ defmodule Zaq.MixProject do
     Mix.Task.run("ecto.migrate")
     Mix.Task.run("assets.setup")
     Mix.Task.run("assets.build")
-    Mix.Task.run("zaq.python.fetch")
   end
 
   defp docs do

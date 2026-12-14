@@ -9,8 +9,9 @@ defmodule Zaq.Ingestion.Python.Steps.ImageDedupCrawlerTest do
          "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAGElEQVR4nGP4//8/AwMDJsmAVRREDkodAF1zX6Fn/mpxAAAAAElFTkSuQmCC"
        )
 
-  test "the fetched crawler removes a duplicate using the installed Python environment" do
-    assert Runner.python_executable() == Path.join(File.cwd!(), ".venv/bin/python3")
+  test "the packaged crawler removes a duplicate" do
+    assert {:ok, executable} = Runner.executable_path()
+    assert Path.basename(executable) == "crawler-ingest"
 
     images_dir =
       Path.join(System.tmp_dir!(), "zaq_image_dedup_#{System.unique_integer([:positive])}")
