@@ -1,5 +1,6 @@
 defmodule ZaqWeb.Live.BO.AI.AgentsLiveTest do
   use ZaqWeb.ConnCase
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Mox
   import Phoenix.LiveViewTest
@@ -680,14 +681,18 @@ defmodule ZaqWeb.Live.BO.AI.AgentsLiveTest do
       })
 
     {:ok, config} =
-      ChannelConfig.upsert_by_provider("mattermost", %{
-        name: "MM",
-        kind: "retrieval",
-        url: "https://mattermost.example.com",
-        token: "tok",
-        enabled: true,
-        settings: %{}
-      })
+      ChannelConfig.upsert_by_provider(
+        "mattermost",
+        with_mattermost_file_limit(%{
+          provider: "mattermost",
+          name: "MM",
+          kind: "retrieval",
+          url: "https://mattermost.example.com",
+          token: "tok",
+          enabled: true,
+          settings: %{}
+        })
+      )
 
     retrieval_channel =
       %RetrievalChannel{}

@@ -5,6 +5,7 @@
 # Control locally through :rpc.call(node, Zaq.Repro.AdmissionLiveDemo, :step, [step]).
 defmodule Zaq.Repro.AdmissionLiveDemo do
   use GenServer
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Accounts
   alias Zaq.Accounts.People
@@ -104,15 +105,17 @@ defmodule Zaq.Repro.AdmissionLiveDemo do
 
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: Keyword.get(opts, :label, "Local admission demo"),
-        provider: "mattermost",
-        kind: "retrieval",
-        enabled: true,
-        url: String.trim_trailing(endpoint, "/v1"),
-        token: "local-demo-only",
-        settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot"}}
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: Keyword.get(opts, :label, "Local admission demo"),
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: String.trim_trailing(endpoint, "/v1"),
+          token: "local-demo-only",
+          settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot"}}
+        })
+      )
       |> Repo.insert!()
 
     {:ok, person} =

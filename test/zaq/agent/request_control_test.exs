@@ -1,5 +1,6 @@
 defmodule Zaq.Agent.RequestControlTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Zaq.SystemConfigFixtures
 
@@ -559,14 +560,16 @@ defmodule Zaq.Agent.RequestControlTest do
   defp canonical_person(ctx) do
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Request control",
-        provider: "mattermost",
-        kind: "retrieval",
-        enabled: true,
-        url: "https://history.example.test",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Request control",
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: "https://history.example.test",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     {:ok, person} = People.create_person(%{full_name: "Request Owner"})

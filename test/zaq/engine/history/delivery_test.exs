@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.History.DeliveryTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use Oban.Testing, repo: Zaq.Repo
   use ExUnitProperties
 
@@ -234,6 +235,12 @@ defmodule Zaq.Engine.History.DeliveryTest do
         name: "Delivery SMTP #{unique_id()}",
         provider: "email:smtp",
         kind: "retrieval",
+        settings: %{
+          "file_delivery" => %{
+            "max_attachments_per_message" => 10,
+            "max_encoded_message_bytes" => 25_000_000
+          }
+        },
         url: "https://example.invalid",
         token: "token"
       })
@@ -241,18 +248,20 @@ defmodule Zaq.Engine.History.DeliveryTest do
     end
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "Delivery #{unique_id()}",
-      provider: provider,
-      kind: "retrieval",
-      url: "https://example.invalid",
-      token: "token",
-      settings:
-        if(provider == "email:imap",
-          do: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}},
-          else: %{}
-        )
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "Delivery #{unique_id()}",
+        provider: provider,
+        kind: "retrieval",
+        url: "https://example.invalid",
+        token: "token",
+        settings:
+          if(provider == "email:imap",
+            do: %{"imap" => %{"selected_mailboxes" => ["INBOX"]}},
+            else: %{}
+          )
+      })
+    )
     |> Repo.insert!()
   end
 

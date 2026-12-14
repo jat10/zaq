@@ -1,5 +1,6 @@
 defmodule Zaq.Channels.SupervisorTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   import ExUnit.CaptureLog
 
   alias Jido.Chat.Incoming, as: ChatIncoming
@@ -179,7 +180,13 @@ defmodule Zaq.Channels.SupervisorTest do
         enabled: true,
         url: "smtp.example.com",
         token: "tok",
-        settings: %{"smtp" => %{"from_email" => "noreply@example.com"}}
+        settings: %{
+          "smtp" => %{"from_email" => "noreply@example.com"},
+          "file_delivery" => %{
+            "max_attachments_per_message" => 10,
+            "max_encoded_message_bytes" => 25_000_000
+          }
+        }
       })
 
     config
@@ -370,15 +377,18 @@ defmodule Zaq.Channels.SupervisorTest do
     end)
 
     {:ok, retrieval_config} =
-      ChannelConfig.upsert_by_provider("mattermost", %{
-        name: "Retrieval Bootstrap",
-        kind: "retrieval",
-        provider: "mattermost",
-        enabled: true,
-        url: "https://mm.example.com",
-        token: "tok",
-        settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot-1"}}
-      })
+      ChannelConfig.upsert_by_provider(
+        "mattermost",
+        with_mattermost_file_limit(%{
+          name: "Retrieval Bootstrap",
+          kind: "retrieval",
+          provider: "mattermost",
+          enabled: true,
+          url: "https://mm.example.com",
+          token: "tok",
+          settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot-1"}}
+        })
+      )
 
     {:ok, ds_config} =
       ChannelConfig.upsert_by_provider("google_drive", %{
@@ -892,15 +902,18 @@ defmodule Zaq.Channels.SupervisorTest do
     end)
 
     {:ok, channel_config} =
-      ChannelConfig.upsert_by_provider(config.provider, %{
-        name: "Mattermost Bootstrap",
-        kind: "retrieval",
-        provider: config.provider,
-        enabled: true,
-        url: config.url,
-        token: config.token,
-        settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot-1"}}
-      })
+      ChannelConfig.upsert_by_provider(
+        config.provider,
+        with_mattermost_file_limit(%{
+          name: "Mattermost Bootstrap",
+          kind: "retrieval",
+          provider: config.provider,
+          enabled: true,
+          url: config.url,
+          token: config.token,
+          settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot-1"}}
+        })
+      )
 
     Application.put_env(:zaq, :channels, %{
       mattermost: %{bridge: JidoChatBridge, adapter: StubAdapter, ingress_mode: :websocket}
@@ -993,15 +1006,18 @@ defmodule Zaq.Channels.SupervisorTest do
 
     # Create enabled retrieval config
     {:ok, retrieval_config} =
-      ChannelConfig.upsert_by_provider(config.provider, %{
-        name: "Retrieval Bootstrap",
-        kind: "retrieval",
-        provider: config.provider,
-        enabled: true,
-        url: config.url,
-        token: config.token,
-        settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot-1"}}
-      })
+      ChannelConfig.upsert_by_provider(
+        config.provider,
+        with_mattermost_file_limit(%{
+          name: "Retrieval Bootstrap",
+          kind: "retrieval",
+          provider: config.provider,
+          enabled: true,
+          url: config.url,
+          token: config.token,
+          settings: %{"jido_chat" => %{"bot_name" => "zaq", "bot_user_id" => "bot-1"}}
+        })
+      )
 
     retrieval_bridge_id = "#{retrieval_config.provider}_#{retrieval_config.id}"
 

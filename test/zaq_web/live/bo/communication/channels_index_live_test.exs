@@ -1,5 +1,6 @@
 defmodule ZaqWeb.Live.BO.Communication.ChannelsIndexLiveTest do
   use ZaqWeb.ConnCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Mox
   import Phoenix.LiveViewTest
@@ -288,7 +289,7 @@ defmodule ZaqWeb.Live.BO.Communication.ChannelsIndexLiveTest do
       |> Map.merge(attrs)
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(params)
+    |> ChannelConfig.changeset(with_mattermost_file_limit(params))
     |> Repo.insert!()
   end
 end

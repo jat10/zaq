@@ -20,6 +20,8 @@ test.describe("Connector streamed-update preferences", () => {
       await modal.locator('input[name="form[url]"]').fill("https://mattermost.example.test")
       await modal.locator('input[name="form[token]"]').fill("synthetic-stream-test-token")
       await modal.locator("#form_enabled").uncheck()
+      await modal.getByRole("button", { name: /^Advanced settings/ }).click()
+      await modal.getByLabel("Maximum file size (MB)", { exact: true }).fill("5")
       await modal.locator('button[type="submit"][form="config-form"]').click()
       await expect(modal).toBeHidden()
     }

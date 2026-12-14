@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.Conversations.PrivateChannelBoundaryTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   alias Zaq.Accounts.People
@@ -606,14 +607,16 @@ defmodule Zaq.Engine.Conversations.PrivateChannelBoundaryTest do
   test "widget readiness rejects a trusted ID belonging to another provider" do
     {:ok, other} =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Foreign connector",
-        provider: "mattermost",
-        kind: "retrieval",
-        enabled: true,
-        url: "https://mattermost.example.test",
-        token: "fixture-only"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Foreign connector",
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: "https://mattermost.example.test",
+          token: "fixture-only"
+        })
+      )
       |> Repo.insert()
 
     context = widget_context(%{channel_config_id: other.id, sender_id: "sender"})

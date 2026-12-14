@@ -1,5 +1,6 @@
 defmodule Zaq.Agent.ExecutorIntegrationTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Ecto.Query
   import Zaq.SystemConfigFixtures
@@ -801,14 +802,16 @@ defmodule Zaq.Agent.ExecutorIntegrationTest do
 
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Followup room",
-        provider: "mattermost",
-        kind: "retrieval",
-        enabled: true,
-        url: "https://history.example.test",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Followup room",
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: "https://history.example.test",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     resource = ChannelHistoryResource.for("mattermost", config.id, "room")
@@ -1010,14 +1013,16 @@ defmodule Zaq.Agent.ExecutorIntegrationTest do
 
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Admission",
-        provider: "mattermost",
-        kind: "retrieval",
-        enabled: true,
-        url: "https://history.example.test",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Admission",
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: "https://history.example.test",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     incoming =
@@ -1124,14 +1129,16 @@ defmodule Zaq.Agent.ExecutorIntegrationTest do
 
     config =
       %ChannelConfig{}
-      |> ChannelConfig.changeset(%{
-        name: "Revoked Admission",
-        provider: "mattermost",
-        kind: "retrieval",
-        enabled: true,
-        url: "https://history.example.test",
-        token: "test-token"
-      })
+      |> ChannelConfig.changeset(
+        with_mattermost_file_limit(%{
+          name: "Revoked Admission",
+          provider: "mattermost",
+          kind: "retrieval",
+          enabled: true,
+          url: "https://history.example.test",
+          token: "test-token"
+        })
+      )
       |> Repo.insert!()
 
     incoming =

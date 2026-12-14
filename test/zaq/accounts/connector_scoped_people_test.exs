@@ -1,5 +1,6 @@
 defmodule Zaq.Accounts.ConnectorScopedPeopleTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   import Zaq.CommunicationFixtures
 
   alias Zaq.Accounts.{People, PersonIdentity}
@@ -83,6 +84,8 @@ defmodule Zaq.Accounts.ConnectorScopedPeopleTest do
         )
       )
 
-    %ChannelConfig{} |> ChannelConfig.changeset(defaults) |> Repo.insert!()
+    %ChannelConfig{}
+    |> ChannelConfig.changeset(with_mattermost_file_limit(defaults))
+    |> Repo.insert!()
   end
 end

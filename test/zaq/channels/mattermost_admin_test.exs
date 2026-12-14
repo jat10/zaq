@@ -1,5 +1,6 @@
 defmodule Zaq.Channels.MattermostAdminTest do
   use Zaq.DataCase, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   alias Zaq.Channels.MattermostAdmin
   alias Zaq.Engine.ChannelConfig
@@ -480,14 +481,16 @@ defmodule Zaq.Channels.MattermostAdminTest do
     unique = System.unique_integer([:positive])
 
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: "Mattermost #{unique}",
-      provider: "mattermost",
-      kind: "retrieval",
-      url: url,
-      token: "token-#{unique}",
-      enabled: true
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: "Mattermost #{unique}",
+        provider: "mattermost",
+        kind: "retrieval",
+        url: url,
+        token: "token-#{unique}",
+        enabled: true
+      })
+    )
     |> Repo.insert!()
   end
 

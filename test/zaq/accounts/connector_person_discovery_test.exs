@@ -1,5 +1,6 @@
 defmodule Zaq.Accounts.ConnectorPersonDiscoveryTest do
   use Zaq.DataCase, async: true
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
   use ExUnitProperties
 
   alias Zaq.Accounts.{People, Person, PersonChannel, PersonIdentities, PersonIdentity}
@@ -241,14 +242,16 @@ defmodule Zaq.Accounts.ConnectorPersonDiscoveryTest do
 
   defp config(host) do
     %ChannelConfig{}
-    |> ChannelConfig.changeset(%{
-      name: host,
-      provider: "mattermost",
-      kind: "retrieval",
-      url: "https://#{host}.example.com",
-      token: "fixture-token",
-      enabled: false
-    })
+    |> ChannelConfig.changeset(
+      with_mattermost_file_limit(%{
+        name: host,
+        provider: "mattermost",
+        kind: "retrieval",
+        url: "https://#{host}.example.com",
+        token: "fixture-token",
+        enabled: false
+      })
+    )
     |> Repo.insert!()
   end
 end

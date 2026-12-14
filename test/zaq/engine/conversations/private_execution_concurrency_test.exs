@@ -1,5 +1,6 @@
 defmodule Zaq.Engine.Conversations.PrivateExecutionConcurrencyTest do
   use ExUnit.Case, async: false
+  import Zaq.ChannelDeliveryFixtures, only: [with_mattermost_file_limit: 1]
 
   import Ecto.Query
 
@@ -26,14 +27,16 @@ defmodule Zaq.Engine.Conversations.PrivateExecutionConcurrencyTest do
       Sandbox.unboxed_run(Repo, fn ->
         config =
           %ChannelConfig{}
-          |> ChannelConfig.changeset(%{
-            name: "Private execution locks",
-            provider: "mattermost",
-            kind: "retrieval",
-            enabled: true,
-            url: "https://execution-locks.example.test",
-            token: "test-token"
-          })
+          |> ChannelConfig.changeset(
+            with_mattermost_file_limit(%{
+              name: "Private execution locks",
+              provider: "mattermost",
+              kind: "retrieval",
+              enabled: true,
+              url: "https://execution-locks.example.test",
+              token: "test-token"
+            })
+          )
           |> Repo.insert!()
 
         {:ok, person} = People.create_person(%{full_name: "Execution lock owner"})
