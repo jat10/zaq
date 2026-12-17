@@ -1,6 +1,6 @@
 defmodule Zaq.Ingestion.Python.Steps.ImageToText do
   @moduledoc """
-  Runs Python image descriptions and shares vision arguments with document converters.
+  Describes extracted PDF images, prepares Office vision options and tests vision connectivity.
 
   PDF and Office conversions share the Image-to-Text settings and prompt.
   `ping/0` tests the stored configuration.
@@ -98,14 +98,6 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToText do
 
   def run(images_folder, output_json, api_key) when is_binary(api_key) do
     run(images_folder, output_json, api_key: api_key)
-  end
-
-  def run_single(image_path, output_json, opts) when is_list(opts) do
-    run_converter("image_to_text.py", [image_path, "--output", output_json], opts)
-  end
-
-  def run_single(image_path, output_json, api_key) when is_binary(api_key) do
-    run_single(image_path, output_json, api_key: api_key)
   end
 
   @doc """

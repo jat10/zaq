@@ -20,7 +20,7 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
 
   alias Zaq.Repo
   alias Zaq.SystemConfigFixtures
-  alias Zaq.TestSupport.IndexingFixtures
+  alias Zaq.TestSupport.{IndexingFixtures, TranscriptionFixture}
 
   @moduletag capture_log: true
 
@@ -170,24 +170,10 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
     path
   end
 
-  defp with_image_to_text_stub(api_key, fun) when is_function(fun, 0),
-    do: with_image_to_text_stub(api_key, Zaq.Ingestion.ImageToTextStepStub, fun)
-
-  defp with_image_to_text_stub(api_key, stub_module, fun) when is_function(fun, 0) do
-    original_step_module = Application.get_env(:zaq, :image_to_text_step_module)
-
-    SystemConfigFixtures.seed_image_to_text_config(%{model: "test-model", api_key: api_key})
-
-    try do
-      Application.put_env(:zaq, :image_to_text_step_module, stub_module)
-      fun.()
-    after
-      if is_nil(original_step_module) do
-        Application.delete_env(:zaq, :image_to_text_step_module)
-      else
-        Application.put_env(:zaq, :image_to_text_step_module, original_step_module)
-      end
-    end
+  defp convert_test_image(name, format \\ :png) do
+    record = TranscriptionFixture.image_record(format, name)
+    context = %{ingestion_input: true, image_transcription_actor: %{person: %{id: 1}}}
+    DocumentConversion.convert(%{record: record}, context)
   end
 
   describe "build_metadata/1" do
@@ -441,76 +427,54 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
       assert {:error, _} = DocumentConversion.read_file("/nonexistent/file.md", [])
     end
 
-    test "processes a png file through image-to-text", %{tmp_dir: tmp_dir} do
-      stub_embedding_success()
-
-      with_image_to_text_stub("test-api-key", fn ->
-        path = create_test_md_file(tmp_dir, "diagram.png", "not-a-real-png")
-        temporary_markdown_path = Path.join(tmp_dir, "diagram.md")
-
-        assert {:ok, markdown} = DocumentConversion.read_file(path, [])
-        assert markdown =~ "[Image: diagram.png]"
-        assert markdown =~ "Detected text from diagram.png"
-        assert File.exists?(temporary_markdown_path)
-        assert {:ok, temporary_markdown} = File.read(temporary_markdown_path)
-        assert temporary_markdown =~ "[Image: diagram.png]"
-
-        assert Document.get_by_source("diagram.md") == nil
-      end)
+    test "returns Markdown for a PNG without indexing it" do
+      TranscriptionFixture.configure_image!("Detected text from diagram.png", self())
+      assert {:ok, %{content: markdown}} = convert_test_image("diagram.png")
+      assert markdown =~ "[Image: diagram.png]"
+      assert markdown =~ "Detected text from diagram.png"
+      assert Document.get_by_source("diagram.md") == nil
     end
 
-    test "returns a descriptive error for image ingestion when API key is missing", %{
-      tmp_dir: tmp_dir
-    } do
-      stub_embedding_success()
+    test "an authenticated provider with no usable credential leaves no Markdown" do
+      TranscriptionFixture.configure_image!("Unexpected request", self(), %{
+        auth_kind: "oauth2",
+        metadata: %{"client_id" => "test-client"}
+      })
 
-      with_image_to_text_stub("", fn ->
-        path = create_test_md_file(tmp_dir, "missing-key.jpg", "not-a-real-jpg")
-        temporary_markdown_path = Path.join(tmp_dir, "missing-key.md")
+      assert {:error, :image_transcription_model_unsupported} =
+               convert_test_image("missing-key.jpg", :jpeg)
 
-        assert {:error, reason} = DocumentConversion.read_file(path, [])
-        assert is_binary(reason)
-        assert String.contains?(reason, "not configured")
-
-        refute File.exists?(temporary_markdown_path)
-        assert Document.get_by_source("missing-key.jpg") == nil
-        assert Document.get_by_source("missing-key.md") == nil
-      end)
+      refute_received {:openai_request, _, _, _, _}
+      assert Document.get_by_source("missing-key.jpg") == nil
+      assert Document.get_by_source("missing-key.md") == nil
     end
 
-    test "processes a jpeg file through image-to-text", %{tmp_dir: tmp_dir} do
-      stub_embedding_success()
+    test "a configured keyless provider can transcribe JPEG without an authorization header" do
+      TranscriptionFixture.configure_image!(
+        fn conn, _ ->
+          assert Plug.Conn.get_req_header(conn, "authorization") == []
+          {200, TranscriptionFixture.image_response("Visible text")}
+        end,
+        self(),
+        %{auth_kind: "none"}
+      )
 
-      with_image_to_text_stub("test-api-key", fn ->
-        path = create_test_md_file(tmp_dir, "photo.jpeg", "not-a-real-jpeg")
-
-        assert {:ok, markdown} = DocumentConversion.read_file(path, [])
-        assert markdown =~ "[Image: photo.jpeg]"
-      end)
+      assert {:ok, %{content: markdown}} = convert_test_image("photo.jpeg", :jpeg)
+      assert markdown =~ "[Image: photo.jpeg]"
+      assert markdown =~ "> Visible text"
     end
 
-    test "processes an image with an accented filename via ascii alias", %{tmp_dir: tmp_dir} do
-      stub_embedding_success()
-
-      with_image_to_text_stub("test-api-key", fn ->
-        path = create_test_md_file(tmp_dir, "résumé.png", "not-a-real-png")
-
-        assert {:ok, markdown} = DocumentConversion.read_file(path, [])
-        assert markdown =~ "[Image: résumé.png]"
-        # Alias temp files must be cleaned up after processing
-        assert [] == Path.wildcard(Path.join(tmp_dir, "*__zaq_tmp_*"))
-      end)
+    test "preserves an accented JPG filename in the returned Markdown" do
+      TranscriptionFixture.configure_image!("Visible text", self())
+      assert {:ok, %{content: markdown}} = convert_test_image("résumé.jpg", :jpeg)
+      assert markdown =~ "[Image: résumé.jpg]"
     end
 
-    test "strips null bytes from image description output", %{tmp_dir: tmp_dir} do
-      stub_embedding_success()
-
-      with_image_to_text_stub("test-api-key", Zaq.Ingestion.NullByteImageToTextStepStub, fn ->
-        path = create_test_md_file(tmp_dir, "diagram.png", "bytes")
-
-        assert {:ok, markdown} = DocumentConversion.read_file(path, [])
-        refute String.contains?(markdown, <<0>>)
-      end)
+    test "strips null bytes from image description output" do
+      TranscriptionFixture.configure_image!("Visible " <> <<0>> <> "text", self())
+      assert {:ok, %{content: markdown}} = convert_test_image("diagram.png")
+      assert markdown =~ "> Visible text"
+      refute String.contains?(markdown, <<0>>)
     end
 
     test "processes file containing non-UTF8 bytes", %{tmp_dir: tmp_dir} do
@@ -522,59 +486,43 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
       refute String.contains?(markdown, <<0xFF>>)
     end
 
-    test "returns error when image-to-text output is not a map", %{tmp_dir: tmp_dir} do
-      stub_embedding_success()
-
-      with_image_to_text_stub(
-        "test-api-key",
-        Zaq.Ingestion.NonMapPayloadImageToTextStepStub,
-        fn ->
-          path = create_test_md_file(tmp_dir, "test.png", "bytes")
-          assert {:error, reason} = DocumentConversion.read_file(path, [])
-          assert String.contains?(reason, "missing description")
-        end
+    test "returns a fixed error for an invalid provider response" do
+      TranscriptionFixture.configure_image!(
+        fn _, _ -> {200, %{unexpected: "private provider output"}} end,
+        self()
       )
+
+      assert {:error, reason} = convert_test_image("test.png")
+
+      assert reason in [
+               :image_transcription_response_invalid,
+               :image_transcription_request_failed
+             ]
     end
 
-    test "returns error when image-to-text map has multiple unrelated entries", %{
-      tmp_dir: tmp_dir
-    } do
-      with_image_to_text_stub(
-        "test-api-key",
-        Zaq.Ingestion.IrrelevantPayloadImageToTextStepStub,
-        fn ->
-          path = create_test_md_file(tmp_dir, "missing-entry.png", "bytes")
-
-          assert {:error, reason} = DocumentConversion.read_file(path, [])
-          assert String.contains?(reason, "missing description")
-        end
+    test "does not expose an authentication error containing private provider details" do
+      TranscriptionFixture.configure_image!(
+        fn _, _ -> {401, %{error: %{message: "private provider payload test-vision-key"}}} end,
+        self()
       )
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:error, :image_transcription_authentication_failed} =
+                   convert_test_image("denied.png")
+        end)
+
+      refute log =~ "private provider payload"
+      refute log =~ "test-vision-key"
     end
 
-    test "returns error when image-to-text description is empty", %{tmp_dir: tmp_dir} do
-      with_image_to_text_stub(
-        "test-api-key",
-        Zaq.Ingestion.EmptyDescriptionImageToTextStepStub,
-        fn ->
-          path = create_test_md_file(tmp_dir, "empty-description.png", "bytes")
+    test "rejects empty, whitespace-only and null-only transcriptions" do
+      for text <- ["", " \t\n", <<0>>] do
+        TranscriptionFixture.configure_image!(text, self())
 
-          assert {:error, reason} = DocumentConversion.read_file(path, [])
-          assert String.contains?(reason, "missing description")
-        end
-      )
-    end
-
-    test "returns error when image-to-text description is whitespace only", %{tmp_dir: tmp_dir} do
-      with_image_to_text_stub(
-        "test-api-key",
-        Zaq.Ingestion.WhitespaceDescriptionImageToTextStepStub,
-        fn ->
-          path = create_test_md_file(tmp_dir, "blank-description.png", "bytes")
-
-          assert {:error, reason} = DocumentConversion.read_file(path, [])
-          assert String.contains?(reason, "missing description")
-        end
-      )
+        assert {:error, :image_transcription_response_invalid} =
+                 convert_test_image("blank.png")
+      end
     end
   end
 
@@ -1994,52 +1942,18 @@ defmodule Zaq.Ingestion.DocumentProcessorTest do
   # ---------------------------------------------------------------------------
 
   describe "build_image_markdown multi-line description" do
-    setup do
-      stub_embedding_success()
+    test "each line of a multi-line image description is blockquoted" do
+      TranscriptionFixture.configure_image!("First line\nSecond line", self())
 
-      tmp_dir =
-        Path.join(System.tmp_dir!(), "zaq_imgmd_#{System.unique_integer([:positive])}")
-
-      File.mkdir_p!(tmp_dir)
-      on_exit(fn -> File.rm_rf!(tmp_dir) end)
-
-      {:ok, tmp_dir: tmp_dir}
+      assert {:ok, %{content: "> **[Image: multi.png]**\n> First line\n> Second line\n"}} =
+               convert_test_image("multi.png")
     end
 
-    test "each line of a multi-line image description is blockquoted", %{tmp_dir: tmp_dir} do
-      with_image_to_text_stub(
-        "test-api-key",
-        Zaq.Ingestion.MultiLineImageToTextStepStub,
-        fn ->
-          path = create_test_md_file(tmp_dir, "multi.png", "bytes")
+    test "blank image description lines are rendered as empty blockquote lines" do
+      TranscriptionFixture.configure_image!("Line one\n\nLine three", self())
 
-          assert {:ok, markdown} = DocumentConversion.read_file(path, [])
-
-          assert markdown =~ "> **[Image: multi.png]**"
-          # Each line should be prefixed with "> "
-          lines = String.split(markdown, "\n", trim: true)
-          content_lines = Enum.reject(lines, &(&1 == "> **[Image: multi.png]**"))
-
-          assert Enum.all?(content_lines, fn line ->
-                   String.starts_with?(line, ">") or line == ""
-                 end)
-        end
-      )
-    end
-
-    test "blank image description lines are rendered as empty blockquote lines", %{
-      tmp_dir: tmp_dir
-    } do
-      with_image_to_text_stub(
-        "test-api-key",
-        Zaq.Ingestion.BlankLineImageToTextStepStub,
-        fn ->
-          path = create_test_md_file(tmp_dir, "blank-line.png", "bytes")
-
-          assert {:ok, markdown} = DocumentConversion.read_file(path, [])
-          assert markdown =~ "> Line one\n>\n> Line three"
-        end
-      )
+      assert {:ok, %{content: "> **[Image: blank-line.png]**\n> Line one\n>\n> Line three\n"}} =
+               convert_test_image("blank-line.png")
     end
   end
 

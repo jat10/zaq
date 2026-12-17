@@ -1,11 +1,36 @@
 defmodule Zaq.Ingestion.Events do
   @moduledoc """
-  Standardized Ingestion role event builders.
+  Ingestion event builders and source access context.
   """
 
   use Boundary, top_level?: true, deps: [Zaq], check: [aliases: true]
 
   alias Zaq.Event
+  alias Zaq.Events.TrustedContext
+  alias Zaq.Identity.ExecutionActor
+
+  @watch_actor %{kind: :system, subject: "ingestion:watch"}
+
+  @doc "Execution identity for a watch revalidated by the ingestion worker."
+  def watch_actor, do: @watch_actor
+
+  @doc "Recovers source authority from the event actor and explicit permission option."
+  @spec source_authority(Event.t()) :: {:ok, TrustedContext.t()} | {:error, :unauthorized}
+  def source_authority(%Event{actor: actor, opts: opts}) do
+    bypass = opts[:skip_permissions] == true
+
+    case ExecutionActor.validate(actor) do
+      {:ok, @watch_actor = watch} when bypass ->
+        {:ok, %TrustedContext{actor: watch, skip_permissions: true}}
+
+      {:ok, actor} when is_map_key(actor, :person) or actor.kind == :bo_user ->
+        {:ok,
+         %TrustedContext{actor: actor, skip_permissions: bypass and is_integer(actor[:user_id])}}
+
+      _ ->
+        {:error, :unauthorized}
+    end
+  end
 
   @doc "Builds a conversion event without broadcasting materialized content."
   @spec build_convert_document_event(map(), keyword()) :: Event.t()

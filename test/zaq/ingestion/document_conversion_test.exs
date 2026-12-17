@@ -95,24 +95,35 @@ defmodule Zaq.Ingestion.DocumentConversionTest do
     end
   end
 
-  for {extension, mime_type} <- [
-        {".txt", "text/plain"},
-        {".png", "image/png"},
-        {".jpg", "image/jpeg"},
-        {".jpeg", "image/jpeg"}
-      ] do
-    test "trusted ingestion accepts #{extension}, standalone conversion rejects it" do
-      record = file_record("source#{unquote(extension)}", unquote(mime_type), "bytes")
+  test "trusted ingestion accepts TXT, standalone conversion rejects it" do
+    record = file_record("source.txt", "text/plain", "bytes")
+
+    assert {:error, :unsupported_document_format} = DocumentConversion.prepare(record, nil, %{})
+
+    assert {:ok, prepared} =
+             DocumentConversion.prepare(record, nil, %{ingestion_input: true})
+
+    assert prepared.extension == ".txt"
+    assert prepared.bytes == "bytes"
+    assert prepared.image_mode == :none
+  end
+
+  for extension <- ~w(png jpg jpeg) do
+    test "#{extension} Record metadata selects the trusted route before byte preparation" do
+      name = "source." <> unquote(extension)
+      record = file_record(name, MIME.from_path(name), "bytes")
+      lazy = %{record | content: nil}
+
+      assert DocumentConversion.standalone_image?(lazy)
 
       assert {:error, :unsupported_document_format} =
-               DocumentConversion.prepare(record, nil, %{})
+               DocumentConversion.convert(%{record: record}, %{})
 
-      assert {:ok, prepared} =
+      assert {:error, :unsupported_document_format} =
                DocumentConversion.prepare(record, nil, %{ingestion_input: true})
 
-      assert prepared.extension == unquote(extension)
-      assert prepared.bytes == "bytes"
-      assert prepared.image_mode == :none
+      assert {:error, :unauthorized} =
+               DocumentConversion.convert(%{record: lazy}, %{ingestion_input: true})
     end
   end
 

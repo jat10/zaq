@@ -4,7 +4,10 @@ defmodule Zaq.Agent.Tools.Ingestion.IndexDocumentTest do
 
   import Zaq.Ingestion.ChunkFixtures, only: [list_chunks_by_document: 1]
 
+  alias Zaq.Accounts.People
   alias Zaq.AccountsFixtures
+  alias Zaq.Agent.PromptTemplate
+  alias Zaq.Agent.Tools.DataSource.DownloadDocument
   alias Zaq.Agent.Tools.General.GetJobStatus
 
   alias Zaq.Agent.Tools.Ingestion.{
@@ -20,9 +23,25 @@ defmodule Zaq.Agent.Tools.Ingestion.IndexDocumentTest do
   alias Zaq.Contracts.Record.Provenance
   alias Zaq.Embedding.Client
   alias Zaq.Engine.Workflows
-  alias Zaq.Ingestion.{Chunk, ChunkRefresh, Document, IngestJob}
+  alias Zaq.Ingestion
+
+  alias Zaq.Ingestion.{
+    Chunk,
+    ChunkRefresh,
+    Document,
+    Events,
+    ExternalSource,
+    IndexRequest,
+    IngestChunkJob,
+    IngestJob
+  }
+
+  alias Zaq.Ingestion.Python.Runner
+  alias Zaq.Ingestion.TemporaryMaterializationStore
+  alias Zaq.Storage
+  alias Zaq.System
   alias Zaq.SystemConfigFixtures
-  alias Zaq.TestSupport.OpenAIStub
+  alias Zaq.TestSupport.{IndexingFixtures, OpenAIStub, TranscriptionFixture}
 
   @dimension 1536
 
@@ -181,16 +200,210 @@ defmodule Zaq.Agent.Tools.Ingestion.IndexDocumentTest do
     assert Repo.get!(IngestJob, required.attempt_id).error =~ "image_description_unavailable"
   end
 
+  test "queues standalone PNG, JPG and JPEG through Agent without starting Python", %{
+    actor: actor
+  } do
+    runner = TranscriptionFixture.observe_calls({Runner, :run, 3})
+
+    staging =
+      TranscriptionFixture.observe_calls({TemporaryMaterializationStore, :with_original, 4})
+
+    early_download = TranscriptionFixture.observe_calls({IndexRequest, :download, 2})
+    action_download = TranscriptionFixture.observe_calls({DownloadDocument, :run, 2})
+
+    stub_embeddings(fn _, conn ->
+      Req.Test.json(conn, OpenAIStub.embedding_response(@dimension))
+    end)
+
+    prompt = "Read the visible text and keep its original order."
+
+    assert {:ok, _} =
+             PromptTemplate.update(PromptTemplate.get_by_slug("image_to_text"), %{body: prompt})
+
+    for {name, format, admission} <- [
+          {"résumé.png", :png, :materialized},
+          {"scan.jpg", :jpeg, :lazy},
+          {"receipt.jpeg", :jpeg, :back_office}
+        ] do
+      response = "Transcription for this queued image #{Ecto.UUID.generate()}"
+      TranscriptionFixture.configure_image!(response, self())
+      bytes = TranscriptionFixture.image_bytes(format)
+      record = TranscriptionFixture.signed_disk_record!(bytes, name)
+      {:call_count, downloads_before} = :erlang.trace_info(action_download, :call_count)
+
+      root = enqueue_image(record, bytes, %{actor: actor}, admission)
+      refute_received {:openai_request, _, _, _, _}
+
+      document_id = complete(root, %{actor: actor})
+
+      assert_received {:openai_request, "POST", "/v1/responses", "", body}
+      assert body =~ prompt
+      assert body =~ "data:image/#{format};base64,#{Base.encode64(bytes)}"
+      refute body =~ name
+      refute_received {:openai_request, _, _, _, _}
+
+      assert [%{content: indexed_text}] = list_chunks_by_document(document_id)
+      assert indexed_text =~ response
+      document = Repo.get!(Document, document_id)
+      assert document.content =~ "[Image: #{name}]"
+      assert document.source == ExternalSource.source(record)
+      refute Jason.encode!(status(root, %{actor: actor})) =~ response
+
+      expected_downloads =
+        if admission == :materialized, do: downloads_before, else: downloads_before + 1
+
+      assert {:call_count, ^expected_downloads} = :erlang.trace_info(action_download, :call_count)
+    end
+
+    assert {:call_count, 0} = :erlang.trace_info(runner, :call_count)
+    assert {:call_count, 0} = :erlang.trace_info(staging, :call_count)
+    assert {:call_count, 0} = :erlang.trace_info(early_download, :call_count)
+  end
+
+  test "indexes a lazy image from an active inherited watch" do
+    download = TranscriptionFixture.observe_calls({DownloadDocument, :run, 2})
+
+    stub_embeddings(fn _, conn ->
+      Req.Test.json(conn, OpenAIStub.embedding_response(@dimension))
+    end)
+
+    text = "Current watch transcription"
+    TranscriptionFixture.configure_image!(text, self())
+
+    {record, _context} =
+      TranscriptionFixture.disk_record!(
+        TranscriptionFixture.image_bytes(:png),
+        "folder/watched.png"
+      )
+
+    assert [parent | _] = record.parent_ids
+    config_id = ExternalSource.config_id(record)
+    folder = "data_source/disk/#{config_id}/#{parent}"
+    assert {:ok, _} = Ingestion.mark_watch_active(%{source: folder, kind: :folder}, %{})
+
+    assert {:ok, %{root_job_id: root}} =
+             Ingestion.process_data_source_changes(%{
+               provider: "disk",
+               config_id: config_id,
+               records: [record]
+             })
+
+    assert %{success: 1} = Oban.drain_queue(queue: :ingestion)
+    assert %{success: 1} = IndexingFixtures.drain_chunks()
+    assert_received {:openai_request, "POST", "/v1/responses", "", _}
+    assert %{status: "completed", document_id: id} = Repo.get_by!(IngestJob, root_job_id: root)
+    assert [%{content: indexed_text}] = list_chunks_by_document(id)
+    assert indexed_text =~ text
+    assert {:call_count, 1} = :erlang.trace_info(download, :call_count)
+  end
+
+  test "a queued image with a disabled prompt fails before inference or storage", %{actor: actor} do
+    TranscriptionFixture.configure_image!("Unexpected transcription", self())
+
+    assert {:ok, _} =
+             PromptTemplate.update(PromptTemplate.get_by_slug("image_to_text"), %{active: false})
+
+    record =
+      TranscriptionFixture.signed_disk_record!(
+        TranscriptionFixture.image_bytes(:png),
+        "private.png"
+      )
+
+    materialize = TranscriptionFixture.observe_calls({DownloadDocument, :run, 2})
+    download = TranscriptionFixture.observe_calls({IndexRequest, :download, 2})
+    image = %{record: record, attempt_id: Ecto.UUID.generate()}
+    assert_failed_image(image, actor, :image_to_text_prompt_not_configured)
+    assert {:call_count, 0} = :erlang.trace_info(download, :call_count)
+    assert {:call_count, 0} = :erlang.trace_info(materialize, :call_count)
+  end
+
+  test "the worker preserves a regular Back Office reader's current source permissions" do
+    user = AccountsFixtures.user_fixture(%{must_change_password: false})
+    assert {:ok, person} = People.create_person(%{full_name: "Queue image reader"})
+    actor = %{user_id: user.id, person_id: person.id}
+
+    record =
+      TranscriptionFixture.signed_disk_record!(
+        TranscriptionFixture.image_bytes(:png),
+        "shared.png"
+      )
+
+    assert {:ok, _} =
+             Storage.grant_document_access(record.id, %{
+               person_id: person.id,
+               access_rights: ["read"]
+             })
+
+    TranscriptionFixture.configure_image!("Text permitted by the current grant", self())
+
+    stub_embeddings(fn _, conn ->
+      Req.Test.json(conn, OpenAIStub.embedding_response(@dimension))
+    end)
+
+    root = enqueue_image(record, nil, %{actor: actor}, :back_office)
+    document_id = complete(root, %{actor: actor})
+    assert_received {:openai_request, "POST", "/v1/responses", _, _}
+    assert [%{content: indexed}] = list_chunks_by_document(document_id)
+    assert indexed =~ "Text permitted by the current grant"
+
+    root = enqueue_image(record, nil, %{actor: actor}, :back_office)
+    assert {:ok, _} = Storage.replace_document_grants(record.id, [], skip_permissions: true)
+    assert %{cancelled: 1} = Oban.drain_queue(queue: :ingestion)
+    assert %{terminal: true, successful: false} = status(root, %{actor: actor})
+    assert [%{content: ^indexed}] = list_chunks_by_document(document_id)
+    refute_received {:openai_request, _, _, _, _}
+  end
+
+  test "a queued image with invalid bytes fails before inference or storage", %{actor: actor} do
+    TranscriptionFixture.configure_image!("Unexpected transcription", self())
+    image = image_input("private content that is not a PNG", "private.png")
+
+    assert_failed_image(image, actor, :image_transcription_image_invalid)
+  end
+
+  test "a missing vision provider and a blank selected model fail queued images", %{actor: actor} do
+    image = image_input(TranscriptionFixture.image_bytes(:png), "private.png")
+    assert_failed_image(image, actor, :image_transcription_model_not_configured)
+
+    TranscriptionFixture.configure_image!("Unexpected transcription", self())
+    assert {:ok, _} = System.set_config("image_to_text.model", "", empty_values: [])
+    retry = %{image | attempt_id: Ecto.UUID.generate()}
+    assert_failed_image(retry, actor, :image_transcription_model_not_configured)
+  end
+
+  test "an unavailable Agent role fails queued images without indexing partial output", %{
+    actor: actor
+  } do
+    TranscriptionFixture.configure_image!("Unexpected transcription", self())
+    image = image_input(TranscriptionFixture.image_bytes(:png), "private.png")
+    agent = Process.whereis(Zaq.Agent.Supervisor)
+    assert Process.unregister(Zaq.Agent.Supervisor)
+
+    try do
+      assert_failed_image(image, actor, :image_transcription_unavailable)
+    after
+      Process.register(agent, Zaq.Agent.Supervisor)
+    end
+  end
+
   test "requires a trusted indexing actor before conversion or embedding" do
-    input = input("# Private\n\nSource content.")
     test = self()
 
-    assert {:error, %{details: %{reason: :unauthorized}}} =
-             execute(input, %{tool_call_id: "denied", on_tool_event: &send(test, {:child, &1})})
+    for private_input <- [
+          input("# Private\n\nSource content."),
+          image_input(TranscriptionFixture.image_bytes(:png), "private.png")
+        ] do
+      assert {:error, %{details: %{reason: :unauthorized}}} =
+               execute(private_input, %{
+                 tool_call_id: "denied",
+                 on_tool_event: &send(test, {:child, &1})
+               })
+    end
 
     refute Repo.exists?(Document)
     refute Repo.exists?(ChunkRefresh)
     refute_received {:child, _event}
+    refute_received {:openai_request, _, _, _, _}
   end
 
   test "indexes descriptive metadata but takes ancestry only from the seal", %{actor: actor} do
@@ -467,6 +680,52 @@ defmodule Zaq.Agent.Tools.Ingestion.IndexDocumentTest do
     path = Path.expand("../../../../fixtures/office_images/embedded-images.docx", __DIR__)
     input(Base.encode64(File.read!(path)), "embedded-images.docx", "base64")
   end
+
+  defp enqueue_image(record, bytes, context, admission) do
+    request = %{record: record, attempt_id: Ecto.UUID.generate()}
+
+    case admission do
+      :materialized ->
+        attributes = Map.put(record.attributes, "encoding", "base64")
+        materialized = %{record | content: Base.encode64(bytes), attributes: attributes}
+
+        assert {:error, %{details: %{reason: :unsupported_document_format}}} =
+                 Jido.Exec.run(ConvertDocumentToMarkdown, %{record: materialized}, context,
+                   timeout: 0
+                 )
+
+        enqueue(%{request | record: materialized}, context)
+
+      :back_office ->
+        event =
+          Events.build_enqueue_index_document_event(request,
+            actor: context.actor,
+            back_office: true
+          )
+
+        assert {:ok, %{root_job_id: id}} = Zaq.NodeRouter.dispatch(event).response
+        id
+
+      :lazy ->
+        enqueue(request, context)
+    end
+  end
+
+  defp assert_failed_image(input, actor, reason) do
+    context = %{actor: actor}
+    root = enqueue(input, context)
+    for _ <- 1..3, do: Oban.drain_queue(queue: :ingestion, with_scheduled: true)
+
+    assert %{terminal: true, successful: false, total: 1} = snapshot = status(root, context)
+    assert Repo.get!(IngestJob, input.attempt_id).error == "Failed after 3 attempts: #{reason}"
+    private_input = input.record.content || input.record.materialization_handle
+    if is_binary(private_input), do: refute(Jason.encode!(snapshot) =~ private_input)
+    refute Repo.exists?(Document)
+    refute Repo.exists?(IngestChunkJob)
+    refute_received {:openai_request, _, _, _, _}
+  end
+
+  defp image_input(bytes, name), do: input(Base.encode64(bytes), name, "base64")
 
   defp input(content, name \\ "source.md", encoding \\ "utf-8") do
     record = %Record{

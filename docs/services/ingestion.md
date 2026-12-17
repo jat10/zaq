@@ -208,6 +208,18 @@ In Back Office, the jobs drawer shows the requester's recent batch expansions,
 including failures before any file job is created. Once a batch has expanded,
 the file jobs show the individual indexing results.
 
+Standalone PNG, JPG, and JPEG conversion requires an active, nonblank
+`image_to_text` prompt template. A missing or blank prompt returns
+`:image_to_text_prompt_not_configured` before inference. The worker revalidates the
+indexing user or watch. It sends the source Record, prompt and execution identity
+through the confidential Agent event. Agent materializes lazy content and runs
+the selected image-to-text model through ReqLLM. An image reported above the
+20 MiB source limit fails before inference. The limit also applies to the actual
+content when size metadata is missing or inaccurate. Indexing queues chunks
+only after conversion succeeds. Markdown keeps the original filename and
+transcribed lines. An unconfigured provider, blank model, invalid image or
+failed inference stops conversion before Markdown is written.
+
 #### When to reserve a refresh
 
 Reserve early when a chain is known to end in an index write. Call
@@ -486,7 +498,7 @@ or version-independent citation guarantee is implied.
 
 ### Python Runner (`Zaq.Ingestion.Python.Runner`)
 - Base wrapper for Python scripts in `priv/python/crawler-ingest/`
-- `run/2` — resolves script path, selects `.venv/bin/python3` over system `python3`, calls `System.cmd/3`
+- `run/3` — resolves the script path, selects Python and streams subprocess output through an Erlang port
 - `scripts_dir/0` — returns absolute path to the scripts directory
 - `python_executable/0` — returns venv python if available, else `"python3"`
 
@@ -500,6 +512,7 @@ or version-independent citation guarantee is implied.
 - [`ImageToText`](../../lib/zaq/ingestion/python/steps/image_to_text.ex) resolves the model, endpoint and prompt with
   `ImageToText.document_options/1` for PDF and `office_document_options/1` for DOCX, PPTX and XLSX.
   Office can use the saved API key for the configured endpoint and requires an explicit key for other endpoints.
+  PDF uses `run/3` for its extracted image folder, and diagnostics use `ping/0`.
 - `InjectDescriptions` — injects image descriptions into Markdown
 
 ### Schemas
@@ -558,7 +571,7 @@ lib/zaq/ingestion/
 │       ├── clean_md.ex           # Markdown post-processing step
 │       ├── docx_to_md.ex         # DOCX → Markdown conversion
 │       ├── image_dedup.ex        # Duplicate image removal
-│       ├── image_to_text.ex      # Vision API image description
+│       ├── image_to_text.ex      # PDF and Office vision options and diagnostics
 │       ├── inject_descriptions.ex # Inject image descriptions into Markdown
 │       ├── pdf_to_md.ex          # PDF → Markdown with image extraction
 │       ├── pptx_to_md.ex         # PPTX → Markdown conversion

@@ -32,6 +32,10 @@ defmodule Zaq.Ingestion.ExternalSource do
   def file_id(%Record{id: id} = record),
     do: to_string(attr(record, "provider_record_id") || attr(record, :provider_record_id) || id)
 
+  @doc "Returns a stable fallback basename for a source identifier and extension."
+  @spec fallback_basename(String.t(), String.t()) :: String.t()
+  def fallback_basename(id, extension), do: Integer.to_string(:erlang.phash2(id), 36) <> extension
+
   @spec source(Record.t()) :: String.t()
   def source(%Record{} = record) do
     Enum.join([@prefix, provider(record), config_id(record), file_id(record)], "/")
