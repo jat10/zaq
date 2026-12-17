@@ -5,6 +5,7 @@ defmodule Zaq.Materialization do
 
   use Boundary, top_level?: true, check: [out: false]
 
+  alias Plug.Conn.Utils
   alias Zaq.Contracts.Record
   alias Zaq.Contracts.Record.Provenance
   alias Zaq.MapUtils
@@ -32,7 +33,12 @@ defmodule Zaq.Materialization do
     materialize_handle(handle, context, error_prefix, 0, options)
   end
 
-  @doc "Downloads content for a signed source Record, retaining its metadata and provenance."
+  @doc """
+  Downloads content for a signed source Record, retaining its metadata and provenance.
+
+  Exports may change the media type. Callers that require the original representation
+  set `:materialization_mode` to `:signed_record` in their trusted context.
+  """
   @spec materialize_record(Record.t(), map(), String.t(), map()) ::
           {:ok, map()} | {:error, term()}
   def materialize_record(
@@ -47,14 +53,29 @@ defmodule Zaq.Materialization do
          :ok <- match_source(claims, locator),
          {:ok, %{record: downloaded}} <-
            materialize_verified(locator, context, prefix, 0, options),
-         :ok <- match_download(downloaded, locator) do
-      record = merge_record(record, downloaded)
-      {:ok, %{record: %{record | mime_type: downloaded.mime_type || record.mime_type}}}
+         :ok <- match_download(downloaded, locator),
+         {:ok, mime} <- download_mime_type(record.mime_type, downloaded.mime_type, context) do
+      merged = merge_record(record, downloaded)
+      {:ok, %{record: %{merged | mime_type: mime}}}
     end
   end
 
   def materialize_record(_record, _context, _prefix, _options),
     do: {:error, :materialized_source_record_required}
+
+  defp download_mime_type(expected, actual, %{materialization_mode: :signed_record})
+       when is_binary(expected) and is_binary(actual) do
+    actual = String.trim(actual)
+
+    case Utils.media_type(actual) do
+      :error when actual == "" -> {:ok, expected}
+      {:ok, "application", "octet-stream", _} -> {:ok, expected}
+      {:ok, type, subtype, _} when type <> "/" <> subtype == expected -> {:ok, expected}
+      _ -> {:error, :download_media_type_mismatch}
+    end
+  end
+
+  defp download_mime_type(original, downloaded, _context), do: {:ok, downloaded || original}
 
   defp match_source(claims, %{type: "disk_document", locator: locator}),
     do: match_locator(claims, "disk", locator)

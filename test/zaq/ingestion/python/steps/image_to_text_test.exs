@@ -97,42 +97,7 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
     end
   end
 
-  describe "run_single/3" do
-    test "passes single image, output, and options to the script", %{tmp_dir: tmp_dir} do
-      with_fake_image_to_text_script(expected_api_key: "test-api-key")
-
-      output = Path.join(tmp_dir, "single.json")
-
-      assert {:ok, returned_output} =
-               ImageToText.run_single("/tmp/image.png", output,
-                 api_key: "test-api-key",
-                 endpoint: "https://vision.example.test/v1",
-                 model: "vision-model",
-                 prompt: "Describe one"
-               )
-
-      assert returned_output =~ "ARGS:/tmp/image.png"
-      assert returned_output =~ "--output #{output}"
-      assert returned_output =~ "--api-key [REDACTED]"
-      refute returned_output =~ "test-api-key"
-      assert returned_output =~ "--api-url https://vision.example.test/v1"
-      assert returned_output =~ "--model vision-model"
-      assert returned_output =~ "--prompt Describe one"
-    end
-
-    test "returns {:error, _} when script is absent (no real Python env)" do
-      refute File.exists?(Path.join(Runner.scripts_dir(), "image_to_text.py"))
-      result = ImageToText.run_single("/tmp/image.png", "/tmp/descriptions.json", "test-api-key")
-      assert match?({:error, _}, result)
-    end
-
-    test "returns a two-element tagged tuple" do
-      result = ImageToText.run_single("/tmp/nonexistent.jpg", "/tmp/output.json", "some-key")
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-  end
-
-  test "single images and folders receive shared vision flags without Office flags" do
+  test "image folders receive shared vision flags without Office flags" do
     with_fake_image_to_text_script()
 
     opts = [
@@ -146,15 +111,13 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
       quiet: true
     ]
 
-    for run <- [&ImageToText.run/3, &ImageToText.run_single/3] do
-      assert {:ok, output} = run.("input", "output.json", opts)
-      assert output =~ "--model vision-model"
-      assert output =~ "--no-clean"
+    assert {:ok, output} = ImageToText.run("input", "output.json", opts)
+    assert output =~ "--model vision-model"
+    assert output =~ "--no-clean"
 
-      for flag <-
-            ~w(--describe-images --request-timeout --images-dir --report --report-folder --quiet) do
-        refute flag in String.split(output)
-      end
+    for flag <-
+          ~w(--describe-images --request-timeout --images-dir --report --report-folder --quiet) do
+      refute flag in String.split(output)
     end
   end
 
@@ -188,14 +151,14 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
     end
   end
 
-  test "rejects stdin for single images and folders" do
-    opts = [system_prompt_file: "/tmp/prompt.txt", system_prompt_file: "-"]
-
-    assert {:error, :unsupported_prompt_stdin} =
-             ImageToText.run_single("/tmp/image.png", "/tmp/descriptions.json", opts)
-
-    assert {:error, :unsupported_prompt_stdin} =
-             ImageToText.run("/tmp/images", "/tmp/descriptions.json", system_prompt_file: "-")
+  test "rejects stdin for image folders even when given an earlier file" do
+    for opts <- [
+          [system_prompt_file: "-"],
+          [system_prompt_file: "/tmp/prompt.txt", system_prompt_file: "-"]
+        ] do
+      assert {:error, :unsupported_prompt_stdin} =
+               ImageToText.run("/tmp/images", "/tmp/descriptions.json", opts)
+    end
   end
 
   test "redacts a key inherited by Python without sending it as an argument" do
@@ -219,7 +182,7 @@ defmodule Zaq.Ingestion.Python.Steps.ImageToTextTest do
 
     for opts <- [[], [api_key: ""]] do
       assert {:error, %{exit_code: 23, output: "provider rejected [REDACTED]"}} =
-               ImageToText.run_single("/tmp/image.png", "/tmp/descriptions.json", opts)
+               ImageToText.run("/tmp/images", "/tmp/descriptions.json", opts)
     end
   end
 

@@ -18,7 +18,9 @@ defmodule Zaq.Agent.Api do
 
   require Logger
 
+  alias Jido.Action.Error.{ExecutionFailureError, InvalidInputError, TimeoutError}
   alias Zaq.Agent
+  alias Zaq.Agent.Actions.TranscribeImage
 
   alias Zaq.Agent.{
     ErrorMessage,
@@ -32,14 +34,31 @@ defmodule Zaq.Agent.Api do
     Status
   }
 
+  alias Zaq.Agent.Tools.ActionContract
   alias Zaq.Channels.EventNames
   alias Zaq.Contracts.CredentialMutation
+  alias Zaq.Contracts.Record
   alias Zaq.Engine.Messages.{Incoming, Outgoing}
   alias Zaq.Event
   alias Zaq.EventHop
   alias Zaq.Identity.ExecutionActor
+  alias Zaq.Ingestion.Events, as: IngestionEvents
   alias Zaq.InternalBoundaries
   alias Zaq.Utils.ParseUtils
+
+  @image_transcription_errors Map.new(
+                                [
+                                  :image_transcription_model_not_configured,
+                                  :image_transcription_model_unsupported,
+                                  :image_transcription_image_invalid,
+                                  :image_transcription_record_unavailable,
+                                  :image_transcription_response_invalid,
+                                  :image_transcription_authentication_failed,
+                                  :image_transcription_timeout,
+                                  :image_transcription_request_failed
+                                ],
+                                &{Atom.to_string(&1), &1}
+                              )
 
   @doc """
   Dispatches an agent-role event routed by `Zaq.NodeRouter`.
@@ -52,6 +71,12 @@ defmodule Zaq.Agent.Api do
 
   - `:processing_status` — confidential, read-only canonical input references
     and processing states for the current Person, for Engine authorization/projection.
+
+  - `:transcribe_image` — confidential inference on a trusted image Record
+    with a nonblank prompt and a trusted execution actor. Lazy Records require a
+    signed source and matching materialization handle. Success returns
+    `{:ok, %{text: text}}`. Invalid input, denied authority, and inference failures
+    return fixed error codes. The returned event clears the request.
 
   - `:invoke` — generic passthrough to `InternalBoundaries.invoke_request/1`.
 
@@ -100,6 +125,11 @@ defmodule Zaq.Agent.Api do
 
   def handle_event(%Event{} = event, :processing_status, _context),
     do: %{event | response: RequestControl.processing_status(event), next_hop: nil}
+
+  def handle_event(%Event{} = event, :transcribe_image, _context) do
+    response = transcribe_image(event)
+    %{event | request: nil, response: response, next_hop: nil}
+  end
 
   def handle_event(%Event{} = event, :invoke, _context),
     do: InternalBoundaries.invoke_request(event)
@@ -251,6 +281,54 @@ defmodule Zaq.Agent.Api do
   def handle_event(%Event{} = event, action, _context) do
     %{event | response: {:error, {:unsupported_action, action}}}
   end
+
+  defp transcribe_image(
+         %Event{opts: opts, request: %{record: %Record{kind: :file}, prompt: prompt} = request} =
+           event
+       )
+       when is_list(opts) and map_size(request) == 2 and is_binary(prompt) do
+    limit = opts[:materialization_max_bytes]
+
+    with true <- Keyword.get(opts, :confidential) == true,
+         true <- is_nil(limit) or (is_integer(limit) and limit > 0),
+         {:ok, authority} <- IngestionEvents.source_authority(event) do
+      context = %{
+        actor: authority.actor,
+        skip_permissions: authority.skip_permissions,
+        event_opts: [confidential: true],
+        materialization_mode: :signed_record,
+        materialization_max_bytes: limit
+      }
+
+      ActionContract.execute(TranscribeImage, request, context,
+        timeout: TranscribeImage.tool_timeout_ms(),
+        max_retries: 0,
+        log_level: :warning,
+        trace_payload: false
+      )
+      |> image_transcription_response()
+    else
+      false -> {:error, :invalid_image_transcription_request}
+      {:error, _reason} = error -> error
+    end
+  end
+
+  defp transcribe_image(_event), do: {:error, :invalid_image_transcription_request}
+
+  defp image_transcription_response({:ok, %{text: text}}) when is_binary(text),
+    do: {:ok, %{text: text}}
+
+  defp image_transcription_response({:error, %InvalidInputError{}}),
+    do: {:error, :invalid_image_transcription_request}
+
+  defp image_transcription_response({:error, %ExecutionFailureError{message: message}}),
+    do:
+      {:error, Map.get(@image_transcription_errors, message, :image_transcription_request_failed)}
+
+  defp image_transcription_response({:error, %TimeoutError{}}),
+    do: {:error, :image_transcription_timeout}
+
+  defp image_transcription_response(_result), do: {:error, :image_transcription_request_failed}
 
   # Channels build assigns from JSON (string keys); in-process callers such as
   # the workflow `RunAgent` tool set an atom-keyed `:agent_selection`. Accept both

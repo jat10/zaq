@@ -17,6 +17,7 @@ defmodule Zaq.Agent.Actions.TranscriptionInput do
     :data_source_bridge_module,
     :communication_bridge_module,
     :materialization_handle_opts,
+    :materialization_mode,
     :tool_call_id,
     :tool_invocation_path,
     :on_tool_event,
@@ -52,35 +53,52 @@ defmodule Zaq.Agent.Actions.TranscriptionInput do
 
   def parse_record_input(_input, _opts), do: {:error, "expected a file Record"}
 
-  def materialize(%Record{kind: :file, content: content} = record, _context, _max_bytes)
+  def materialize(%Record{kind: :file, content: content} = record, context, max_bytes)
       when not is_nil(content),
-      do: {:ok, record}
+      do: check_limit(record, effective_limit(context, max_bytes), max_bytes)
+
+  def materialize(
+        %Record{kind: :file} = record,
+        %{materialization_mode: :signed_record} = context,
+        max_bytes
+      ),
+      do: download(%{record: record}, context, max_bytes)
+
+  def materialize(_input, %{materialization_mode: :signed_record}, _max_bytes),
+    do: {:error, :invalid_record}
 
   def materialize(%Record{kind: :file, materialization_handle: handle}, context, max_bytes),
-    do: download(handle, context, max_bytes)
+    do: download_handle(handle, context, max_bytes)
 
   def materialize(%{materialization_handle: handle} = input, context, max_bytes)
       when map_size(input) == 1,
-      do: download(handle, context, max_bytes)
+      do: download_handle(handle, context, max_bytes)
 
   def materialize(_record, _context, _max_bytes), do: {:error, :invalid_record}
 
-  defp download(handle, context, max_bytes) when is_binary(handle) and handle != "" do
+  defp download_handle(handle, context, max_bytes) when is_binary(handle) and handle != "",
+    do: download(%{materialization_handle: handle}, context, max_bytes)
+
+  defp download_handle(_handle, _context, _max_bytes), do: {:error, :unavailable_record}
+
+  defp download(params, context, max_bytes) do
+    limit = effective_limit(context, max_bytes)
+
     action_context =
       context
       |> Map.take(@download_context_keys)
-      |> Map.put(:materialization_max_bytes, max_bytes)
+      |> Map.put(:materialization_max_bytes, limit)
 
-    case ActionContract.execute(
-           DownloadDocument,
-           %{materialization_handle: handle},
-           action_context,
-           timeout: 0,
-           max_retries: 0,
-           trace_payload: false
-         ) do
+    opts = [timeout: 0, max_retries: 0, trace_payload: false]
+
+    opts =
+      if context[:event_opts][:confidential],
+        do: Keyword.put(opts, :log_level, :emergency),
+        else: opts
+
+    case ActionContract.execute(DownloadDocument, params, action_context, opts) do
       {:ok, %{record: %Record{kind: :file} = record}} ->
-        {:ok, record}
+        check_limit(record, limit, max_bytes)
 
       {:error, %ActionError.ExecutionFailureError{details: %{reason: :file_too_large}}} ->
         {:error, :file_too_large}
@@ -90,12 +108,32 @@ defmodule Zaq.Agent.Actions.TranscriptionInput do
     end
   end
 
-  defp download(_handle, _context, _max_bytes), do: {:error, :unavailable_record}
+  defp effective_limit(%{materialization_max_bytes: cap}, max_bytes)
+       when is_integer(cap) and cap > 0,
+       do: min(cap, max_bytes)
 
-  def decode(%Record{content: content, attributes: attrs}, limit) when is_binary(content) do
-    encoding = Map.get(attrs || %{}, "encoding") || Map.get(attrs || %{}, :encoding)
+  defp effective_limit(_context, max_bytes), do: max_bytes
 
-    case encoding do
+  # The Action already enforces its own limit when decoding.
+  defp check_limit(%Record{content: content} = record, cap, max_bytes)
+       when cap < max_bytes and is_binary(content) and byte_size(content) > cap do
+    # Only the final Base64 group can straddle the limit. Let the decoder
+    # handle padding instead of decoding every file twice.
+    if encoding(record) == "base64" and
+         (byte_size(content) <= div(cap, 3) * 4 or match?({:ok, _}, decode(record, cap))) do
+      {:ok, record}
+    else
+      {:error, :file_too_large}
+    end
+  end
+
+  defp check_limit(record, _cap, _max_bytes), do: {:ok, record}
+
+  defp encoding(%Record{attributes: attrs}),
+    do: Map.get(attrs || %{}, "encoding") || Map.get(attrs || %{}, :encoding)
+
+  def decode(%Record{content: content} = record, limit) when is_binary(content) do
+    case encoding(record) do
       "base64" when byte_size(content) <= div(limit + 2, 3) * 4 ->
         decode_base64(content, limit)
 

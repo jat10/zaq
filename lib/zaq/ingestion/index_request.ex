@@ -6,11 +6,13 @@ defmodule Zaq.Ingestion.IndexRequest do
   alias Zaq.Agent.Tools.DataSource.DownloadDocument
   alias Zaq.Channels.Materializers.DataSourceDocument
   alias Zaq.Contracts.{DocumentSelection, Record}
+  alias Zaq.Identity.ActorNormalizer
 
   alias Zaq.Ingestion.{
     ChunkRefresh,
     ChunkRefreshSource,
     DocumentConversion,
+    Events,
     ExternalSource,
     IngestBatchWorker,
     IngestJob,
@@ -97,7 +99,21 @@ defmodule Zaq.Ingestion.IndexRequest do
   @doc "Loads the current actor or watch context for a queued file."
   def worker_context(job) do
     with {:ok, context} <- worker_authority(job) do
-      {:ok, Map.put(context, :ingestion_input, true)}
+      {:ok,
+       Map.merge(context, %{
+         ingestion_input: true,
+         image_transcription_actor: image_transcription_actor(context)
+       })}
+    end
+  end
+
+  defp image_transcription_actor(%{watch_record: %Record{}}),
+    do: Events.watch_actor()
+
+  defp image_transcription_actor(%{actor: %{user_id: user_id} = actor}) do
+    case ActorNormalizer.person_id(actor) do
+      nil -> %{kind: :bo_user, subject: to_string(user_id), user_id: user_id}
+      person_id -> %{person: %{id: person_id}, user_id: user_id}
     end
   end
 
@@ -122,31 +138,53 @@ defmodule Zaq.Ingestion.IndexRequest do
     end
   end
 
+  @doc "Keeps a fresh standalone image lazy until inference and downloads other sources."
+  @spec conversion_record(Record.t(), map()) :: {:ok, Record.t()} | {:error, term()}
+  def conversion_record(%Record{content: nil} = record, context) do
+    if DocumentConversion.standalone_image?(record) do
+      ensure_download_handle(record)
+    else
+      download(record, context)
+    end
+  end
+
+  def conversion_record(%Record{} = record, context), do: download(record, context)
+
   @doc "Downloads an authorized lazy Channels record through the existing Action."
   def download(%Record{content: content} = record, _context)
       when is_binary(content) or is_list(content),
       do: {:ok, record}
 
   def download(%Record{} = record, context) do
-    with {:ok, handle} <- download_handle(record),
+    with {:ok, record} <- ensure_download_handle(record),
          {:ok, %{record: downloaded}} <-
            ProcessingActions.execute(
              DownloadDocument,
-             %{record: %{record | materialization_handle: handle}},
+             %{record: record},
              RecordSource.channels_context(context)
            ) do
       {:ok, downloaded}
     end
   end
 
-  defp download_handle(%Record{materialization_handle: handle}) when is_binary(handle),
-    do: {:ok, handle}
+  defp ensure_download_handle(%Record{materialization_handle: handle} = record)
+       when is_binary(handle),
+       do: {:ok, record}
 
-  defp download_handle(record) do
-    DataSourceDocument.issue(ExternalSource.provider(record), ExternalSource.file_id(record), %{
+  defp ensure_download_handle(record) do
+    metadata = %{
       "config_id" => ExternalSource.config_id(record),
       "document_mime_type" => record.mime_type
-    })
+    }
+
+    with {:ok, handle} <-
+           DataSourceDocument.issue(
+             ExternalSource.provider(record),
+             ExternalSource.file_id(record),
+             metadata
+           ) do
+      {:ok, %{record | materialization_handle: handle}}
+    end
   end
 
   @doc "Rehydrates the materialized input on the worker, where the stored bytes are private."

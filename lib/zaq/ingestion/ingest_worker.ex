@@ -98,7 +98,7 @@ defmodule Zaq.Ingestion.IngestWorker do
   defp worker_record(job, %{"content" => nil}, context) do
     with {:ok, fresh, context} <- IndexRequest.fetch_lazy(job.file_path, context),
          {:ok, _id} <- ChunkRefresh.reserve(job.id, fresh, context),
-         {:ok, record} <- IndexRequest.download(fresh, context) do
+         {:ok, record} <- IndexRequest.conversion_record(fresh, context) do
       {:ok, record, context}
     end
   end

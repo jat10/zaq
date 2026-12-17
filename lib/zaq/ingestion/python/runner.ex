@@ -32,8 +32,6 @@ defmodule Zaq.Ingestion.Python.Runner do
       Runner.run("pdf_to_md.py", ["report.pdf", "report.md"])
       # => {:ok, output} | {:error, %{exit_code: code, output: output}}
 
-      Runner.run("image_to_text.py", args, on_progress: &handle/1)
-
   """
   @spec run(String.t(), [String.t()], keyword()) :: {:ok, String.t()} | {:error, term()}
   def run(script_name, args \\ [], opts \\ []) do

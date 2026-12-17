@@ -1001,6 +1001,13 @@ or refused, even if they contain text. Invalid Action parameters return Jido
 input validation errors. Execution failures return `image_transcription_*`
 codes without image bytes, credentials, or provider payloads.
 
+Standalone PNG and JPEG ingestion sends a confidential `:transcribe_image`
+event with a trusted Record, a nonblank prompt, and the execution actor. The
+Action redeems lazy Records through `DownloadDocument`, which checks that the
+handle matches the signed source. Ingestion limits decoded images to 20 MiB.
+The response envelope drops the request. The event and its download hops stay
+out of NodeRouter broadcasts. Action traces omit the prompt, image and response.
+
 ### Query Filters (`Zaq.Agent.QueryFilters`)
 - Canonical helper module for retrieval filter normalization and composition
 - Prevents ad-hoc filter shaping across retrieval callers

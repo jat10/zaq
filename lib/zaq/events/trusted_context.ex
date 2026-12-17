@@ -22,6 +22,7 @@ defmodule Zaq.Events.TrustedContext do
 
   @trusted_event_opt_keys [
     :bridge_module,
+    :confidential,
     :data_source_bridge_module,
     :materialization_verified,
     :skip_permissions
