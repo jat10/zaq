@@ -22,8 +22,9 @@ defmodule Zaq.Ingestion.IndexRequestTest do
 
   alias Zaq.Ingestion
   alias Zaq.Ingestion.IndexRequest
+  alias Zaq.Materialization.Handle
   alias Zaq.SystemConfigFixtures
-  alias Zaq.TestSupport.{IndexingFixtures, OpenAIStub}
+  alias Zaq.TestSupport.{IndexingFixtures, OpenAIStub, TranscriptionFixture}
 
   test "rejects empty index admission without persisting jobs or inputs" do
     user = AccountsFixtures.super_admin_fixture(%{must_change_password: false})
@@ -54,6 +55,26 @@ defmodule Zaq.Ingestion.IndexRequestTest do
     assert {:ok, ^row_record} = IndexRequest.download(row_record, %{})
   end
 
+  test "defers a fresh signed image and can issue its missing materialization handle" do
+    record =
+      TranscriptionFixture.signed_disk_record!(
+        TranscriptionFixture.image_bytes(:png),
+        "image.png"
+      )
+
+    assert {:ok, ^record} = IndexRequest.conversion_record(record, %{})
+
+    assert {:ok, %Record{content: nil, materialization_handle: handle} = lazy} =
+             IndexRequest.conversion_record(%{record | materialization_handle: nil}, %{})
+
+    assert %{lazy | materialization_handle: record.materialization_handle} == record
+
+    assert {:ok, %{type: "data_source_document", locator: %{"file_id" => file_id}}} =
+             Handle.verify(handle)
+
+    assert file_id == record.id
+  end
+
   test "rejects malformed attempt IDs for a signed file" do
     user = AccountsFixtures.super_admin_fixture(%{must_change_password: false})
     context = %{actor: %{user_id: user.id}, node_router: Zaq.NodeRouter}
@@ -82,6 +103,50 @@ defmodule Zaq.Ingestion.IndexRequestTest do
   test "rejects legacy worker authority" do
     assert {:error, :invalid_index_document_input} =
              IndexRequest.worker_context(%IngestJob{index_input: nil})
+  end
+
+  test "a queued image uses the revalidated Back Office actor" do
+    user = AccountsFixtures.super_admin_fixture(%{must_change_password: false})
+    job = %IngestJob{index_input: %{"owner_id" => user.id}}
+    subject = to_string(user.id)
+
+    assert {:ok,
+            %{
+              image_transcription_actor: %{kind: :bo_user, subject: ^subject},
+              actor: %{user_id: user_id}
+            }} = IndexRequest.worker_context(job)
+
+    assert user_id == user.id
+
+    assert {:error, :unauthorized} =
+             IndexRequest.worker_context(put_in(job.index_input["owner_id"], -1))
+  end
+
+  test "only an active authorized watch supplies the system image transcription actor" do
+    folder_source = "data_source/google_drive/image-watch/folder"
+
+    assert {:ok, record} =
+             Provenance.seal(
+               %Record{
+                 id: "diagram",
+                 kind: :file,
+                 name: "diagram.png",
+                 parent_id: "folder",
+                 parent_ids: ["folder"]
+               },
+               %{"provider" => "google_drive", "config_id" => "image-watch"}
+             )
+
+    job = %IngestJob{
+      index_input: %{"watch" => true},
+      source_record: IndexRequest.input_metadata(record)
+    }
+
+    assert {:error, :watch_no_longer_active} = IndexRequest.worker_context(job)
+    assert {:ok, _} = Ingestion.mark_watch_active(%{source: folder_source, kind: :folder}, %{})
+
+    assert {:ok, %{image_transcription_actor: %{kind: :system, subject: "ingestion:watch"}}} =
+             IndexRequest.worker_context(job)
   end
 
   property "restores signed record bytes and provenance" do

@@ -41,10 +41,8 @@ defmodule Zaq.Ingestion.TemporaryMaterializationStore do
     with :ok <- File.chmod(root_path, 0o700), do: File.write(absolute_path, content, [:exclusive])
   end
 
-  defp filename(record, ext) do
-    base = record |> ExternalSource.file_id() |> :erlang.phash2() |> Integer.to_string(36)
-    base <> ext
-  end
+  defp filename(record, ext),
+    do: record |> ExternalSource.file_id() |> ExternalSource.fallback_basename(ext)
 
   defp materialization_root do
     suffix = Base.url_encode64(:crypto.strong_rand_bytes(18), padding: false)

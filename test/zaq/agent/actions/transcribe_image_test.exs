@@ -4,7 +4,10 @@ defmodule Zaq.Agent.Actions.TranscribeImageTest do
 
   alias Zaq.Accounts.People
   alias Zaq.Agent.Actions.TranscribeImage
+  alias Zaq.Agent.Actions.TranscriptionInput
+  alias Zaq.Agent.Events
   alias Zaq.Agent.Executor
+  alias Zaq.Agent.Tools.DataSource.DownloadDocument
   alias Zaq.Agent.Tools.Registry
   alias Zaq.Contracts.Record
   alias Zaq.Contracts.Record.Provenance
@@ -12,22 +15,19 @@ defmodule Zaq.Agent.Actions.TranscribeImageTest do
   alias Zaq.Engine.Workflows
   alias Zaq.Event
   alias Zaq.Storage
-  alias Zaq.System
-  alias Zaq.System.ImageToTextConfig
-  alias Zaq.SystemConfigFixtures
   alias Zaq.TestSupport.{IntegrationAgent, OpenAIStub, ToolCallingLLMStub, TranscriptionFixture}
 
-  @png Base.decode64!(
-         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
-       )
-  @jpeg Base.decode64!(
-          "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q=="
-        )
+  alias Zaq.TestSupport.TranscriptionFixture.LocalRouter
+
+  @png TranscriptionFixture.image_bytes(:png)
+  @jpeg TranscriptionFixture.image_bytes(:jpeg)
   @gif87a Base.decode64!("R0lGODdhAQABAIABAAAAAP///ywAAAAAAQABAAACAkQBADs=")
   @gif89a Base.decode64!("R0lGODlhAQABAPAAAP///wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==")
   @webp Base.decode64!("UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAgA0JaQAA3AA/vuUAAA=")
   @prompt " Extract only visible text.\nPreserve line breaks. "
   @model "gpt-4.1-mini"
+  @ingestion_prompt "Private image transcription prompt"
+  @ingestion_actor %{person: %{id: 123}}
 
   defmodule SmallImageConfig do
     def get(:zaq, :message_trace_artifact_max_bytes, _default), do: 67
@@ -425,6 +425,338 @@ defmodule Zaq.Agent.Actions.TranscribeImageTest do
     end
   end
 
+  describe "confidential ingestion events" do
+    setup do
+      :ok = Phoenix.PubSub.subscribe(Zaq.PubSub, "node_router:events")
+    end
+
+    test "transcribes trusted PNG and JPEG Records without broadcasting the event" do
+      start_vision(fn conn, _body ->
+        assert Plug.Conn.get_req_header(conn, "authorization") == ["Bearer test-vision-key"]
+        {200, vision_response(%{type: "output_text", text: "Read from the image"})}
+      end)
+
+      download = TranscriptionFixture.observe_calls({DownloadDocument, :run, 2})
+
+      for format <- [:png, :jpeg] do
+        record = event_record(format)
+        bytes = record.content
+
+        record =
+          if format == :jpeg do
+            %{record | content: Base.encode64(bytes), attributes: %{"encoding" => "base64"}}
+          else
+            record
+          end
+
+        event = Events.build_transcribe_image_event(record, @ingestion_prompt, @ingestion_actor)
+
+        assert event.actor == @ingestion_actor
+        assert event.request == %{record: record, prompt: @ingestion_prompt}
+        assert event.opts == [action: :transcribe_image, confidential: true]
+
+        assert %Event{request: nil, response: {:ok, %{text: "Read from the image"}}} =
+                 LocalRouter.dispatch(event)
+
+        assert_receive {:openai_request, "POST", "/v1/responses", _, body}
+        assert body =~ @ingestion_prompt
+        assert body =~ "data:#{record.mime_type};base64,#{Base.encode64(bytes)}"
+
+        trace_id = event.trace_id
+        refute_received {:node_router_event, %Event{trace_id: ^trace_id}}
+      end
+
+      assert {:call_count, 0} = :erlang.trace_info(download, :call_count)
+    end
+
+    test "the event accepts valid GIF and WebP images supported by the Action" do
+      configure_vision!("Recognized text")
+
+      for {mime, bytes} <- [{"image/gif", @gif89a}, {"image/webp", @webp}] do
+        record = %{image_record() | mime_type: mime, content: bytes}
+        event = Events.build_transcribe_image_event(record, @ingestion_prompt, @ingestion_actor)
+
+        assert %Event{request: nil, response: {:ok, %{text: "Recognized text"}}} =
+                 LocalRouter.dispatch(event)
+
+        assert_receive {:openai_request, _, _, _, body}
+        assert body =~ "data:#{mime};base64,#{Base.encode64(bytes)}"
+      end
+    end
+
+    test "redeems a signed lazy image once with the current reader's authority" do
+      configure_vision!("Authorized image text")
+      record = TranscriptionFixture.signed_disk_record!(@png, "private.png")
+      actor = %{person: %{id: grant_access(record).id}}
+      download = TranscriptionFixture.observe_calls({DownloadDocument, :run, 2})
+      event = Events.build_transcribe_image_event(record, @ingestion_prompt, actor)
+
+      assert %Event{request: nil, response: {:ok, %{text: "Authorized image text"}}} =
+               LocalRouter.dispatch(event)
+
+      assert {:call_count, 1} = :erlang.trace_info(download, :call_count)
+      assert_received {:openai_request, "POST", "/v1/responses", "", body}
+      assert body =~ Base.encode64(@png)
+      refute body =~ record.materialization_handle
+      refute body =~ record.name
+      refute_received {:node_router_event, %Event{opts: [{:action, :materialize_document} | _]}}
+    end
+
+    test "signed Record materialization refuses a detached handle" do
+      record = TranscriptionFixture.signed_disk_record!(@png, "private.png")
+      download = TranscriptionFixture.observe_calls({DownloadDocument, :run, 2})
+
+      assert {:error, :invalid_record} =
+               TranscriptionInput.materialize(
+                 %{materialization_handle: record.materialization_handle},
+                 %{materialization_mode: :signed_record},
+                 byte_size(@png)
+               )
+
+      assert {:call_count, 0} = :erlang.trace_info(download, :call_count)
+    end
+
+    test "rejects inaccessible or mismatched lazy images and forged watch authority" do
+      configure_vision!("Must not infer")
+      record = TranscriptionFixture.signed_disk_record!(@png, "private.png")
+      other = TranscriptionFixture.signed_disk_record!(@png, "other.png")
+      person = grant_access(record)
+      actor = %{person: %{id: person.id}}
+      watch = %{kind: :system, subject: "ingestion:watch"}
+
+      assert {:ok, _} =
+               Storage.grant_document_access(other.id, %{
+                 person_id: person.id,
+                 access_rights: ["read"]
+               })
+
+      for {candidate, identity, reason} <- [
+            {record, @ingestion_actor, :image_transcription_record_unavailable},
+            {%{record | provenance_ref: nil}, actor, :image_transcription_record_unavailable},
+            {%{record | materialization_handle: other.materialization_handle}, actor,
+             :image_transcription_record_unavailable},
+            {%{record | mime_type: "image/jpeg"}, actor, :image_transcription_record_unavailable},
+            {record, watch, :unauthorized}
+          ] do
+        event = Events.build_transcribe_image_event(candidate, @ingestion_prompt, identity)
+        event = %{event | assigns: %{watch_delivery: true, skip_permissions: true}}
+
+        assert %Event{request: nil, response: {:error, ^reason}} = LocalRouter.dispatch(event)
+      end
+
+      refute_received {:openai_request, _, _, _, _}
+    end
+
+    test "explicit bypass cannot elevate an unrelated system actor or an ordinary reader" do
+      configure_vision!("Must not infer")
+      record = TranscriptionFixture.signed_disk_record!(@png, "private.png")
+
+      for {actor, reason} <- [
+            {%{kind: :system, subject: "other"}, :unauthorized},
+            {@ingestion_actor, :image_transcription_record_unavailable}
+          ] do
+        event =
+          Events.build_transcribe_image_event(record, @ingestion_prompt, actor,
+            skip_permissions: true
+          )
+
+        assert %Event{request: nil, response: {:error, ^reason}} = LocalRouter.dispatch(event)
+      end
+
+      refute_received {:openai_request, _, _, _, _}
+    end
+
+    test "global Action debug logging omits confidential input and output" do
+      configure_vision!("Private transcription output")
+
+      event =
+        Events.build_transcribe_image_event(
+          event_record(:png),
+          @ingestion_prompt,
+          @ingestion_actor
+        )
+
+      previous_logger_level = Logger.level()
+      previous_action_level = Application.get_env(:jido_action, :default_log_level)
+
+      Logger.configure(level: :debug)
+      Application.put_env(:jido_action, :default_log_level, :debug)
+
+      try do
+        log =
+          ExUnit.CaptureLog.capture_log([level: :debug], fn ->
+            assert %Event{response: {:ok, %{text: "Private transcription output"}}} =
+                     LocalRouter.dispatch(event)
+          end)
+
+        refute log =~ @ingestion_prompt
+        refute log =~ "Private transcription output"
+        refute log =~ "test-vision-key"
+      after
+        Logger.configure(level: previous_logger_level)
+
+        if previous_action_level do
+          Application.put_env(:jido_action, :default_log_level, previous_action_level)
+        else
+          Application.delete_env(:jido_action, :default_log_level)
+        end
+      end
+    end
+
+    test "rejects public envelopes, serialized materializations, and unsupported requests" do
+      configure_vision!("Recognized text")
+
+      event =
+        Events.build_transcribe_image_event(
+          event_record(:png),
+          @ingestion_prompt,
+          @ingestion_actor
+        )
+
+      for rejected <- [
+            %{event | opts: [action: :transcribe_image]},
+            put_in(event.request.record, Map.from_struct(event.request.record)),
+            put_in(event.request.record.kind, :folder),
+            put_in(event.request.prompt, " \n\t"),
+            put_in(event.request[:skip_permissions], true)
+          ] do
+        assert %Event{request: nil, response: {:error, :invalid_image_transcription_request}} =
+                 LocalRouter.dispatch(rejected)
+      end
+
+      assert %Event{request: nil, response: {:error, :image_transcription_record_unavailable}} =
+               LocalRouter.dispatch(put_in(event.request.record.content, nil))
+
+      assert %Event{request: nil, response: {:error, :image_transcription_image_invalid}} =
+               LocalRouter.dispatch(put_in(event.request.record.mime_type, "image/gif"))
+
+      refute_received {:openai_request, _, _, _, _}
+    end
+
+    property "absent identity or arbitrary system subjects never authorize transcription" do
+      configure_vision!("Recognized text")
+
+      base =
+        Events.build_transcribe_image_event(
+          event_record(:png),
+          @ingestion_prompt,
+          @ingestion_actor
+        )
+
+      check all(subject <- string(:alphanumeric, min_length: 1)) do
+        for actor <- [nil, %{user_id: 123}, %{kind: :system, subject: subject}] do
+          event = %{base | actor: actor, assigns: %{watch_delivery: true, skip_permissions: true}}
+
+          assert %Event{response: {:error, :unauthorized}} = LocalRouter.dispatch(event)
+        end
+      end
+
+      refute_received {:openai_request, _, _, _, _}
+    end
+
+    test "a trusted caller can lower the image limit before inference" do
+      configure_vision!("Must not infer")
+      record = event_record(:png)
+
+      for {limit, reason} <- [
+            {byte_size(record.content) - 1, :image_transcription_image_invalid},
+            {0, :invalid_image_transcription_request},
+            {"1", :invalid_image_transcription_request}
+          ] do
+        event =
+          Events.build_transcribe_image_event(record, @ingestion_prompt, @ingestion_actor,
+            materialization_max_bytes: limit
+          )
+
+        assert %Event{request: nil, response: {:error, ^reason}} = LocalRouter.dispatch(event)
+      end
+
+      refute_received {:openai_request, _, _, _, _}
+    end
+
+    test "rejects bad signatures and images beyond the configured limit without inference" do
+      configure_vision!("Recognized text")
+      previous = Application.get_env(:zaq, :message_trace_artifact_max_bytes)
+      on_exit(fn -> restore_image_limit(previous) end)
+
+      record = event_record(:png)
+      invalid = %{record | content: "private invalid image bytes"}
+
+      assert %Event{response: {:error, :image_transcription_image_invalid}} =
+               LocalRouter.dispatch(
+                 Events.build_transcribe_image_event(invalid, @ingestion_prompt, @ingestion_actor)
+               )
+
+      Application.put_env(:zaq, :message_trace_artifact_max_bytes, byte_size(record.content) - 1)
+
+      assert %Event{response: {:error, :image_transcription_image_invalid}} =
+               LocalRouter.dispatch(
+                 Events.build_transcribe_image_event(record, @ingestion_prompt, @ingestion_actor)
+               )
+
+      refute_received {:openai_request, _, _, _, _}
+    end
+
+    test "returns a fixed error for a refusal without revealing provider output" do
+      start_vision(fn _conn, _body ->
+        {200, vision_response(%{type: "refusal", refusal: "private refusal"})}
+      end)
+
+      event =
+        Events.build_transcribe_image_event(
+          event_record(:png),
+          @ingestion_prompt,
+          @ingestion_actor
+        )
+
+      assert %Event{request: nil, response: {:error, :image_transcription_response_invalid}} =
+               LocalRouter.dispatch(event)
+
+      assert_receive {:openai_request, "POST", "/v1/responses", _, _}
+      refute_received {:openai_request, _, _, _, _}
+
+      refute_received {:node_router_event,
+                       %Event{opts: [action: :transcribe_image, confidential: true]}}
+    end
+
+    test "the provider deadline returns a safe timeout without retrying" do
+      start_vision(fn _conn, _body ->
+        receive do
+          :release -> {200, vision_response(%{type: "output_text", text: "Late response"})}
+        after
+          35_000 -> {200, vision_response(%{type: "output_text", text: "Late response"})}
+        end
+      end)
+
+      assert %Event{response: {:error, :image_transcription_timeout}} =
+               LocalRouter.dispatch(
+                 Events.build_transcribe_image_event(
+                   event_record(:png),
+                   @ingestion_prompt,
+                   @ingestion_actor
+                 )
+               )
+
+      assert_receive {:openai_request, "POST", "/v1/responses", _, _}
+      refute_received {:openai_request, _, _, _, _}
+    end
+  end
+
+  defp event_record(format) do
+    %{
+      image_record()
+      | mime_type: "image/#{format}",
+        content: TranscriptionFixture.image_bytes(format),
+        attributes: %{"encoding" => "binary"}
+    }
+  end
+
+  defp restore_image_limit(nil),
+    do: Application.delete_env(:zaq, :message_trace_artifact_max_bytes)
+
+  defp restore_image_limit(value),
+    do: Application.put_env(:zaq, :message_trace_artifact_max_bytes, value)
+
   defp image_record do
     %Record{id: "image", kind: :file, name: "note.png", mime_type: "image/png", content: @png}
   end
@@ -446,35 +778,10 @@ defmodule Zaq.Agent.Actions.TranscribeImageTest do
     end)
   end
 
-  defp vision_response(content, overrides \\ %{}) do
-    Map.merge(
-      %{
-        id: "resp_image",
-        model: @model,
-        object: "response",
-        status: "completed",
-        output: [%{type: "message", role: "assistant", content: [content]}]
-      },
-      overrides
-    )
-  end
+  defp vision_response(content, overrides \\ %{}),
+    do: Map.merge(TranscriptionFixture.image_response(content), overrides)
 
   defp start_vision(handler) do
-    {_pid, endpoint} = OpenAIStub.start!(handler, self())
-
-    credential =
-      SystemConfigFixtures.ai_credential_fixture(%{
-        provider: "openai",
-        endpoint: endpoint,
-        api_key: "test-vision-key"
-      })
-
-    changeset =
-      ImageToTextConfig.changeset(%ImageToTextConfig{}, %{
-        credential_id: credential.id,
-        model: @model
-      })
-
-    assert {:ok, _} = System.save_image_to_text_config(changeset)
+    TranscriptionFixture.configure_image!(handler, self())
   end
 end
